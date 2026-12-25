@@ -1,8 +1,8 @@
-import { hostNet, LOCAL, VER } from './net.js?v=21';
-import { ICON, HATS, FACES, face } from './art.js?v=21';
-import { scene, lights } from './scene.js?v=21';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=21';
-import { GAMES, KINDS } from './list.js?v=21';
+import { hostNet, LOCAL, VER } from './net.js?v=22';
+import { ICON, HATS, FACES, face } from './art.js?v=22';
+import { scene, lights } from './scene.js?v=22';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=22';
+import { GAMES, KINDS } from './list.js?v=22';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -16,7 +16,7 @@ const load = k => { try { return JSON.parse(sessionStorage.getItem(k) || localSt
 const saved = load('bx') || {};
 const code = saved.code || Array.from({ length: 4 }, () => 'BCDFGHJKLMNPRSTVWXZ'[Math.random() * 19 | 0]).join('');
 export const P = new Map((Date.now() - (saved.at || Date.now()) < 12 * 36e5 ? saved.players || [] : []).map(p => [p.pid, { ...p, on: false, seen: 0, in: {} }]));
-const save = () => { try { const s = JSON.stringify({ code, at: Date.now(), players: [...P.values()].map(({ pid, name, color, ink, hat, cup, fc }) => ({ pid, name, color, ink, hat, cup, fc })) }); sessionStorage.setItem('bx', s); localStorage.setItem('bx', s) } catch {} };
+let moving = false; const save = () => { if (moving) return; try { const s = JSON.stringify({ code, at: Date.now(), players: [...P.values()].map(({ pid, name, color, ink, hat, cup, fc }) => ({ pid, name, color, ink, hat, cup, fc })) }); sessionStorage.setItem('bx', s); localStorage.setItem('bx', s) } catch {} };
 export const online = () => [...P.values()].filter(p => p.on);
 // The host is one phone: the first to join as Tate, remembered on this computer
 let vip = null; try { vip = localStorage.getItem('bx-vip') } catch {}
@@ -80,7 +80,7 @@ const num = m => { const o = {}; if (Number.isInteger(m.mv) && m.mv >= 0 && m.mv
 /** Apply the hat, face, colour and name someone picked. A colour only if nobody else is wearing it. */
 function dress(p, l) { if (!l || typeof l !== 'object') return; if (Number.isInteger(l.hat) && l.hat >= 0 && l.hat < HATS) p.hat = l.hat; if (Number.isInteger(l.fc) && l.fc >= 0 && l.fc < FACES) p.fc = l.fc; const c = COL.find(x => x[0] === l.color); if (c && ![...P.values()].some(q => q !== p && q.color === c[0])) [p.color, p.ink] = c }
 const you = p => net.send(p.pid, { t: 'you', name: p.name, color: p.color, ink: p.ink, hat: p.hat, fc: p.fc || 0, cup: p.cup, vip: p.pid === vip, ver: VER, cols: COL, used: [...P.values()].filter(x => x !== p).map(x => x.color) });
-const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game, paused, upd: stale, ...opt, ps: [...P.values()].filter(x => x !== p).map(x => ({ id: x.pid, n: x.name, off: !x.on })) });
+const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game, paused, code, upd: stale, ...opt, ps: [...P.values()].filter(x => x !== p).map(x => ({ id: x.pid, n: x.name, off: !x.on })) });
 const remotes = () => { const b = boss(); b && remote(b) };
 let sky = 'dusk'; const setSky = s => { if (s === sky && setSky.on) return; sky = s; setSky.on = 1; scene($('#scene'), s) };
 export const view = (p, v, again = false) => { v.sky = sky; if (v !== p.view) p.vn = (p.vn || 0) + 1; p.view = v; net.send(p.pid, { t: 'view', v, vn: p.vn, again: !!again }) };
@@ -98,11 +98,18 @@ setInterval(() => { twins(); let ch = 0; for (const p of P.values()) if (p.on &&
 function command(c, a) {
   if (c === 'skip') skip(); if (c === 'quit') quit(); if (c === 'pause') pause(); if (c === 'time') pending?.more?.();
   if (['voice', 'music', 'short'].includes(c)) { opt[c] = !opt[c]; saveOpt(); if (c === 'voice' && !opt.voice) speechSynthesis?.cancel(); labels() }
-  if (c === 'kick' && a !== vip) kick(a); if (c === 'reset') reset(); if (c === 'update') location.reload();
+  if (c === 'kick' && a !== vip) kick(a); if (c === 'reset') reset(); if (c === 'update') location.reload(); if (c === 'code') recode(a);
   if (c === 'song') skipSong(); if (c === 'vol') { opt.vol = { 1: .5, 0.5: 1.6, 1.6: 1 }[opt.vol] || 1; saveOpt() }
   remotes();
 }
 
+/** Move the whole room to a new code. Phones are told first and follow by themselves; scores come along. */
+const newCode = () => Array.from({ length: 4 }, () => 'BCDFGHJKLMNPRSTVWXZ'[Math.random() * 19 | 0]).join('');
+function recode(want) {
+  const n = String(want || newCode()).toUpperCase().replace(/[^A-Z0-9]/g, ''), b = boss(); if (moving) return; if (game) return b && net.send(b.pid, { t: 'err', m: 'Finish this game first, then change the code.' }); if (n.length !== 4) return b && net.send(b.pid, { t: 'err', m: 'The code has to be 4 letters or numbers.' }); if (n === code) return;
+  save(); moving = true; for (const p of P.values()) net.send(p.pid, { t: 'code', code: n }); for (const k of [sessionStorage, localStorage]) try { k.setItem('bx', JSON.stringify({ ...JSON.parse(k.getItem('bx')), code: n })) } catch {}
+  show(`<div class="mid"><p class="fz">Your new code</p><h1>${n}</h1><p>Phones will move over by themselves</p></div>`); setTimeout(() => location.reload(), 1600);
+}
 /** Fresh start: scores to zero, anyone who has left is cleared out. The room code and everyone still here stay. */
 function reset() {
   list = []; again = null; night = null; poll = 0; if (game) quit();
@@ -280,7 +287,7 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(GOOD[(GOOD.indexOf(feat) + 3 + (Math.random() * 7 | 0)) % GOOD.length]) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=21';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=22';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();
@@ -300,6 +307,7 @@ let offer = null; addEventListener('beforeinstallprompt', e => { e.preventDefaul
 // No zooming. iPhones ignore the viewport setting, so pinch and trackpad zoom are stopped here; two thumbs on the controls still work.
 for(const t of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+{ const b = $('#bcode'); let t; b.onclick = () => { if (b.dataset.ok) { clearTimeout(t); return recode() } b.dataset.ok = 1; b.textContent = 'Click again for a new code'; t = setTimeout(() => { delete b.dataset.ok; b.textContent = 'New code' }, 4000) } }
 $('#bupd').onclick = () => location.reload();
 $('#bset').onclick = () => $('#nav').classList.toggle('open'); addEventListener('click', e => { if (!e.target.closest('#nav')) $('#nav').classList.remove('open') });
 $('#bskip').onclick = skip; $('#bquit').onclick = quit; $('#bpause').onclick = pause; $('#bfull').onclick = full; $('#bvoice').onclick = () => command('voice'); $('#bmusic').onclick = () => command('music'); $('#bnext').onclick = skipSong; $('#lights').innerHTML = lights(26, 4); setSky('dusk');
