@@ -1,7 +1,7 @@
-import { TRIVIA, FIBS, MINDS, LIKELY, SKETCH, SNAGS, SNAG_FINAL, PRAWN, RATHER, HOT, NUMS, PROBLEMS, FENCE, STORY, CHAMPS, SLIDES, CATS, ROAST, WORDS, PAIRS } from './content.js?v=9';
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, music, quip, opt, party, hit, view, setLikes } from './tv.js?v=9';
-import { hush, baz, beep } from './baz.js?v=9';
-import { at, circ, el, rr, line, poly, present, prawn, mango, star, spider, esky, balloon, pav, face, nan, paint, okArt, thongs, thong, can, gull, gnome, bat, stumps, snag, star as starArt, shirt, TEES, croc, fighter } from './art.js?v=9';
+import { TRIVIA, FIBS, MINDS, LIKELY, SKETCH, SNAGS, SNAG_FINAL, PRAWN, RATHER, HOT, NUMS, PROBLEMS, FENCE, STORY, CHAMPS, SLIDES, CATS, ROAST, WORDS, PAIRS } from './content.js?v=10';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, music, quip, opt, party, hit, view, setLikes } from './tv.js?v=10';
+import { hush, baz, beep } from './baz.js?v=10';
+import { at, circ, el, rr, line, poly, present, prawn, mango, star, spider, esky, balloon, pav, face, nan, paint, okArt, thongs, thong, can, gull, gnome, bat, stumps, snag, star as starArt, shirt, TEES, croc, fighter } from './art.js?v=10';
 const gumboot = c => { circ(c, 0, 0, 46, '#fff'); at(c, 0, 2, .55, 0, k => esky(k, '#1f6fc9')); label(c, '+', 32, -18, 40, '#ffcf33') };
 
 const LET = [['#e13f28', '#fff'], ['#ffcf33', '#07323b'], ['#1f6fc9', '#fff'], ['#2f7d36', '#fff']];
@@ -464,8 +464,8 @@ async function creek(ps) {
 }
 
 // ---------- action games, drawn at 1920 x 1080 ----------
-const label = (c, s, x, y, z = 34, f = '#fff', b = '#07323b') => { c.font = `800 ${z}px Figtree`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = z / 5; c.strokeStyle = b; c.strokeText(s, x, y); c.fillStyle = f; c.fillText(s, x, y) };
-const chips = (c, ps) => ps.forEach((p, i) => { const w = Math.min(190, 1560 / ps.length), x = 60 + i * w; rr(c, x, 28, w - 10, 62, 12, p.color); c.fillStyle = p.ink; c.textAlign = 'left'; c.font = '800 26px Figtree'; c.save(); c.beginPath(); c.rect(x, 28, w - 92, 62); c.clip(); c.fillText(p.name, x + 12, 68); c.restore(); c.textAlign = 'right'; c.font = '34px Shrikhand'; c.fillText(p.pts, x + w - 20, 71) });
+const label = (c, s, x, y, z = 34, f = '#fff', b = '#07323b') => { if (z < 41) y = Math.min(y, 1060); c.font = `800 ${z}px Figtree`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = z / 5; c.strokeStyle = b; c.strokeText(s, x, y); c.fillStyle = f; c.fillText(s, x, y) };
+const chips = (c, ps, f) => ps.forEach((p, i) => { const w = Math.min(330, 1640 / ps.length), x = 34 + i * w; rr(c, x, 22, w - 12, 74, 37, '#0b1626e6'); rr(c, x + 6, 28, 62, 62, 31, p.color); at(c, x + 37, 64, .56, 0, k => face(k, p)); c.fillStyle = '#fff'; c.textAlign = 'left'; c.font = '700 25px Figtree'; c.fillText(p.name, x + 80, 68, w - 182); c.textAlign = 'right'; c.font = '800 33px Figtree'; c.fillStyle = '#ffcf33'; c.fillText(f ? f(p) : p.pts, x + w - 32, 71) });
 const pops = () => { const l = []; return { add: (x, y, s, f) => l.push({ x, y, s, f, t: 0 }), draw(c, dt = .016) { for (const o of l) { o.t += dt; c.globalAlpha = Math.max(0, 1 - o.t); label(c, o.s, o.x, o.y - o.t * 90, 46, o.f); c.globalAlpha = 1 } while (l[0]?.t > 1) l.shift() } } };
 
 async function eskyGame(ps) {

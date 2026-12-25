@@ -1,6 +1,6 @@
 // Baz the bin chicken: the host. Voice, captions, music and sound effects.
-import { SONGS } from './songs.js?v=9';
-import { circ, el, rr, poly, line } from './art.js?v=9';
+import { SONGS } from './songs.js?v=10';
+import { circ, el, rr, poly, line } from './art.js?v=10';
 const $ = s => document.querySelector(s), INK = '#07323b';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 export const opt = Object.assign({ voice: true, music: true, short: false, vol: 1 }, get('bx-opt', {}));
@@ -33,6 +33,7 @@ export const sfx = {
 };
 // Real Christmas songs. One keeps playing across a whole game, quieter while people think or Baz talks.
 const au = new Audio(); au.preload = 'auto'; const queue = {}; let list = 'party', now = null, fails = 0, lvl = .55, vol = 0;
+let frozen = false; export const freeze = v => { frozen = v };
 const LEVEL = { lobby: .6, action: .5, tense: .34, think: .34 };
 function nextSong() {
   if (!queue[list]?.length) queue[list] = [...SONGS[list]].sort(() => Math.random() - .5).filter(s => s !== now); now = queue[list].pop() || SONGS[list][0];
@@ -45,7 +46,7 @@ export const setlist = n => { if (n === list && now) return; list = n; nextSong(
 export const music = n => { lvl = LEVEL[n] || .2 };
 setInterval(() => {
   if (!document.body.classList.contains('snd')) return; if (!now) nextSong();
-  const want = !opt.music ? 0 : (talking ? Math.min(lvl, .13) : lvl) * (opt.vol ?? 1); vol += (want - vol) * .16; au.volume = Math.max(0, Math.min(1, vol));
+  if (frozen) vol = 0; const want = !opt.music || frozen ? 0 : (talking ? Math.min(lvl, .13) : lvl) * (opt.vol ?? 1); vol += (want - vol) * .16; au.volume = Math.max(0, Math.min(1, vol));
   if (opt.music && au.paused && !au.error && au.readyState > 1) au.play().catch(() => {}); if (!opt.music && !au.paused && vol < .01) au.pause();
 }, 60);
 

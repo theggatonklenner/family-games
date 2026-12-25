@@ -1,8 +1,8 @@
-import { hostNet, LOCAL } from './net.js?v=9';
-import { ICON, HATS, face } from './art.js?v=9';
-import { scene, lights } from './scene.js?v=9';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=9';
-import { GAMES, KINDS } from './games.js?v=9';
+import { hostNet, LOCAL } from './net.js?v=10';
+import { ICON, HATS, face } from './art.js?v=10';
+import { scene, lights } from './scene.js?v=10';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=10';
+import { GAMES, KINDS } from './list.js?v=10';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -36,7 +36,7 @@ const net = hostNet(code, {
         const used = [...P.values()].map(x => x.color), c = COL.find(x => !used.includes(x[0]));
         p = { pid, color: c[0], ink: c[1], hat: P.size % HATS, cup: 0, in: {} }; P.set(pid, p); sfx.join();
       }
-      const re = p.on || p.view; p.name = name; p.on = true; p.seen = Date.now();
+      p.info = 0; const re = p.on || p.view; p.name = name; p.on = true; p.seen = Date.now();
       if (name.toLowerCase() === HOST.toLowerCase() && !P.has(vip)) { vip = pid; try { localStorage.setItem('bx-vip', pid) } catch {} }
       save(); you(p); remote(p); line();
       if (!game) { lobbyViews(); cards(); if (fresh) speak(quip(pid === vip ? 'boss' : 'joined', name)) } else view(p, p.view && p.view.v !== 'menu' ? p.view : { v: 'wait', title: 'Game on', msg: "You're in the next one." }, re);
@@ -49,10 +49,12 @@ const net = hostNet(code, {
     if (m.t === 'ans' || m.t === 'draft') paused ? net.send(pid, { t: 'err', m: 'The game is paused.' }) : pending?.take(p, m);
     if (m.t === 'like') pending?.like?.(p, m.a) || likes?.(p, m.a);
     if (m.t === 'emote') emote(p, m.a);
+    if (m.t === 'vote' && !game) { p.vote = p.vote === m.g || !byId(m.g) ? null : m.g; if (p.vote) { sfx.join(); if (Date.now() - held > 6000) feature(byId(p.vote)) } lobbyViews(); badge() }
+    if (m.t === 'info') net.send(pid, INFO());
     if (m.t === 'hat' && !game) { p.hat = (p.hat + 1) % HATS; you(p); save(); line() }
     if (pid === vip) {
       if (m.t === 'next' && pending?.next) pending.next(m.a);
-      if (m.t === 'peek' && !game) document.querySelectorAll('.games button').forEach(b => b.classList.toggle('peek', b.dataset.g === m.g));
+      if (m.t === 'peek' && !game && byId(m.g)) { feature(byId(m.g), true); sfx.tick() }
       if (m.t === 'pick' && !game) { const can = shuffle(GAMES.filter(g => online().length >= g.min)); list = []; if (m.g === 'any') play(can[0]?.id); else if (m.g === 'mix') { const seen = new Set(); list = can.filter(g => !seen.has(g.kind) && seen.add(g.kind)).slice(0, 3).map(g => g.id); play(list.shift()) } else play(m.g) }
       if (m.t === 'vip') command(m.c, m.a);
     }
@@ -125,7 +127,7 @@ export function loop(secs, step, draw, timer = true) {
     })(was);
   });
 }
-const mugs = (box = stage) => box.querySelectorAll('canvas.mug').forEach(c => { const p = P.get(c.dataset.p) || (c.dataset.p === 'baz' && { color: '#0b1626', ink: '#fff', hat: 0 }), x = c.getContext('2d'); if (!p) return; x.setTransform(1, 0, 0, 1, 64, 82); x.clearRect(-64, -82, 128, 128); x.scale(.86, .86); face(x, p, { out: c.dataset.out }) });
+export const mugs = (box = stage) => box.querySelectorAll('canvas.mug').forEach(c => { const p = P.get(c.dataset.p) || (c.dataset.p === 'baz' && { color: '#0b1626', ink: '#fff', hat: 0 }), x = c.getContext('2d'); if (!p) return; x.setTransform(1, 0, 0, 1, 64, 82); x.clearRect(-64, -82, 128, 128); x.scale(.86, .86); face(x, p, { out: c.dataset.out }) });
 export const mug = (p, cls = '', out = '') => `<canvas class="mug ${cls}" width="128" height="128" data-p="${esc(p.pid)}" ${out ? 'data-out="1"' : ''}></canvas>`;
 export const show = html => { stage.dataset.s = 'game'; stage.innerHTML = html; mugs() };
 export const tag = p => `<span class="tag" style="--c:${p.color};--k:${p.ink}">${mug(p)}${esc(p.name)}</span>`;
@@ -152,18 +154,18 @@ function emote(p, i) { const e = $('#line').children[[...P.keys()].indexOf(p.pid
 setInterval(() => { if (!game) return; const a = [...P.values()].filter(p => p.pts !== undefined); for (const p of a) { const pl = 1 + a.filter(q => q.pts > p.pts).length, k = p.pts + '/' + pl; if (p.pk !== k) { p.pk = k; net.send(p.pid, { t: 'pts', n: p.pts, pl: a.some(q => q.pts) ? pl : 0 }) } } }, 700);
 async function play(id) {
   const G = GAMES.find(x => x.id === id), ps = [...P.values()].filter(p => p.on || Date.now() - p.seen < 240000); if (game || !G || online().length < G.min) return;
-  const g = game = { dead: false }; paused = false; again = null; P.forEach(p => { p.pts = undefined }); ps.forEach(p => { p.pts = p.was = p.laughs = 0; p.in = {}; p.pk = null }); setSky(G.sky); setlist(G.songs || 'calm');
+  const g = game = { dead: false }; paused = false; again = null; P.forEach(p => { p.pts = undefined; p.vote = null }); played.add(id); try { localStorage.setItem('bx-played', JSON.stringify([...played])) } catch {} ps.forEach(p => { p.pts = p.was = p.laughs = 0; p.in = {}; p.pk = null }); setSky(G.sky); setlist(G.songs || 'calm');
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = false; $('#tm').hidden = true; remotes(); hush();
   likes = null;
   for (const p of P.values()) if (!ps.includes(p)) view(p, { v: 'wait', title: 'Game on', msg: "You're in the next one." });
   try {
     show(`<div class="mid slam title"><canvas id="art" width="440" height="340"></canvas><h1>${G.name}</h1><p>${G.how}</p></div>`); { const c = $('#art').getContext('2d'); c.translate(220, 176); c.scale(2.2, 2.2); ICON[G.id](c) }
     sfx.slam(); if (!heard.has(id)) { heard.add(id); bg(`${G.name}. ${G.how}`) } else bg(`${G.name}. You know how this works.`);
-    await ask(ps, () => ({ v: 'ready', title: G.name, how: G.how }), 40, { done: 'Ready', msg: 'Waiting for everyone.', tune: 'lobby', nag: false }); hush();
+    await ask(ps, () => ({ v: 'ready', title: G.name, how: G.how, id: G.id, c: G.c }), 40, { done: 'Ready', msg: 'Waiting for everyone.', tune: 'lobby', nag: false }); hush();
     const awards = await G.run(ps) || []; const lol = rank(ps, p => p.laughs)[0]; if (lol?.n > 1) awards.push([lol.p, 'Biggest laughs']);
     await finale(ps, awards);
   } catch (e) { if (e !== QUIT) { console.error(e) } }
-  pending = null; likes = null; clock(null); hush(); cv.hidden = true; $('#top').hidden = false; game = null; paused = false; $('#paused').hidden = true; setSky('dusk'); setlist('party'); lobby();
+  pending = null; likes = null; clock(null); hush(); cv.hidden = true; $('#top').hidden = false; game = null; paused = false; $('#paused').hidden = true; setlist('party'); lobby();
   if (g.dead) list = []; if (again) play(id); else if (list.length) play(list.shift());
 }
 async function finale(ps, awards) {
@@ -193,22 +195,34 @@ $('#line').onclick = e => {
   t.hidden = false; t.style.left = r.left + 'px'; t.style.bottom = innerHeight - r.top + 8 + 'px'; t.innerHTML = '<button>Make host</button><button>Remove</button>'; const [h, k] = t.children; h.onclick = () => { setVip(id); t.hidden = true }; k.onclick = () => { kick(id); t.hidden = true }; e.stopPropagation();
 };
 addEventListener('click', e => { if (!e.target.closest('#tm')) $('#tm').hidden = true });
-const ORDER = []; const order = () => ORDER.length || ORDER.push(...KINDS.flatMap(k => GAMES.filter(g => g.kind === k[0])));
+const ORDER = KINDS.flatMap(k => GAMES.filter(g => g.kind === k[0])), KN = Object.fromEntries(KINDS), byId = id => GAMES.find(g => g.id === id);
+const INFO = () => ({ t: 'games', list: ORDER.map(g => ({ id: g.id, kind: KN[g.kind], name: g.name, tag: g.tag, how: g.how, min: g.min, c: g.c, k: g.k, nu: g.nu })) });
+const played = new Set((() => { try { return JSON.parse(localStorage.getItem('bx-played')) || [] } catch { return [] } })());
+const votes = () => { const v = {}; for (const p of online()) if (p.vote) (v[p.vote] ||= []).push(p); return v };
 function lobbyViews() {
-  order();
-  const n = online().length; for (const p of online()) view(p, { v: 'menu', boss: p.pid === vip, bossName: boss()?.name || HOST, games: p.pid === vip ? ORDER.map(g => ({ kind: KINDS.find(k => k[0] === g.kind)[1], id: g.id, name: g.name, tag: g.tag, how: g.how, min: g.min, c: g.c, k: g.k, ok: n >= g.min })) : [] }); remotes();
+  const n = online().length, v = votes(), w = Object.fromEntries(Object.entries(v).map(([k, a]) => [k, a.map(p => ({ n: p.name, c: p.color, k: p.ink }))]));
+  for (const p of online()) { if (!p.info) { p.info = 1; net.send(p.pid, INFO()) } view(p, { v: 'menu', boss: p.pid === vip, bossName: boss()?.name || HOST, n, votes: w, mine: p.vote || '', played: [...played] }) } remotes();
 }
-function cards() {
-  const n = online().length, box = $('.games'); if (!box) return;
-  box.querySelectorAll('button').forEach(b => { const g = GAMES.find(x => x.id === b.dataset.g); b.disabled = n < g.min; b.querySelector('small').textContent = n < g.min ? `Needs ${g.min}` : '' });
+// the big featured game: follows whoever is hosting, otherwise strolls through the lot
+let feat = ORDER[Math.random() * ORDER.length | 0], held = 0;
+function feature(g, hold) {
+  if (!g || game || stage.dataset.s !== 'lobby') return; if (hold) held = Date.now(); const same = feat === g && $('.hero h1')?.textContent === g.name; feat = g; if (same) return badge(); setSky(g.sky);
+  const h = $('.hero'); h.innerHTML = `<canvas width="900" height="700"></canvas><div class="ht"><p class="hk">${KN[g.kind]}<span></span></p><h1>${g.name}</h1><p>${g.how}</p><div class="hv"></div></div>`; h.classList.remove('in'); void h.offsetWidth; h.classList.add('in');
+  const c = h.querySelector('canvas').getContext('2d'); c.translate(450, 370); c.scale(4.6, 4.6); c.save(); c.fillStyle = g.c; c.beginPath(); c.ellipse(0, 2, 88, 70, 0, 0, 7); c.fill(); c.globalAlpha = .16; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-14, -16, 62, 44, -.3, 0, 7); c.fill(); c.restore(); ICON[g.id](c);
+  const L = ORDER.filter(x => x.kind === g.kind), r = $('.reel'); if (r.dataset.k !== g.kind) { r.dataset.k = g.kind; r.innerHTML = L.map(x => `<button data-g="${x.id}" style="--c:${x.c};--k:${x.k}"><canvas width="220" height="150"></canvas><b>${x.name}</b><span class="vt"></span></button>`).join(''); r.querySelectorAll('button').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.translate(110, 78); c.scale(1.12, 1.12); ICON[b.dataset.g](c); b.onclick = () => feat.id === b.dataset.g ? play(feat.id) : feature(byId(b.dataset.g), true) }) }
+  $('.kinds').innerHTML = KINDS.map(k => `<button data-k="${k[0]}" class="${k[0] === g.kind ? 'on' : ''}">${k[1]}</button>`).join(''); $('.kinds').querySelectorAll('button').forEach(b => b.onclick = () => feature(ORDER.find(x => x.kind === b.dataset.k), true)); badge();
 }
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=9';
+function badge() {
+  if (!$('.hero')) return; const n = online().length, v = votes(), el = $('.reel').querySelector(`[data-g=${feat.id}]`); $('.reel').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === el); b.classList.toggle('low', n < byId(b.dataset.g).min); b.querySelector('.vt').innerHTML = (v[b.dataset.g] || []).map(p => mug(p)).join('') }); if (el) { const r = $('.reel'); r.scrollTo({ left: el.offsetLeft - r.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' }) }
+  $('.hk span').textContent = `${feat.min === 1 ? 'Any number of players' : feat.min + ' or more players'}`; const w = v[feat.id] || []; $('.hv').innerHTML = w.length ? `${w.map(tag).join('')} want${w.length === 1 ? 's' : ''} this` : n < feat.min ? `Needs ${feat.min - n} more ${feat.min - n === 1 ? 'person' : 'people'}` : ''; mugs(); const top = $('.wanted'), s = Object.entries(v).sort((a, b) => b[1].length - a[1].length).slice(0, 3); top.innerHTML = s.length ? `<h3>Wanted next</h3>${s.map(([k, a]) => `<div><b>${byId(k).name}</b><span>${a.map(p => mug(p)).join('')}</span></div>`).join('')}` : `<h3>Cup</h3>${[...P.values()].filter(p => p.cup).sort((a, b) => b.cup - a.cup).slice(0, 4).map(p => `<div><b>${esc(p.name)}</b><span>${p.cup}</span></div>`).join('') || '<p>First win takes the lead</p>'}`; mugs();
+}
+const cards = badge;
+setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(ORDER[(ORDER.indexOf(feat) + 3 + (Math.random() * 9 | 0)) % ORDER.length]) }, 7000);
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=10';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();
-  stage.innerHTML = `<div class="lobby"><section class="join"><h1>Backyard Christmas</h1><div class="ticket">${q.createSvgTag({ scalable: true, margin: 0 })}<div><p>Scan with your phone, or use the code</p><div class="code">${code}</div></div><p class="url">${esc(url.host + url.pathname)}</p></div></section>
-  <section class="games">${KINDS.map(k => `<div><h3>${k[1]}</h3>${GAMES.filter(g => g.kind === k[0]).map(g => `<button data-g="${g.id}" style="--c:${g.c};--k:${g.k}"><canvas width="220" height="170"></canvas><span><b>${g.name}</b><small></small></span></button>`).join('')}</div>`).join('')}</section></div>`;
-  stage.querySelectorAll('.games button').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.translate(110, 88); c.scale(1.2, 1.2); ICON[b.dataset.g](c); b.onclick = () => play(b.dataset.g) });
+  stage.innerHTML = `<div class="home"><section class="hero"></section><aside><div class="ticket">${q.createSvgTag({ scalable: true, margin: 0 })}<p>Scan to play, or use the code</p><div class="code">${code}</div><p class="url">${esc(url.host + url.pathname.replace('play.html', ''))}<b>play.html</b></p></div><div class="wanted"></div></aside><nav class="kinds"></nav><div class="reel"></div></div>`; const f = feat; feat = null; feature(f);
   cards(); line(); lobbyViews(); labels();
 }
 const skip = () => game && !paused && game.wake?.();
@@ -218,10 +232,11 @@ const full = () => document.fullscreenElement ? document.exitFullscreen() : docu
 const labels = () => { $('#bvoice').textContent = opt.voice ? 'Voice on' : 'Voice off'; $('#bmusic').textContent = opt.music ? 'Music on' : 'Music off' };
 $('#bskip').onclick = skip; $('#bquit').onclick = quit; $('#bpause').onclick = pause; $('#bfull').onclick = full; $('#bvoice').onclick = () => command('voice'); $('#bmusic').onclick = () => command('music'); $('#bnext').onclick = skipSong; $('#lights').innerHTML = lights(26, 4); setSky('dusk');
 document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => b.blur()));
-addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && game) { e.preventDefault(); skip() } if (e.key === 'f') full(); if (e.key === 'p') pause() });
+addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && game) { e.preventDefault(); skip() } if (e.key === 'f') full(); if (!game && feat && /^Arrow|Enter/.test(e.key)) { const i = ORDER.indexOf(feat), s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) feature(ORDER[(i + s + ORDER.length) % ORDER.length], true); else if (e.key === 'Enter') play(feat.id); else { const k = KINDS.findIndex(x => x[0] === feat.kind) + (e.key === 'ArrowDown' ? 1 : -1); feature(ORDER.find(x => x.kind === KINDS[(k + KINDS.length) % KINDS.length][0]), true) } } if (e.key === 'p') pause() });
 let hi = false; addEventListener('pointerdown', () => { if (!hi && !game) { hi = true; setTimeout(() => speak(quip('hello')), 300) } });
 let moved = 0; addEventListener('pointermove', () => { moved = Date.now(); $('#nav').classList.remove('hide') });
 setInterval(() => $('#nav').classList.toggle('hide', !!game && Date.now() - moved > 3000), 500);
 const lock = () => navigator.wakeLock?.request('screen').catch(() => {}); lock(); document.addEventListener('visibilitychange', () => !document.hidden && lock());
 addEventListener('beforeunload', e => { if (game) e.preventDefault() });
+if (LOCAL) window.__play = play;
 save(); document.fonts.load('40px Shrikhand').finally(lobby);
