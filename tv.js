@@ -1,8 +1,8 @@
-import { hostNet, LOCAL, VER } from './net.js?v=20';
-import { ICON, HATS, FACES, face } from './art.js?v=20';
-import { scene, lights } from './scene.js?v=20';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=20';
-import { GAMES, KINDS } from './list.js?v=20';
+import { hostNet, LOCAL, VER } from './net.js?v=21';
+import { ICON, HATS, FACES, face } from './art.js?v=21';
+import { scene, lights } from './scene.js?v=21';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=21';
+import { GAMES, KINDS } from './list.js?v=21';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -24,6 +24,16 @@ const setVip = id => { vip = id; try { localStorage.setItem('bx-vip', id) } catc
 const boss = () => { const p = P.get(vip); return p?.on ? p : null };
 
 // ---------- phones ----------
+const same = (a, b) => a.replace(/ \d$/, '').toLowerCase() === b.replace(/ \d$/, '').toLowerCase(), gone1 = x => !x.on || x.hid || Date.now() - x.seen > 3200;
+const past = new Map();   // people taken out in the middle of a game, so their face can still be drawn
+function swap(o, pid) { P.delete(o.pid); if (vip === o.pid) { vip = pid; try { localStorage.setItem('bx-vip', pid) } catch {} } o.pid = pid; P.set(pid, o); crowd = '' }
+/** Two of the same person (say the app and an old Safari tab) become one as soon as one of them has gone quiet. */
+function twins() {
+  for (const a of [...P.values()]) for (const b of [...P.values()]) if (a !== b && P.has(a.pid) && P.has(b.pid) && same(a.name, b.name) && a.on && !a.hid && gone1(b)) {
+    const inA = game && a.pts !== undefined, keep = inA && !(game && b.pts !== undefined) ? a : b, pid = a.pid, cup = Math.max(a.cup || 0, b.cup || 0), was = keep === b ? a.view : null; P.delete(a.pid); P.delete(b.pid); if (vip === a.pid || vip === b.pid) { vip = pid; try { localStorage.setItem('bx-vip', pid) } catch {} }
+    keep.pid = pid; keep.cup = cup; keep.name = b.name.length <= a.name.length ? b.name : a.name; keep.name = keep.name.replace(/ \d$/, ''); keep.on = true; keep.hid = false; keep.seen = Date.now(); keep.info = 0; P.set(pid, keep); crowd = ''; save(); P.forEach(you); remotes(); line(); if (!game) { lobbyViews(); cards() } else if (keep.view) view(keep, keep.view); return true
+  }
+}
 let qn = 0, pending = null, game = null, paused = false;
 const net = hostNet(code, {
   onStatus: s => $('#st').textContent = s.direct || s.relay ? '' : 'Connecting to the internet',
@@ -31,22 +41,22 @@ const net = hostNet(code, {
     let p = P.get(pid);
     if (m.t === 'join') {
       const name = String(m.name || '').trim().slice(0, 12) || 'Mystery', fresh = !p;
-      // same person on a new browser: hand them their old seat, score and all
-      const old = !p && [...P.values()].find(x => !x.on && x.name.toLowerCase() === name.toLowerCase());
-      if (old) { P.delete(old.pid); if (vip === old.pid) { vip = pid; try { localStorage.setItem('bx-vip', pid) } catch {} } p = old; p.pid = pid; P.set(pid, p); crowd = '' }
+      // same person on a new browser or the app: hand them their old seat, score and all
+      const old = !p && [...P.values()].find(x => gone1(x) && same(x.name, name));
+      if (old) { swap(old, pid); p = old }
       if (!p) {
         if (P.size >= MAX) { const old = [...P.values()].find(x => !x.on && !game); if (!old) return net.send(pid, { t: 'full' }); P.delete(old.pid) }
         const used = [...P.values()].map(x => x.color), c = COL.find(x => !used.includes(x[0]));
         p = { pid, color: c[0], ink: c[1], hat: P.size % 6, cup: 0, in: {} }; P.set(pid, p); sfx.join(); dress(p, m.look);
       }
-      p.info = 0; const re = p.on || p.view; p.name = name; p.on = true; p.seen = Date.now();
-      if (name.toLowerCase() === HOST.toLowerCase() && !P.get(vip)?.on) { vip = pid; try { localStorage.setItem('bx-vip', pid) } catch {} }
+      p.info = 0; const re = p.on || p.view; { let n = name, k = 2; while ([...P.values()].some(x => x !== p && x.name.toLowerCase() === n.toLowerCase())) n = `${name.replace(/ \d$/, '').slice(0, 10)} ${k++}`; p.name = old ? old.name.replace(/ \d$/, '') : n } p.on = true; p.hid = false; p.seen = Date.now();
+      if (p.name.toLowerCase() === HOST.toLowerCase() && !P.get(vip)?.on) { vip = pid; try { localStorage.setItem('bx-vip', pid) } catch {} }
       save(); you(p); remote(p); net.send(p.pid, { t: 'paused', on: paused }); line();
       if (!game) { lobbyViews(); cards(); if (fresh) speak(quip(pid === vip ? 'boss' : 'joined', name)) } else view(p, p.view && p.view.v !== 'menu' ? p.view : { v: 'wait', title: 'Game on', msg: "You're in the next one." }, re);
       return;
     }
     if (!p) return m.t !== 'ping' ? 0 : net.send(pid, { t: 'gone' });
-    p.seen = Date.now(); if (!p.on) { p.on = true; line(); if (!game) { lobbyViews(); cards() } else if (p.view) view(p, p.view, true) }
+    p.seen = Date.now(); if (m.t === 'hid') { p.hid = !!m.on; return } p.hid = false; if (!p.on) { p.on = true; line(); if (!game) { lobbyViews(); cards() } else if (p.view) view(p, p.view, true) }
     if (m.t === 'ping') { net.send(pid, { t: 'pong' }); if (!!m.pz !== paused) net.send(pid, { t: 'paused', on: paused }); if (m.vn !== undefined && p.view && m.vn !== p.vn) view(p, p.view, true) }   // the phone missed a screen: send it again
     if (m.t === 'in') Object.assign(p.in, num(m));
     if (m.t === 'ans' || m.t === 'draft') paused ? net.send(pid, { t: 'err', m: 'The game is paused.' }) : pending?.take(p, m);
@@ -70,7 +80,7 @@ const num = m => { const o = {}; if (Number.isInteger(m.mv) && m.mv >= 0 && m.mv
 /** Apply the hat, face, colour and name someone picked. A colour only if nobody else is wearing it. */
 function dress(p, l) { if (!l || typeof l !== 'object') return; if (Number.isInteger(l.hat) && l.hat >= 0 && l.hat < HATS) p.hat = l.hat; if (Number.isInteger(l.fc) && l.fc >= 0 && l.fc < FACES) p.fc = l.fc; const c = COL.find(x => x[0] === l.color); if (c && ![...P.values()].some(q => q !== p && q.color === c[0])) [p.color, p.ink] = c }
 const you = p => net.send(p.pid, { t: 'you', name: p.name, color: p.color, ink: p.ink, hat: p.hat, fc: p.fc || 0, cup: p.cup, vip: p.pid === vip, ver: VER, cols: COL, used: [...P.values()].filter(x => x !== p).map(x => x.color) });
-const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game, paused, upd: stale, ...opt, ps: [...P.values()].filter(x => x !== p).map(x => ({ id: x.pid, n: x.name })) });
+const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game, paused, upd: stale, ...opt, ps: [...P.values()].filter(x => x !== p).map(x => ({ id: x.pid, n: x.name, off: !x.on })) });
 const remotes = () => { const b = boss(); b && remote(b) };
 let sky = 'dusk'; const setSky = s => { if (s === sky && setSky.on) return; sky = s; setSky.on = 1; scene($('#scene'), s) };
 export const view = (p, v, again = false) => { v.sky = sky; if (v !== p.view) p.vn = (p.vn || 0) + 1; p.view = v; net.send(p.pid, { t: 'view', v, vn: p.vn, again: !!again }) };
@@ -84,7 +94,7 @@ let stale = false; async function fresh() { if (LOCAL || stale || document.hidde
 setInterval(fresh, 180000); setTimeout(fresh, 20000);
 // every phone shows when the game is paused
 let told = false; setInterval(() => { if (told !== paused) { told = paused; for (const p of P.values()) net.send(p.pid, { t: 'paused', on: paused }) } }, 120);
-setInterval(() => { let ch = 0; for (const p of P.values()) if (p.on && Date.now() - p.seen > 9000) { p.on = false; ch = 1 } if (ch) { line(); if (!game) { lobbyViews(); cards() } pending?.check?.() } }, 1500);
+setInterval(() => { twins(); let ch = 0; for (const p of P.values()) if (p.on && Date.now() - p.seen > 9000) { p.on = false; ch = 1 } if (ch) { line(); if (!game) { lobbyViews(); cards() } pending?.check?.() } }, 1500);
 function command(c, a) {
   if (c === 'skip') skip(); if (c === 'quit') quit(); if (c === 'pause') pause(); if (c === 'time') pending?.more?.();
   if (['voice', 'music', 'short'].includes(c)) { opt[c] = !opt[c]; saveOpt(); if (c === 'voice' && !opt.voice) speechSynthesis?.cancel(); labels() }
@@ -157,7 +167,7 @@ export function loop(secs, step, draw, timer = true) {
     })(was);
   });
 }
-export const mugs = (box = stage) => box.querySelectorAll('canvas.mug').forEach(c => { const p = P.get(c.dataset.p) || (c.dataset.p === 'baz' && { color: '#0b1626', ink: '#fff', hat: 0 }), x = c.getContext('2d'); if (!p) return; x.setTransform(1, 0, 0, 1, 64, 82); x.clearRect(-64, -82, 128, 128); x.scale(.86, .86); face(x, p, { out: c.dataset.out }) });
+export const mugs = (box = stage) => box.querySelectorAll('canvas.mug').forEach(c => { const p = P.get(c.dataset.p) || past.get(c.dataset.p) || (c.dataset.p === 'baz' && { color: '#0b1626', ink: '#fff', hat: 0 }), x = c.getContext('2d'); if (!p) return; x.setTransform(1, 0, 0, 1, 64, 82); x.clearRect(-64, -82, 128, 128); x.scale(.86, .86); face(x, p, { out: c.dataset.out }) });
 export const mug = (p, cls = '', out = '') => `<canvas class="mug ${cls}" width="128" height="128" data-p="${esc(p.pid)}" ${out ? 'data-out="1"' : ''}></canvas>`;
 export const show = html => { stage.dataset.s = 'game'; stage.innerHTML = html; mugs() };
 export const tag = p => `<span class="tag" style="--c:${p.color};--k:${p.ink}">${mug(p)}${esc(p.name)}</span>`;
@@ -241,9 +251,9 @@ function line(done) {
   if (key !== crowd) { const old = new Set([...l.children].map(e => e.dataset.pid)); crowd = key; l.innerHTML = ps.map(p => `<button class="pal ${old.has(p.pid) ? '' : 'new'} ${p.name.length > 8 ? 'long' : ''}" data-pid="${esc(p.pid)}" title="Host and remove options" style="--c:${p.color};--k:${p.ink}">${mug(p)}<b>${esc(p.name)}</b><small></small></button>`).join(''); mugs(l) }
   ps.forEach((p, i) => { const e = l.children[i]; e.classList.toggle('off', !p.on); e.classList.toggle('done', !!done?.has(p)); e.lastChild.innerHTML = !p.on ? 'Away' : `${p.pid === vip ? '<u>Host</u> ' : ''}${p.cup ? p.cup + ' cup' : ''}` });
 }
-const kick = id => { if (!P.has(id)) return; net.send(id, { t: 'gone' }); const p = P.get(id); p.on = false; if (!game) P.delete(id); save(); line(); pending?.check?.(); if (!game) { lobbyViews(); cards() } };
+const kick = id => { const p = P.get(id); if (!p) return; net.send(id, { t: 'gone' }); p.on = false; past.set(id, p); P.delete(id); crowd = ''; save(); line(); P.forEach(you); pending?.check?.(); if (!game) { lobbyViews(); cards() } };
 $('#line').onclick = e => {
-  const b = e.target.closest('.pal'), t = $('#tm'); if (!b || game) return; const id = b.dataset.pid, r = b.getBoundingClientRect();
+  const b = e.target.closest('.pal'), t = $('#tm'); if (!b) return; const id = b.dataset.pid, r = b.getBoundingClientRect();
   t.hidden = false; t.style.left = r.left + 'px'; t.style.bottom = innerHeight - r.top + 8 + 'px'; t.innerHTML = '<button>Make host</button><button>Remove</button>'; const [h, k] = t.children; h.onclick = () => { setVip(id); t.hidden = true }; k.onclick = () => { kick(id); t.hidden = true }; e.stopPropagation();
 };
 addEventListener('click', e => { if (!e.target.closest('#tm')) $('#tm').hidden = true });
@@ -270,7 +280,7 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(GOOD[(GOOD.indexOf(feat) + 3 + (Math.random() * 7 | 0)) % GOOD.length]) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=20';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=21';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();

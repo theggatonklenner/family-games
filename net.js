@@ -95,6 +95,7 @@ export function joinNet(code, pid, { onMsg, onUp, onDown }) {
     sentAt = Date.now(); api.send({ t: 'ping', vn: api.vn, pz: api.pz });
   }, 2000);
   addEventListener('visibilitychange', () => {
+    if (!dead) api.send({ t: 'hid', on: document.hidden });
     if (document.hidden || dead) return;
     const at = Date.now(); api.send({ t: 'ping', vn: api.vn, pz: api.pz });
     setTimeout(() => { if (last < at && !document.hidden) lost() }, 2000);
@@ -104,6 +105,7 @@ export function joinNet(code, pid, { onMsg, onUp, onDown }) {
     send: m => { try { send?.({ ...m, pid }) } catch {} },
     stop: () => { dead = true; gen++; clearInterval(beat); clearTimeout(retry); closers.forEach(f => { try { f() } catch {} }) }
   };
+  addEventListener('pagehide', () => { if (!dead) api.send({ t: 'hid', on: true }) });
   connect();
   return api;
 }

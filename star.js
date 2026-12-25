@@ -1,9 +1,9 @@
 // Main character games: one person in the spotlight at a time, and everybody gets a turn.
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, mugs } from './tv.js?v=20';
-import { hush } from './baz.js?v=20';
-import { at, circ, el, rr, line, poly, thong, face } from './art.js?v=20';
-import { label, pops, text } from './games.js?v=20';
-import { lawn, count, steer, keep, sep, egg } from './games2.js?v=20';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, mugs } from './tv.js?v=21';
+import { hush } from './baz.js?v=21';
+import { at, circ, el, rr, line, poly, thong, face } from './art.js?v=21';
+import { label, pops, text } from './games.js?v=21';
+import { lawn, count, steer, keep, sep, egg } from './games2.js?v=21';
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /** The big entrance: lights down, drum roll, name in lights. */
 async function entrance(p, title, line1) {
