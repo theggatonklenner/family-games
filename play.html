@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0b1626"><link rel="manifest" href="play.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backyard"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Backyard Christmas</title>
-<link rel="stylesheet" href="base.css?v=16">
+<link rel="stylesheet" href="base.css?v=17">
 <style>
 *{touch-action:pan-x pan-y}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -134,9 +134,9 @@ header{margin:0;border-radius:0;background:#0b1626;color:#fff;padding:12px 16px;
 <div id="sheet" hidden></div><div id="toast" hidden></div><div id="det" hidden></div><div id="flash"></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,LOCAL} from './net.js?v=16';
-import {scene,lights} from './scene.js?v=16';
-import {face,paint,shirt,TEES,ICON} from './art.js?v=16';
+import {joinNet,LOCAL} from './net.js?v=17';
+import {scene,lights} from './scene.js?v=17';
+import {face,paint,shirt,TEES,ICON} from './art.js?v=17';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -200,6 +200,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ins]
 // No zooming. iPhones ignore the viewport setting, so pinch and trackpad zoom are stopped here; two thumbs on the controls still work.
 for(const t of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+// iPhones offer to undo typing when the phone is shaken. If we put the letters in ourselves there is nothing for them to undo.
+if(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)document.addEventListener('beforeinput',e=>{const i=e.target,t=e.inputType;if(i.tagName!=='INPUT'||e.isComposing||!e.cancelable||i.selectionStart===null)return;
+  if(t==='historyUndo'||t==='historyRedo')return e.preventDefault();let a=i.selectionStart,b=i.selectionEnd,s='';const v=i.value;
+  if(t==='insertText'||t==='insertReplacementText'||t==='insertFromPaste'){s=e.data??e.dataTransfer?.getData('text/plain')??'';if(!s)return;s=s.replace(/[\r\n]+/g,' ');if(t==='insertReplacementText'&&a===b)while(a>0&&!/\s/.test(v[a-1]))a--;if(i.maxLength>0)s=s.slice(0,Math.max(0,i.maxLength-(v.length-(b-a))))}
+  else if(t==='deleteContentBackward'){if(a===b)a-=[...v.slice(0,a)].at(-1)?.length||0}else if(t==='deleteWordBackward'){if(a===b)a=v.slice(0,a).replace(/\S+\s*$/,'').length}else if(t==='deleteSoftLineBackward'){if(a===b)a=0}else return;
+  e.preventDefault();i.setRangeText(s,a,b,'end');i.dispatchEvent(new Event('input',{bubbles:true}))});
 let rem=null,LIST=null;const cmd=(c,a)=>net.send({t:'vip',c,a});
 function sheet(){const r=rem||{ps:[]},s=$('#sheet');s.hidden=false;const b=(c,t,v='')=>`<button data-c="${c}">${t}<span>${v}</span></button>`;
   s.innerHTML=`<div class="sh"><h2>Settings</h2><button data-c="x">Done</button></div><div class="set">${b('voice','Bird voice',r.voice?'On':'Off')}${b('music','Music',r.music?'On':'Off')}${b('vol','Volume',r.vol<1?'Low':r.vol>1?'High':'Medium')}${b('song','Next song')}${b('short','Game length',r.short?'Short':'Normal')}</div>${r.ps.length?`<p class="lab">Players</p><div class="set">${r.ps.map(p=>`<button data-c="kick" data-a="${esc(p.id)}">${esc(p.n)}<i>Remove</i></button>`).join('')}</div>`:''}<p class="lab">Everyone goes back to zero. The code stays the same.</p><div class="set"><button class="bad" data-c="reset">Reset game</button></div>`;
@@ -296,6 +302,14 @@ const V={
     m.querySelectorAll('[data-b]').forEach(b=>{const c=v.btns[+b.dataset.b];b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');navigator.vibrate?.(8);inp(c[2])};b.onpointerup=b.onpointercancel=()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');if(c[3])inp(c[3])}});
     const t=setInterval(push,33);cleanup=()=>clearInterval(t)},
   cards(v){m.innerHTML=`<h2>${esc(v.prompt)}</h2><div class="pick">${v.opts.map(o=>`<button data-i="${esc(o.id)}" style="--c:${esc(o.c||'#fffdf7')};--k:${o.c&&!['#8fe0c8','#f58ab4'].includes(o.c)?'#fff':'#07323b'}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span></button>`).join('')}</div>`;m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{m.querySelectorAll('[data-i]').forEach(x=>x.disabled=x!==b);navigator.vibrate?.(20);ans(b.dataset.i,v.q)})},
+  aim(v){m.innerHTML=`<p style="text-align:center">Drag from a penguin to aim it</p><canvas id="ice"></canvas><button class="go">Lock it in</button>`;const c=$('#ice'),x=c.getContext('2d'),S=Math.max(240,Math.min(m.clientWidth-32,m.clientHeight-170)),D=v.R+70,k=S/(2*D),mine=v.P.filter(p=>p.me),A=new Map();c.style.width=c.style.height=S+'px';c.width=c.height=S*2;let cur=null;
+    const o=(X,Y,r,f)=>{x.fillStyle=f;x.beginPath();x.arc(X,Y,r,0,7);x.fill()},d=()=>{x.setTransform(2*k,0,0,2*k,S,S);o(0,0,D*2,'#0d4a6b');o(0,0,v.R,'#eaf8fd');if(v.next<v.R){x.strokeStyle='#e13f28';x.lineWidth=5;x.setLineDash([16,16]);x.beginPath();x.arc(0,0,v.next,0,7);x.stroke();x.setLineDash([])}if(v.fish){x.fillStyle='#e0a800';x.beginPath();x.ellipse(v.fish.x,v.fish.y,28,14,-.3,0,7);x.fill();x.beginPath();x.moveTo(v.fish.x+18,v.fish.y-6);x.lineTo(v.fish.x+44,v.fish.y-26);x.lineTo(v.fish.x+44,v.fish.y+6);x.fill()}
+      for(const p of v.P){o(p.x,p.y,p.r+5,p.me?'#07182b':'#07182b66');o(p.x,p.y,p.r,p.c);o(p.x,p.y+p.r*.18,p.r*.56,'#fff');x.fillStyle='#f28a1c';x.beginPath();x.moveTo(p.x-9,p.y-4);x.lineTo(p.x+9,p.y-4);x.lineTo(p.x,p.y+10);x.fill();if(!p.me){x.globalAlpha=.45;o(p.x,p.y,p.r+5,'#eaf8fd');x.globalAlpha=1}}
+      for(const p of mine){const a=A.get(p.i);if(!a){x.strokeStyle='#07182b';x.lineWidth=4;x.setLineDash([9,11]);x.beginPath();x.arc(p.x,p.y,p.r+20,0,7);x.stroke();x.setLineDash([]);continue}const L=Math.hypot(...a),X=p.x+a[0]*230,Y=p.y+a[1]*230,g=Math.atan2(a[1],a[0]);x.strokeStyle=L>.92?'#e13f28':'#07182b';x.fillStyle=x.strokeStyle;x.lineWidth=15;x.lineCap='round';x.beginPath();x.moveTo(p.x,p.y);x.lineTo(X,Y);x.stroke();x.beginPath();x.moveTo(X+Math.cos(g)*34,Y+Math.sin(g)*34);x.lineTo(X+Math.cos(g+2.2)*30,Y+Math.sin(g+2.2)*30);x.lineTo(X+Math.cos(g-2.2)*30,Y+Math.sin(g-2.2)*30);x.fill()}},
+    pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/k-D,(e.clientY-r.top)/k-D]},val=()=>[...A].map(([i,a])=>[i,+a[0].toFixed(3),+a[1].toFixed(3)]);
+    c.onpointerdown=e=>{const[X,Y]=pt(e),n=mine.map(p=>[p,Math.hypot(p.x-X,p.y-Y)]).sort((a,b)=>a[1]-b[1])[0];if(!n||n[1]>130)return;c.setPointerCapture(e.pointerId);cur=n[0];navigator.vibrate?.(10)};
+    c.onpointermove=e=>{if(!cur)return;const[X,Y]=pt(e);let a=(X-cur.x)/230,b=(Y-cur.y)/230;const l=Math.hypot(a,b);if(l>1){a/=l;b/=l}if(l<.16)A.delete(cur.i);else A.set(cur.i,[a,b]);d()};
+    c.onpointerup=c.onpointercancel=()=>{if(cur){cur=null;net.send({t:'draft',a:val(),q:v.q})}};$('.go').onclick=()=>ans(val(),v.q);d()},
   bet(v){m.innerHTML=`<h2>${esc(v.title||"You're out. Who wins?")}</h2><p>${esc(v.sub||'Pick right and you still score.')}</p><div class="four">${v.opts.map((o,i)=>`<button class="opt" data-w="${i}" style="--c:${esc(o.c)};--k:${esc(o.k)}">${esc(o.n)}</button>`).join('')}</div>`;m.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{m.querySelectorAll('[data-w]').forEach(x=>x.style.opacity=x===b?1:.35);inp({mv:+b.dataset.w})})},
   kitchen(v){const like=a=>net.send({t:'like',a});let tm;const S={};v.ctl.forEach(k=>S[k.i]=k.v);
     m.innerHTML=`<div id="ord"><p>Say this out loud</p><h1></h1><i></i></div><div class="kit n${v.ctl.length}">${v.ctl.map(k=>`<div class="kc ${k.t}" data-c="${k.i}">${k.t==='p'?`<button data-p="${k.i}">${esc(k.n)}</button>`:`<b>${esc(k.n)}</b>`+(k.t==='s'?`<button data-s="${k.i}"></button>`:`<div class="seg">${[0,1,2,3,4,5].map(n=>`<button data-k="${k.i}" data-n="${n}">${n}</button>`).join('')}</div>`)}</div>`).join('')}</div><button id="evt" hidden></button>`;
