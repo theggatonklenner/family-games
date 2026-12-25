@@ -2,7 +2,7 @@
 const Q = new URLSearchParams(location.search);
 export const LOCAL = Q.has('local');           // same-browser testing only
 const PRE = 'bykxmas26-';
-const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const BROKERS = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
 const topic = (code, who) => `${PRE}${code}/${who}`;
 const parse = s => { try { return JSON.parse(s) } catch { return null } };
 
@@ -12,6 +12,7 @@ export function hostNet(code, { onMsg, onStatus }) {
   const status = () => onStatus?.(st);
   const got = (m, send) => {
     if (!m || typeof m !== 'object' || typeof m.pid !== 'string' || m.pid.length > 40) return;
+    if (m.t === 'hi') return send({ t: 'pong' });   // a phone checking this link works, before it joins
     route.set(m.pid, send); onMsg(m.pid, m);
   };
   if (LOCAL) {
@@ -77,11 +78,11 @@ export function joinNet(code, pid, { onMsg, onUp, onDown }) {
         c.on('error', () => {});
         c.on('message', (_, b) => {
           const m = parse(b.toString());
-          if (m?.t === 'pong') up(g, x => c.publish(topic(code, 'h'), JSON.stringify(x)));   // TV really is there
+          if (m?.t === 'pong') up(g, x => c.publish(topic(code, 'h'), JSON.stringify(x)));      // TV really is there
           recv(g, m);
         });
-        c.on('connect', () => c.subscribe(topic(code, pid), () => c.publish(topic(code, 'h'), JSON.stringify({ t: 'ping', pid }))));
-      }, 4500 + i * 4000);
+        c.on('connect', () => c.subscribe(topic(code, pid), () => c.publish(topic(code, 'h'), JSON.stringify({ t: 'hi', pid }))));
+      }, 3000 + i * 1500);
       closers.push(() => clearTimeout(t));
     });
     retry = setTimeout(() => { if (g === gen && !send) { onDown(true); connect() } }, 18000);

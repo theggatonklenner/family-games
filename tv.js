@@ -142,7 +142,7 @@ function lobbyViews() {
 }
 function cards() {
   const n = online().length, box = $('.games'); if (!box) return;
-  box.querySelectorAll('button').forEach((b, i) => { const g = GAMES[i]; b.disabled = n < g.min; b.querySelector('small').textContent = n < g.min ? `Needs ${g.min} players` : g.tag });
+  box.querySelectorAll('button').forEach((b, i) => { const g = GAMES[i]; b.disabled = n < g.min; b.querySelector('small').textContent = n < g.min ? `Needs ${g.min} player${g.min > 1 ? 's' : ''}` : g.tag });
 }
 const url = new URL('play.html', location.href.split(/[?#]/)[0]); if (LOCAL) url.search = 'local';
 function lobby() {
