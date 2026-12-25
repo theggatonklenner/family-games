@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0b1626"><link rel="manifest" href="play.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backyard"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Backyard Christmas</title>
-<link rel="stylesheet" href="base.css?v=28">
+<link rel="stylesheet" href="base.css?v=29">
 <style>
 *{touch-action:pan-x pan-y}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -156,9 +156,9 @@ body:has(#hb:not([hidden])){padding-bottom:0}body:has(#hb:not([hidden])) .yard .
 <div id="sheet" hidden></div><div id="toast" hidden></div><div id="det" hidden></div><div id="flash"></div><div id="pf" hidden></div><div id="pz" hidden></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,LOCAL,VER} from './net.js?v=28';
-import {scene,lights} from './scene.js?v=28';
-import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=28';
+import {joinNet,LOCAL,VER} from './net.js?v=29';
+import {scene,lights} from './scene.js?v=29';
+import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=29';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -212,14 +212,16 @@ function start(re){
 async function awake(){try{await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>!document.hidden&&net&&awake());
 
+const renew=v=>{const u=new URL(location.href);u.searchParams.set('u',v||Date.now());if(u.hash.length<5)u.hash=code;location.replace(u)};
 function onMsg(x){
-  if(x.t==='you'){if(x.ver>VER&&get('bx-rl')!=x.ver&&!LOCAL){set('bx-rl',x.ver);return location.reload()}me=x;if(x.name!==name){name=x.name;set('bx-name',name)}if(!$('#pf').hidden)prof.up?.();dr($('#me'),.8);dr($('.big'),2.3);document.body.style.setProperty('--me',x.color);document.body.style.setProperty('--meink',x.ink);$('#nm').textContent=x.name;$('#cup').textContent=x.cup?`Cup: ${x.cup}`:'';$('#rb').hidden=!x.vip;if(!x.vip)$('#sheet').hidden=$('#hb').hidden=true;$('#hd').hidden=false}
+  if(x.t==='view'&&x.v?.v==='menu'&&view?.v==='menu'&&LIST&&JSON.stringify(x.v)===JSON.stringify(view)){net.vn=x.vn;return}      // nothing changed: leave the screen alone
+  if(x.t==='you'){if(x.ver>VER&&get('bx-rl')!=x.ver&&!LOCAL){set('bx-rl',x.ver);return renew(x.ver)}me=x;if(x.name!==name){name=x.name;set('bx-name',name)}if(!$('#pf').hidden)prof.up?.();dr($('#me'),.8);dr($('.big'),2.3);document.body.style.setProperty('--me',x.color);document.body.style.setProperty('--meink',x.ink);$('#nm').textContent=x.name;$('#cup').textContent=x.cup?`Cup: ${x.cup}`:'';$('#rb').hidden=!x.vip;if(!x.vip)$('#sheet').hidden=$('#hb').hidden=true;$('#hd').hidden=false}
   if(x.t==='games'){LIST=x.list;if(view?.v==='menu'){cleanup?.();cleanup=null;V.menu(view)}}
   if(x.t==='stat'){const s=stats();if(x.champ)s.c=(s.c||0)+1;else{s.n=(s.n||0)+1;if(x.win){s.w=(s.w||0)+1;(s.by||={})[x.g]=(s.by[x.g]||0)+1}}set('bx-stats',JSON.stringify(s))}
   if(x.t==='paused'){net.pz=!!x.on;const z=$('#pz');if(z.hidden===!x.on)return;z.hidden=!x.on;if(x.on){document.activeElement?.blur?.();z.innerHTML=`<canvas width="340" height="340"></canvas><h1>Paused</h1><p>${me?.vip?'Everyone is waiting for you':(V.cur?.bossName||'Tate')+' can start it again'}</p>${me?.vip?'<button class="go">Resume</button>':''}`;const c=z.querySelector('canvas').getContext('2d');if(me){c.translate(170,214);c.scale(2.3,2.3);face(c,{...me,fc:4})}const b=z.querySelector('button');if(b)b.onclick=()=>cmd('pause')}navigator.vibrate?.(30)}
   if(x.t==='code'){code=x.code;set('bx-code',code);history.replaceState(null,'','#'+code);$('#sheet').hidden=$('#pf').hidden=true;toast(`New code: ${code}`);net.stop();setTimeout(()=>start(true),3500);return}
   if(x.t==='pts'){$('#cup').textContent=x.pl?`${x.n.toLocaleString()} pts, ${['','1st','2nd','3rd'][x.pl]||x.pl+'th'}`:`${x.n} pts`}
-  if(x.t==='reload')return location.reload();
+  if(x.t==='reload')return renew();
   if(x.t==='remote'){rem=x;$('#hb').hidden=!x.game;document.body.classList.toggle('hosting',x.game);$('#hb').firstChild.textContent=x.paused?'Resume':'Pause';if(!$('#sheet').hidden&&document.activeElement?.id!=='nc')sheet()}
   if(x.t==='full'){net.stop();net=null;joinForm('The game is full, sorry.')}
   if(x.t==='gone'){net.stop();net=null;view=null;set('bx-out','1');for(const i of ['#sheet','#pf','#pz','#det','#hb','#lost'])$(i).hidden=true;joinForm('You were taken out of the game. Join again any time.')}
@@ -262,7 +264,7 @@ function sheet(){const r=rem||{ps:[]},s=$('#sheet');s.hidden=false;const b=(c,t,
   s.innerHTML=`<div class="sh"><h2>Settings</h2><button data-c="x">Done</button></div>${r.upd?`<button class="go" data-c="update">New version ready. Update now</button>`:''}<div class="set">${b('voice','Bird voice',r.voice?'On':'Off')}${b('music','Music',r.music?'On':'Off')}${b('vol','Volume',r.vol<1?'Low':r.vol>1?'High':'Medium')}${b('song','Next song')}${b('short','Game length',r.short?'Short':'Normal')}</div><p class="lab">Room code</p><form class="cf"><input id="nc" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="New code" value="${esc(r.code||code)}"><button>Change</button></form>${r.ps.length?`<p class="lab">Players</p><div class="set">${r.ps.map(p=>`<button data-c="kick" data-a="${esc(p.id)}"><b>${esc(p.n)}${p.off?'<span> Away</span>':''}</b><i>Remove</i></button>`).join('')}</div>`:''}<p class="lab">Something stuck? You stay in the room.${r.game?' Reloading the TV ends this game.':''}</p><div class="set">${b('rtv','Reload the TV')}${b('rph','Reload every phone')}</div><p class="lab">Everyone goes back to zero. The code stays the same.</p><div class="set"><button class="bad" data-c="reset">Reset game</button></div>`;
   {const f=s.querySelector('.cf'),n=$('#nc');n.oninput=()=>{n.value=n.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};n.onfocus=()=>n.select();f.onsubmit=e=>{e.preventDefault();n.blur();if(n.value.length!==4)return toast('The code has to be 4 letters or numbers');if(n.value===r.code)return toast('That is already the code');cmd('code',n.value)}}
   s.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{const c=e.dataset.c;if(c==='x')return s.hidden=true;if((c==='reset'||c==='rtv'&&r.game)&&!e.dataset.ok){e.dataset.ok=1;e.innerHTML=c==='rtv'?'Tap again to end the game and reload':'Tap again to reset';setTimeout(()=>{if(e.isConnected&&!s.hidden)sheet()},4000);return}cmd(c,e.dataset.a);if(c==='skip'||c==='quit'||c==='reset'||c==='update'||c==='rtv'||c==='rph')s.hidden=true})}
-$('#rl').onclick=()=>{$('#rl').classList.add('spin');toast('Reloading');setTimeout(()=>location.reload(),250)};$('#rb').onclick=sheet;$('#who').onclick=()=>document.body.dataset.v==='menu'&&prof();
+$('#rl').onclick=()=>{$('#rl').classList.add('spin');toast('Reloading');setTimeout(()=>renew(),250)};$('#rb').onclick=sheet;$('#who').onclick=()=>document.body.dataset.v==='menu'&&prof();
 let arm=0;$('#hb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c==='quit'&&Date.now()-arm>2500){arm=Date.now();b.textContent='Sure?';setTimeout(()=>b.textContent='End',2500);return}arm=0;cmd(b.dataset.c)};
 m.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;net.send({t:'emote',a:+b.dataset.e});b.classList.add('on');setTimeout(()=>b.classList.remove('on'),900)});
 document.addEventListener('pointerdown',e=>e.target.closest('button')&&navigator.vibrate?.(9));

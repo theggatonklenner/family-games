@@ -185,7 +185,7 @@ body{font-size:1.7rem;height:100vh;overflow:hidden;background:none;color:#fff}
 .hero{grid-template-columns:27rem 1fr;gap:3.2rem}.hero>canvas{width:27rem;height:21rem}.hero h1{font-size:6rem;line-height:1;margin:0 0 .8rem}.hero .ht>.hk{color:#ffffffc7;font-size:1.6rem;font-weight:600;margin-bottom:.8rem;display:block}.hero .ht>.hk span{color:inherit}.hero .ht>p:not(.hk){font-size:2rem;font-weight:500;line-height:1.4;max-width:36rem}
 .hv{display:none}.act{display:flex;gap:1.2rem;margin-top:2rem;align-items:center}.act button{border-radius:1.2rem;padding:1.2rem 2.4rem;font-size:1.8rem;font-weight:700;background:#0b1626;color:#fff;transition:background-color .15s}.act .p{background:var(--sun);color:var(--ink)}.act button:disabled{background:#0b1626b3;color:#ffffffa6;cursor:default}
 .act button:hover:enabled{background:#1c2c42}.act .p:hover:enabled{background:#ffdb66}
-.kinds{gap:2.4rem}.kinds button{background:none;padding:0;border-radius:0;font-size:1.5rem;font-weight:600;color:#ffffffc7;height:2.4rem;border-bottom:.24rem solid #0000}.kinds .on{background:none;color:#fff;border-color:var(--sun)}
+.kinds{gap:1.9rem}.kinds button{background:none;padding:0;border-radius:0;font-size:1.5rem;font-weight:600;color:#ffffffc7;height:2.4rem;border-bottom:.24rem solid #0000}.kinds .on{background:none;color:#fff;border-color:var(--sun)}
 .reel{gap:.8rem;padding:.4rem;margin:0 -.4rem}.reel button{flex:0 0 18rem;height:4.8rem;background:#0b1626d9;color:#fff;border-radius:1.2rem;padding:.6rem;display:grid;grid-template-columns:4.8rem 1fr;gap:1rem;align-items:center;transition:background-color .15s}.reel button b{font:700 1.4rem/1.15 Figtree;max-width:none}.reel canvas:not(.mug){position:static;width:4.8rem;height:3.6rem;background:var(--c);border-radius:.8rem;object-fit:contain}.reel .on{transform:none;outline:0;background:var(--card);color:var(--ink)}.reel button:hover:not(.on){background:#1c2c42}.reel .low{filter:none;opacity:.5}.reel .vt{right:.6rem;top:auto;bottom:.4rem}
 .home .ticket{border-radius:1.6rem;padding:1.6rem;gap:.8rem}.home .ticket svg{width:14.4rem;height:14.4rem}.home .ticket p{font-size:1.4rem;font-weight:600}.home .code{font-size:3.6rem;line-height:1;color:var(--ink);letter-spacing:.06em}.home .url{font-size:1.05rem!important;font-weight:500!important}
 .wanted{border-radius:1.6rem;padding:1.2rem 1.6rem;flex:0 1 auto}.wanted:empty{display:none}.wanted h3{color:#ffffffc7;font-size:1.3rem;margin-bottom:.4rem}
@@ -221,3 +221,7 @@ body:has([data-s=lobby]) #scene{filter:brightness(.72)}
 /* Keep words out from under the timer in the top right corner */
 #stage:not([data-s=lobby])>:is(h1,h2,p),#stage:not([data-s=lobby])>.mid>:is(h1,h2,p){max-width:74rem;margin-left:auto;margin-right:auto}
 #clock[data-p=br]{top:auto;bottom:2.4rem}#clock[data-p=tl]{right:auto;left:3rem}#clock[data-p=r]{top:42%}
+
+/* When Baz talks, everyone shuffles over so he never covers a face */
+#line{transition:left .3s var(--ease),transform .3s var(--ease)}#top:has(#say:not([hidden])) #say{max-width:41rem;font-size:1.75rem;line-height:1.25;bottom:1.8rem}
+#top:has(#say:not([hidden])) #line{left:56rem;right:1.4rem;justify-content:flex-start;transform:scale(var(--sq,1));transform-origin:left bottom}

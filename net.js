@@ -50,8 +50,8 @@ export function hostNet(code, { onMsg, onStatus }) {
 }
 
 export function joinNet(code, pid, { onMsg, onUp, onDown }) {
-  let sentAt = 0, send = null, closers = [], last = 0, dead = false, gen = 0, retry;
-  const up = (g, s) => { if (g !== gen || send) return; send = s; last = Date.now(); onUp() };
+  let sentAt = 0, send = null, closers = [], last = 0, dead = false, gen = 0, retry, bad = 0, upAt = 0, viaPeer = false;   // bad: times the direct link connected and then went quiet
+  const up = (g, s, direct = false) => { if (g !== gen || send) return; send = s; viaPeer = direct; upAt = last = Date.now(); onUp() };
   const recv = (g, m) => { if (g !== gen || !m) return; last = Date.now(); if (m.t !== 'pong') onMsg(m); else if (sentAt) { api.lat = Math.min(.4, (Date.now() - sentAt) / 2000); sentAt = 0 } };
   function connect() {
     closers.forEach(f => { try { f() } catch {} }); closers = [];
@@ -62,11 +62,11 @@ export function joinNet(code, pid, { onMsg, onUp, onDown }) {
       closers.push(() => bc.close());
       return up(g, m => bc.postMessage({ to: 'h', m }));
     }
-    const peer = new Peer(); closers.push(() => peer.destroy());
+    const relayFirst = bad > 0, peer = relayFirst ? { on() {} } : new Peer(); if (!relayFirst) closers.push(() => peer.destroy());
     peer.on('open', () => {
       if (g !== gen) return;
       const c = peer.connect(PRE + code, { reliable: true });
-      c.on('open', () => up(g, m => c.send(m)));
+      c.on('open', () => up(g, m => c.send(m), true));
       c.on('data', m => recv(g, m));
       c.on('close', () => { if (g === gen && send) lost() });
     });
@@ -83,12 +83,12 @@ export function joinNet(code, pid, { onMsg, onUp, onDown }) {
           recv(g, m);
         });
         c.on('connect', () => c.subscribe(topic(code, pid), () => c.publish(topic(code, 'h'), JSON.stringify({ t: 'hi', pid }))));
-      }, 3000 + i * 1500);
+      }, (relayFirst ? 0 : 3000) + i * 1500);
       closers.push(() => clearTimeout(t));
     });
-    retry = setTimeout(() => { if (g === gen && !send) { onDown(true); connect() } }, 18000);
+    retry = setTimeout(() => { if (g === gen && !send) { bad = 0; onDown(true); connect() } }, 18000);
   }
-  const lost = () => { if (dead) return; send = null; onDown(false); connect() };
+  const lost = () => { if (dead) return; if (viaPeer && !document.hidden && Date.now() - upAt < 45000) bad++; else if (!viaPeer) bad = 0; send = null; onDown(false); connect() };
   const beat = setInterval(() => {
     if (!send) return;
     if (Date.now() - last > 9000) return lost();
