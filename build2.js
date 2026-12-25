@@ -1,10 +1,10 @@
 // More build-it-yourself: the arena, the marble board and the forts.
-import { ask, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=35';
-import { at, circ, el, rr, line, poly, face, thong, present } from './art.js?v=35';
-import { label, pops } from './games.js?v=35';
-import { count, outlast } from './games2.js?v=35';
-import { arena, puff, yard } from './big.js?v=35';
-import { build, three } from './build.js?v=35';
+import { ask, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=36';
+import { at, circ, el, rr, line, poly, face, thong, present } from './art.js?v=36';
+import { label, pops } from './games.js?v=36';
+import { count, outlast } from './games2.js?v=36';
+import { arena, puff, yard } from './big.js?v=36';
+import { build, three } from './build.js?v=36';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), scrap = (items, o, r) => { for (let i = items.length; i--;) if (Math.hypot(items[i].x - o.x, items[i].y - o.y) < r) items.splice(i, 1); sfx.whoosh() }, council = (c, s, r) => { circ(c, s.x, s.y, r, '#ffcf3344'); label(c, 'Council', s.x, s.y + 10, 34, '#ffcf33') };
 
 // ==================== BUILD THE DOJANG ====================
@@ -13,7 +13,7 @@ const DM = { mat: [300, '#1f6fc9'], mover: [230, '#6b3fa0'], ice: [300, '#8bd8ea
 function dArt(c, o, t) {
   const { x, y, k } = o; if (DM[k]) { const w = DM[k][0]; rr(c, x - w / 2, y + 8, w, 34, 10, '#07182b'); rr(c, x - w / 2, y, w, 34, 10, DM[k][1]); rr(c, x - w / 2 + 8, y, w - 16, 9, 4, '#ffffff66'); if (k === 'mover') for (const d of [-1, 1]) at(c, x + d * 70, y + 22, .6, d > 0 ? 0 : 3.14, q => poly(q, [[-10, -12], [12, 0], [-10, 12]], '#fff')) }
   if (k === 'cactus') { rr(c, x - 14, y - 44, 28, 88, 14, '#3f9b46'); rr(c, x - 44, y - 20, 18, 38, 9, '#3f9b46'); rr(c, x - 36, y + 4, 28, 16, 8, '#3f9b46'); rr(c, x + 26, y - 32, 18, 38, 9, '#3f9b46'); rr(c, x + 8, y - 8, 30, 16, 8, '#3f9b46'); circ(c, x, y - 44, 11, '#f58ab4') } if (k === 'hose') { for (const [X, Y] of hoseAt(o, t)) { line(c, [[x, y], [X, Y]], '#59626e', 9); circ(c, X, Y, 25, '#1f8fd6'); circ(c, X - 7, Y - 7, 7, '#fff') } circ(c, x, y, 18, '#07182b') }
-  if (k === 'magpie') { const [[X, Y]] = magAt(o, t), f = Math.sin(t * 20) * 20; at(c, X, Y, 1, 0, q => { poly(q, [[-6, 0], [-58, -18 - f], [-26, 14]], '#fff'); poly(q, [[6, 0], [58, -18 - f], [26, 14]], '#fff'); el(q, 0, 2, 22, 26, '#0b1626'); circ(q, -7, -6, 5, '#ff5a3c'); circ(q, 7, -6, 5, '#ff5a3c'); poly(q, [[-5, 4], [5, 4], [0, 24]], '#dfe9ea') }) } if (k === 'council') council(c, o, 122);
+  if (k === 'magpie') { const [[X, Y]] = magAt(o, t), f = Math.sin(t * 20) * 20; at(c, X, Y, 1, 0, q => { poly(q, [[-6, 0], [-58, -18 - f], [-26, 14]], '#fff'); poly(q, [[6, 0], [58, -18 - f], [26, 14]], '#fff'); el(q, 0, 2, 22, 26, '#121614'); circ(q, -7, -6, 5, '#ff5a3c'); circ(q, 7, -6, 5, '#ff5a3c'); poly(q, [[-5, 4], [5, 4], [0, 24]], '#dfe9ea') }) } if (k === 'council') council(c, o, 122);
 }
 const hoseAt = (o, t) => [0, 3.1416].map(q => [o.x + Math.cos(t * 1.9 + q) * 118, o.y + Math.sin(t * 1.9 + q) * 118]), magAt = (o, t) => [[o.x + Math.sin(t * 1.3 + o.x) * 260, o.y]];
 async function dojang(ps) {
@@ -59,7 +59,7 @@ async function marble(ps) {
       for (const b of L) { b.t += dt; b.vx = clamp(b.vx, -1100, 1100); b.vy = clamp(b.vy, -1100, 1100); b.still = Math.hypot(b.x - (b.lx ?? 0), b.y - (b.ly ?? 0)) < 12 ? b.still + dt : 0; if (!b.still) { b.lx = b.x; b.ly = b.y } if (b.still > .8 || b.t > 11) { b.still = 0; b.t -= 2; b.vx = (Math.random() < .5 ? -1 : 1) * (320 + Math.random() * 300); b.vy = -320 } } if (!end && !L.length && [...S].every(([p, s]) => !s.n || !p.on)) end = t;
     }, c => {
       scene(c, clk); for (const b of M) if (!b.gone) { circ(c, b.x, b.y, 19, '#07182b'); circ(c, b.x, b.y, 16, b.m > 1 ? '#ffcf33' : '#fff'); circ(c, b.x, b.y, 13, b.p.color); circ(c, b.x - 5, b.y - 5, 4, '#ffffffc0') }
-      for (const [p, s] of S) { if (!p.on) continue; c.globalAlpha = s.n ? 1 : .35; at(c, s.x, 176, .62, 0, k => face(k, p)); poly(c, [[s.x - 12, 208], [s.x + 12, 208], [s.x, 224]], '#fff'); for (let i = 0; i < s.n; i++) circ(c, s.x - 18 + i * 18, 126, 7, '#fff'); c.globalAlpha = 1 } ps.forEach((p, i) => { const s = S.get(p), w = Math.min(300, 1620 / ps.length), x = 30 + i * w; rr(c, x, 14, w - 12, 60, 18, '#0b1626'); c.textAlign = 'left'; c.font = '700 25px Figtree'; c.fillStyle = '#fff'; c.fillText(p.name, x + 20, 53, w - 130); c.textAlign = 'right'; c.font = '700 32px Figtree'; c.fillStyle = '#ffcf33'; c.fillText(s.sum, x + w - 32, 55) }); fx.draw(c); pop.draw(c); count(c, clk);
+      for (const [p, s] of S) { if (!p.on) continue; c.globalAlpha = s.n ? 1 : .35; at(c, s.x, 176, .62, 0, k => face(k, p)); poly(c, [[s.x - 12, 208], [s.x + 12, 208], [s.x, 224]], '#fff'); for (let i = 0; i < s.n; i++) circ(c, s.x - 18 + i * 18, 126, 7, '#fff'); c.globalAlpha = 1 } ps.forEach((p, i) => { const s = S.get(p), w = Math.min(300, 1620 / ps.length), x = 30 + i * w; rr(c, x, 14, w - 12, 60, 18, '#121614'); c.textAlign = 'left'; c.font = '700 25px Overpass'; c.fillStyle = '#fff'; c.fillText(p.name, x + 20, 53, w - 130); c.textAlign = 'right'; c.font = '700 32px Overpass'; c.fillStyle = '#ffcf33'; c.fillText(s.sum, x + w - 32, 55) }); fx.draw(c); pop.draw(c); count(c, clk);
     }); if (r < R - 1) await standings(ps);
   }
   const a = rank(ps, p => p.best)[0], b = rank(ps, p => p.fed)[0]; return [...(a.n ? [[a.p, `One marble worth ${a.n}`]] : []), ...(b.n ? [[b.p, `Bin ate ${b.n}`]] : [])];
@@ -78,7 +78,7 @@ async function forts(ps) {
   await card('Esky Forts', '', 'Build a fort around your treasure. Then everybody throws thongs at everybody. If your treasure gets hit, you are out.'); const GY = 960, n = ps.length, s = Math.min(74, 1700 / n / 6.2) | 0, V = n > 4 ? 1500 : 1620;
   return outlast(ps, opt.short ? 2 : 3, w => `${w} fort${w > 1 ? 's' : ''} left standing`, async (gone, win, r) => {
     const max = n > 4 ? 10 : 12; show('<canvas id="bd" class="full" width="1920" height="1080"></canvas>'); const cv = document.querySelector('#bd').getContext('2d'), live = new Map(), t0 = Date.now(), order = shuffle(ps), X = i => 1920 * (i + .5) / n - s * 2.5, wall = (c, t) => { yard(c, t); c.fillStyle = '#3f7a35'; c.fillRect(0, GY, 1920, 120); c.fillStyle = '#2f7548'; c.fillRect(0, GY, 1920, 16) }; let got;
-    const iv = setInterval(() => { const t = (Date.now() - t0) / 1000; wall(cv, t); order.forEach((p, i) => { const g = live.get(p), y = GY - s * 5; rr(cv, X(i) - 8, y - 8, s * 5 + 16, s * 5 + 8, 14, '#0b1626b0'); at(cv, X(i) + s * 2.5, y + s * 2.2, 1.1, 0, k => face(k, p)); label(cv, g ? `${g.filter(b => b.k && b.k !== 4).length} blocks` : 'Building', X(i) + s * 2.5, y + s * 4.2, 26); label(cv, p.name, X(i) + s * 2.5, GY + 50, 30) }); label(cv, 'Build your fort', 960, 130, 80, '#ffcf33'); label(cv, 'Nobody can see where your treasure is. Yet.', 960, 190, 36) }, 66);
+    const iv = setInterval(() => { const t = (Date.now() - t0) / 1000; wall(cv, t); order.forEach((p, i) => { const g = live.get(p), y = GY - s * 5; rr(cv, X(i) - 8, y - 8, s * 5 + 16, s * 5 + 8, 14, '#121614b0'); at(cv, X(i) + s * 2.5, y + s * 2.2, 1.1, 0, k => face(k, p)); label(cv, g ? `${g.filter(b => b.k && b.k !== 4).length} blocks` : 'Building', X(i) + s * 2.5, y + s * 4.2, 26); label(cv, p.name, X(i) + s * 2.5, GY + 50, 30) }); label(cv, 'Build your fort', 960, 130, 80, '#ffcf33'); label(cv, 'Nobody can see where your treasure is. Yet.', 960, 190, 36) }, 66);
     try { got = await ask(ps, () => ({ v: 'fort', max }), 40, { done: 'Built', msg: 'Do not say where your treasure is.', tune: 'lobby', draft: (p, a) => live.set(p, fort(a, max)) }) } finally { clearInterval(iv) }
     const S = new Map(order.map((p, i) => { const g = fort(got.get(p), max); settle(g); g.forEach(b => { b.dy = 0 }); return [p, { g, x: X(i), i, on: p.on, out: 0, cd: 0 }] })), shots = [], fx = puff(), pop = pops(), al = () => [...S].filter(([, o]) => o.on && !o.out); let clk = 0, end = 0, big = 0;
     ps.forEach(p => { p.in = {}; view(p, { v: 'golf', msg: 'Pull back like a slingshot and let go. The thong flies the other way.' }) }); const top = o => { for (let y = 0; y < 5; y++) for (let x = 0; x < 5; x++) if (o.g[y * 5 + x].k) return y; return 4 }, mouth = o => [o.x + s * 2.5, GY - s * (5 - top(o)) - 62];

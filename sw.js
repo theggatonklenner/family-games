@@ -1,5 +1,5 @@
 // Installable app. Always asks the network first so a new version shows up straight away; the saved copy is the backup.
-const C = 'backyard-1', SHELL = ['index.html', 'play.html', 'base.css', 'tv.css', 'vendor/shrikhand.woff2', 'vendor/figtree.woff2', 'icons/icon-192.png'];
+const C = 'backyard-2', SHELL = ['index.html', 'play.html', 'base.css', 'tv.css', 'vendor/overpass.woff2', 'icons/icon-192.png'];
 addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))).then(() => skipWaiting())) });
 addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('backyard-') && x !== C).map(x => caches.delete(x)))).then(() => clients.claim())) });
 async function keep(req, res) { if (!res.ok || res.type !== 'basic') return; const c = await caches.open(C), u = new URL(req.url); for (const old of await c.keys(req, { ignoreSearch: true })) if (new URL(old.url).search !== u.search) await c.delete(old); await c.put(req, res) }

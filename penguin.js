@@ -1,13 +1,13 @@
 // Penguin Pile-Up: aim in secret, everyone slides at once, last one on the ice wins.
-import { ask, sleep, say, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, esc } from './tv.js?v=35';
-import { hush } from './baz.js?v=35';
-import { at, circ, el, rr, poly, line, face } from './art.js?v=35';
-import { label, pops } from './games.js?v=35';
+import { ask, sleep, say, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, esc } from './tv.js?v=36';
+import { hush } from './baz.js?v=36';
+import { at, circ, el, rr, poly, line, face } from './art.js?v=36';
+import { label, pops } from './games.js?v=36';
 const CX = 960, CY = 575, pick = a => a[Math.random() * a.length | 0], and = L => L.length < 2 ? L[0] || '' : L.slice(0, -1).join(', ') + ' and ' + L.at(-1);
 /** One penguin. a: direction of travel, s: how fast it is sliding (0 standing, 1 flat on its belly) */
 export function pengu(c, p, k = 1, a = 0, s = 0, t = 0, wet = 0) {
   c.save(); c.scale(k, k); if (s > .12) c.rotate(a + Math.PI / 2); else c.translate(0, Math.abs(Math.sin(t * 3)) * -3);
-  if (s <= .12) { el(c, 0, 40, 34, 10, '#0b162640'); el(c, -13, 37, 13, 7, '#f28a1c'); el(c, 13, 37, 13, 7, '#f28a1c') } else { el(c, -13, 44, 7, 15, '#f28a1c'); el(c, 13, 44, 7, 15, '#f28a1c') }
+  if (s <= .12) { el(c, 0, 40, 34, 10, '#12161440'); el(c, -13, 37, 13, 7, '#f28a1c'); el(c, 13, 37, 13, 7, '#f28a1c') } else { el(c, -13, 44, 7, 15, '#f28a1c'); el(c, 13, 44, 7, 15, '#f28a1c') }
   const f = s > .12 ? .95 : .25 + Math.sin(t * 5) * .06 + wet; for (const d of [-1, 1]) at(c, d * 30, -2, 1, d * -f, q => el(q, d * 5, 12, 9, 25, '#07182b'));
   el(c, 0, 0, 36, 43, '#07182b'); el(c, 0, 8, 26, 33, '#fff'); circ(c, 0, -33, 27, '#07182b'); el(c, -9, -30, 11, 14, '#fff'); el(c, 9, -30, 11, 14, '#fff'); circ(c, -8, -33, wet ? 6 : 4.5, '#07182b'); circ(c, 8, -33, wet ? 6 : 4.5, '#07182b'); poly(c, [[-8, -25], [8, -25], [0, -13]], '#f28a1c');
   rr(c, -28, -15, 56, 13, 6, p.color); rr(c, 12, -10, 13, 30, 5, p.color); rr(c, 12, 12, 13, 4, 0, '#ffffff99'); c.restore();
@@ -26,7 +26,7 @@ async function pile(ps) {
       for (const o of rings) { c.globalAlpha = Math.max(0, 1 - o.t); c.strokeStyle = '#fff'; c.lineWidth = 9 * (1 - o.t) + 1; c.beginPath(); c.ellipse(CX + o.x, CY + o.y, 30 + o.t * 90, 16 + o.t * 48, 0, 0, 7); c.stroke(); c.globalAlpha = 1 }
       for (const b of [...B].sort((a, z) => a.y - z.y)) { const X = CX + b.x, Y = CY + b.y, v = Math.hypot(b.vx, b.vy); if (b.out) { const k = T - b.out; if (k < 9) { c.save(); c.beginPath(); c.rect(0, 0, 1920, Y + 22); c.clip(); c.globalAlpha = Math.min(1, 9 - k); at(c, X, Y + 14 + Math.sin(k * 5) * 6 + Math.max(0, k - 7) * 40, .85, Math.sin(k * 4) * .16, q => pengu(q, b.p, 1, 0, 0, k * 4, .9)); c.restore(); c.globalAlpha = 1 } continue } at(c, X, Y - (v > 60 ? 4 : 0), b.r / 34, 0, q => pengu(q, b.p, 1, Math.atan2(b.vy, b.vx), Math.min(1, v / 420), T + b.id)) }
       for (const p of ps) { const L = live().filter(b => b.p === p); if (L.length) { const b = L.reduce((a, z) => z.y > a.y ? z : a); label(c, p.name, CX + b.x, CY + b.y + b.r + 34, 26) } }
-      ps.forEach((p, i) => { const y = 170 + i * Math.min(96, 760 / ps.length), n = live().filter(b => b.p === p).length; rr(c, 40, y - 38, 330, 76, 20, '#0b1626d9'); at(c, 84, y + 6, .56, 0, k => face(k, p, { out: !n })); c.textAlign = 'left'; c.font = '700 27px Figtree'; c.fillStyle = n ? '#fff' : '#ffffff80'; c.fillText(p.name, 126, y + 1, 128); c.font = '500 21px Figtree'; c.fillStyle = lock.has(p) ? '#8fe0c8' : '#ffffffb0'; c.fillText(lock.has(p) ? 'Locked in' : n ? `${n} on the ice` : 'In the water', 126, y + 27); c.font = '700 34px Figtree'; c.textAlign = 'right'; c.fillStyle = '#ffcf33'; c.fillText(p.pts, 350, y + 12) });
+      ps.forEach((p, i) => { const y = 170 + i * Math.min(96, 760 / ps.length), n = live().filter(b => b.p === p).length; rr(c, 40, y - 38, 330, 76, 20, '#121614d9'); at(c, 84, y + 6, .56, 0, k => face(k, p, { out: !n })); c.textAlign = 'left'; c.font = '700 27px Overpass'; c.fillStyle = n ? '#fff' : '#ffffff80'; c.fillText(p.name, 126, y + 1, 128); c.font = '500 21px Overpass'; c.fillStyle = lock.has(p) ? '#8fe0c8' : '#ffffffb0'; c.fillText(lock.has(p) ? 'Locked in' : n ? `${n} on the ice` : 'In the water', 126, y + 27); c.font = '700 34px Overpass'; c.textAlign = 'right'; c.fillStyle = '#ffcf33'; c.fillText(p.pts, 350, y + 12) });
       pop.draw(c); if (msg) label(c, msg, 1000, 96 - Math.min(0, H) * .4, 60, '#ffcf33'); c.restore();
     }; let next = ice;
     (function f(now) { if (!run) return; T += Math.min(.05, (now - was) / 1000); was = now; const cv = document.querySelector('#bd'); if (cv) draw(cv.getContext('2d')); requestAnimationFrame(f) })(was);

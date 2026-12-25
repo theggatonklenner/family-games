@@ -1,8 +1,8 @@
 // Backyard Dodgeball: two teams, a line you can't cross, and getting out just moves you behind the enemy.
-import { say, bg, card, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=35';
-import { at, circ, el, rr, line, poly, face } from './art.js?v=35';
-import { label, pops } from './games.js?v=35';
-import { lawn, count, steer, sep, egg } from './games2.js?v=35';
+import { say, bg, card, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=36';
+import { at, circ, el, rr, line, poly, face } from './art.js?v=36';
+import { label, pops } from './games.js?v=36';
+import { lawn, count, steer, sep, egg } from './games2.js?v=36';
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), and = L => L.length < 2 ? L[0] || '' : L.slice(0, -1).join(', ') + ' and ' + L.at(-1);
 const L0 = 210, R0 = 1710, T0 = 185, B0 = 995, MID = 960, ATT = 250, CO = ['#e13f28', '#1f6fc9'], NM = ['Snags', 'Prawns'];
 async function dodge(ps) {
@@ -40,7 +40,7 @@ async function dodge(ps) {
       const ballA = b => { el(c, b.x, b.y + 26, 24, 8, '#00000045'); if (b.live) for (let i = 1; i < 6; i++) { c.globalAlpha = .34 - i * .055; circ(c, b.x - b.vx * .012 * i, b.y - b.vy * .012 * i, 25 - i * 2, CO[b.t]) } c.globalAlpha = 1; at(c, b.x, b.y, 1, clk * (Math.abs(b.vx) + Math.abs(b.vy)) * .01, k => { circ(k, 0, 0, 27, '#07182b'); circ(k, 0, 0, 23, b.live ? CO[b.t] : b.o && !b.o.arm ? '#9aa3ad' : '#f28a1c'); line(k, [[-21, 0], [21, 0]], '#07182b', 4); k.strokeStyle = '#07182b'; k.lineWidth = 4; k.beginPath(); k.arc(-26, 0, 22, -.8, .8); k.stroke(); k.beginPath(); k.arc(26, 0, 22, 2.34, 3.94); k.stroke() }) };
       for (const b of balls) if (!b.o) ballA(b);
       for (const [p, s] of [...S].sort((a, b) => a[1].y - b[1].y)) { if (!s.on) continue; if (s.cat) { c.strokeStyle = '#ffcf33'; c.lineWidth = 11; c.beginPath(); c.arc(s.x, s.y, 72, s.a - 1.15, s.a + 1.15); c.stroke() } if (s.ch > .15) { const k = Math.min(1, s.ch); c.strokeStyle = k > .95 ? '#ff5a3c' : '#ffcf33'; c.lineWidth = 10; c.beginPath(); c.arc(s.x, s.y + 6, 66, -1.57, -1.57 + k * 6.28); c.stroke() } if (s.safe && Math.sin(clk * 30) > 0 && !s.jail) c.globalAlpha = .5; const z = s.z || 0; egg(c, p, z ? { ...s, y: s.y - z } : s, { ring: CO[s.t], k: s.jail && !(s.fly > 0) ? .82 : 1, rot: s.fly > 0 ? clk * 13 : 0, out: s.fly > 0 }); c.globalAlpha = 1; if (s.ball) ballA(s.ball); if (s.hp > 1 && !s.jail) for (let i = 0; i < s.hp; i++) circ(c, s.x - (s.hp - 1) * 10 + i * 20, s.y - 82, 8, '#ff5a3c') }
-      for (const t of [0, 1]) { rr(c, t ? 1010 : 630, 20, 280, 84, 20, CO[t]); c.fillStyle = '#fff'; c.font = '700 32px Figtree'; c.textAlign = t ? 'left' : 'right'; c.fillText(NM[t], t ? 1110 : 810, 74); c.font = '700 54px Figtree'; c.textAlign = 'center'; c.fillText(inC(t).length, t ? 1060 : 860, 82) }
+      for (const t of [0, 1]) { rr(c, t ? 1010 : 630, 20, 280, 84, 20, CO[t]); c.fillStyle = '#fff'; c.font = '700 32px Overpass'; c.textAlign = t ? 'left' : 'right'; c.fillText(NM[t], t ? 1110 : 810, 74); c.font = '700 54px Overpass'; c.textAlign = 'center'; c.fillText(inC(t).length, t ? 1060 : 860, 82) }
       count(c, clk); pop.draw(c); if (end) label(c, `${NM[won]} win!`, 960, 560, 150, '#ffcf33'); else if (open && clk < (opt.short ? 34.5 : 47.5)) label(c, 'No line!', 960, 560, 150, '#ffcf33');
     });
     if (won < 0) { const a = inC(0).length, b = inC(1).length; won = a === b ? -1 : a > b ? 0 : 1 } const W = ps.filter(p => team.get(p) === won); W.forEach(p => { p.pts += 300 * x2 }); await say(won < 0 ? 'Time, and nobody won. Pathetic. All of you.' : pick([`${NM[won]} win. That is ${and(W.map(p => p.name))}.`, `Too good, ${and(W.map(p => p.name))}.`])); if (r < R - 1) await standings(ps, r ? '' : 'New teams every round. Enjoy your friends while they last.');

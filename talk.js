@@ -1,10 +1,10 @@
 // Party games where the fun comes from what people write, draw and say.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, sfx, opt, party, mug, mugs } from './tv.js?v=35';
-import { hush, speak } from './baz.js?v=35';
-import { paint, okArt, ICON } from './art.js?v=35';
-import { LET, deal, near as near0, norm, text } from './games.js?v=35';
-import { best, zero } from './side.js?v=35';
-import { RATHER, WORDS } from './content.js?v=35';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, sfx, opt, party, mug, mugs } from './tv.js?v=36';
+import { hush, speak } from './baz.js?v=36';
+import { paint, okArt, ICON } from './art.js?v=36';
+import { LET, deal, near as near0, norm, text } from './games.js?v=36';
+import { best, zero } from './side.js?v=36';
+import { RATHER, WORDS } from './content.js?v=36';
 const near = (a, b) => near0(norm(a), norm(b));
 const rnd = n => Math.random() * n | 0, S7 = (a, b) => opt.short ? b : a, need = (_, s) => text(s, 90).trim() ? '' : 'Type something first.';
 const big = (h, sub = '', foot = '') => show(`<div class="mid"><p class="fz">${sub}</p><h1>${h}</h1><div class="gsr">${foot}</div></div>`), who = L => L.map(([p, s]) => `<div class="gs ok">${mug(p)}<span>${esc(s)}</span></div>`).join('');
@@ -57,7 +57,7 @@ async function emoji(ps) {
   return best(ps, 'gt', n => `Guessed ${n}`);
 }
 async function oneword(ps) {
-  const T = deal('owt', ['The day the dog drove the car', 'Uncle Pete and the barbecue', 'The emu who wanted a job', 'Why the pool is green', 'The worst holiday ever', 'How taekwondo was invented', 'Nan robs a bank', 'The haunted esky'], 1)[0], R = Math.max(18, ps.length * S7(6, 4)), W = [], N = ps.filter(p => p.on); let last = null; ps.forEach(p => { p.wds = 0 }); await card('One Word Each', T, `We are writing a story together, one word at a time. It is called ${T}. When your phone lights up, add the next word.`); const draw = (p, end) => show(`<h2 class="vs">${esc(T)}</h2><p class="ows">${W.map(w => `<span style="color:${w.p.color === '#0b1626' ? '#fff' : w.p.color}">${esc(w.s)}</span>`).join(' ')}${end ? '' : ' <i></i>'}</p>${p ? `<p class="sub">${tag(p)} is next</p>` : ''}`);
+  const T = deal('owt', ['The day the dog drove the car', 'Uncle Pete and the barbecue', 'The emu who wanted a job', 'Why the pool is green', 'The worst holiday ever', 'How taekwondo was invented', 'Nan robs a bank', 'The haunted esky'], 1)[0], R = Math.max(18, ps.length * S7(6, 4)), W = [], N = ps.filter(p => p.on); let last = null; ps.forEach(p => { p.wds = 0 }); await card('One Word Each', T, `We are writing a story together, one word at a time. It is called ${T}. When your phone lights up, add the next word.`); const draw = (p, end) => show(`<h2 class="vs">${esc(T)}</h2><p class="ows">${W.map(w => `<span style="color:${w.p.color === '#121614' ? '#fff' : w.p.color}">${esc(w.s)}</span>`).join(' ')}${end ? '' : ' <i></i>'}</p>${p ? `<p class="sub">${tag(p)} is next</p>` : ''}`);
   for (let i = 0; i < R; i++) { const p = N[i % N.length]; if (!p.on) continue; draw(p); mugs(); tell(N.filter(x => x !== p), `${p.name} is up`, W.slice(-6).map(w => w.s).join(' ') || 'You will be soon.'); const a = await ask([p], () => ({ v: 'text', prompt: W.length ? `...${W.slice(-8).map(w => w.s).join(' ')} ___` : 'Start the story with one word', max: 18, ph: 'One word' }), 16, { done: 'Nice', nag: false, tune: 'tense', check: (_, s) => /^\S+[.!?,]?$/.test(String(s).trim()) ? '' : 'Just one word.' }); const s = text(a.get(p) || '', 18).trim(); if (s) { W.push({ p, s }); p.pts += 20; p.wds++; sfx.tick() } if (last === p) break; last = N.length > 1 ? p : null }
   draw(null, 1); sfx.win(); tell(ps, 'Listen', ''); await say(W.map(w => w.s).join(' ') + '.'); await sleep(1500); const L = shuffle([...new Set(W.filter(w => w.s.length > 3))]).slice(0, 6); if (L.length > 1) { const [a] = await choose(ps, 'Which word made the story?', L.map(w => w.s)); for (const [p, i] of a) if (L[i] && L[i].p !== p) L[i].p.pts += 80; wall('Which word made the story?', L.map((w, i) => ({ s: w.s, w: `${tag(w.p)} ${[...a].filter(e => +e[1] === i).length}` }))); sfx.good(); await sleep(3000) } return [];
 }

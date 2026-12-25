@@ -1,10 +1,10 @@
 // Timing, throwing and side-on games.
-import { bg, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=35';
-import { at, circ, el, rr, line, poly, face, INK, balloon } from './art.js?v=35';
-import { label, pops, guy } from './games.js?v=35';
-import { outlast, count, lawn } from './games2.js?v=35';
-import { puff } from './big.js?v=35';
-import { hud } from './yard.js?v=35';
+import { bg, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=36';
+import { at, circ, el, rr, line, poly, face, INK, balloon } from './art.js?v=36';
+import { label, pops, guy } from './games.js?v=36';
+import { outlast, count, lawn } from './games2.js?v=36';
+import { puff } from './big.js?v=36';
+import { hud } from './yard.js?v=36';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = n => Math.random() * n | 0, PL = [400, 280, 200, 140, 110, 90, 70, 60], give = (ps, v) => ps.forEach(p => { p.in = {}; view(p, { ...v }) });
 export const night = c => { const g = c.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, '#12305a'); g.addColorStop(1, '#d9795a'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080); circ(c, 1520, 300, 90, '#ffd98a') };
 /** R rounds of a points game: fn(x2, r) plays one. */
@@ -43,7 +43,7 @@ async function climb(ps) {
   return outlast(ps, opt.short ? 2 : 3, n => `${n} climb${n > 1 ? 's' : ''} won`, async (gone, win) => {
     const S = new Map(ps.map((p, i) => [p, { x: 960 + (i - (ps.length - 1) / 2) * 150, y: 0, vy: 900, on: p.on, out: 0, d: 1 }])), P = [{ x: 960, y: -30, w: 1500, k: 0 }], pop = pops(), fx = puff(), al = () => [...S].filter(([p, s]) => s.on && !s.out && p.on); let clk = 0, end = 0, cam = -260, top = 100; const fill = () => { while (top < cam + 1500) { const h = top / 6000; for (let i = 0; i < (Math.random() < .55 + ps.length * .06 ? 2 : 1); i++) P.push({ x: 180 + Math.random() * 1560, y: top + Math.random() * 60, w: Math.max(110, 230 - h * 60), k: Math.random() < .12 ? 2 : Math.random() < .2 + h * .2 ? 1 : 0, s: Math.random() * 6 }); top += 125 + Math.min(45, h * 40) } }; fill(); ps.forEach(p => { p.in = { x: .5 } });
     await loop(100, (dt, t) => { clk = t; if (end) return t > end + 1.5; if (t < 1.4) return; const L = al(), hi = Math.max(...L.map(e => e[1].y), 0); cam += Math.max((60 + t * 5.5), (hi - cam - 640) * 3) * dt; fill(); for (const q of P) if (q.k === 1) q.dx = Math.cos(t * 1.3 + q.s) * 130 * dt, q.x += q.dx; for (const [p, s] of L) { const tx = 60 + (p.in.x ?? .5) * 1800, ox = s.x; s.x += clamp((tx - s.x) * 9, -950, 950) * dt; if (Math.abs(s.x - ox) > 1) s.d = Math.sign(s.x - ox); const oy = s.y; s.vy -= 2100 * dt; s.y += s.vy * dt; if (s.vy < 0) for (const q of P) if (!q.g && oy >= q.y && s.y <= q.y && Math.abs(s.x - q.x) < q.w / 2 + 22) { s.y = q.y; s.vy = q.k === 2 ? 1450 : 960; q.k === 2 ? sfx.power() : sfx.tick(); break } if (s.y < cam - 40) { s.out = 1; sfx.splash(); fx.add(s.x, 1040, 14, p.color, 420); pop.add(s.x, 900, `${p.name} fell`, '#fff'); hit(p, '#e13f28', 300); gone(p, al().map(e => e[0])) } } while (P[0]?.y < cam - 300) P.shift(); const A = al(); if (A.length < 2 && (ps.length > 1 || !A.length)) { end = t; win(A[0]?.[0]) } },
-      c => { const Y = v => 1080 - (v - cam), g = c.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, '#0b1626'); g.addColorStop(1, '#24507a'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080); rr(c, 840, 0, 240, 1080, 0, '#dfd3c0'); for (let i = 0; i < 9; i++) rr(c, 870 + i * 47 % 170, ((i * 170 + cam * .9) % 1300) - 100, 26, 90, 10, '#c9b79a'); for (const q of P) { const y = Y(q.y); if (y < -40 || y > 1120) continue; rr(c, q.x - q.w / 2, y + 6, q.w, 20, 10, '#4a2c14'); rr(c, q.x - q.w / 2, y, q.w, 20, 10, q.k === 2 ? '#ffcf33' : q.k ? '#8bd8ea' : '#8a5a30'); if (!q.k) for (const d of [-.4, -.1, .25, .42]) el(c, q.x + q.w * d, y - 3, 20, 9, '#2f7548', d) } for (const [p, s] of S) if (s.on && !s.out) { guy(c, p, s.x, Y(s.y), .5, s.d, s.vy > 0 ? 'jump' : 'fly', clk); label(c, p.name, s.x, Y(s.y) - 108, 22) } fx.draw(c); pop.draw(c); label(c, `${Math.max(0, cam + 260) / 100 | 0} m`, 200, 110, 60); count(c, clk) });
+      c => { const Y = v => 1080 - (v - cam), g = c.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, '#121614'); g.addColorStop(1, '#24507a'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080); rr(c, 840, 0, 240, 1080, 0, '#dfd3c0'); for (let i = 0; i < 9; i++) rr(c, 870 + i * 47 % 170, ((i * 170 + cam * .9) % 1300) - 100, 26, 90, 10, '#c9b79a'); for (const q of P) { const y = Y(q.y); if (y < -40 || y > 1120) continue; rr(c, q.x - q.w / 2, y + 6, q.w, 20, 10, '#4a2c14'); rr(c, q.x - q.w / 2, y, q.w, 20, 10, q.k === 2 ? '#ffcf33' : q.k ? '#8bd8ea' : '#8a5a30'); if (!q.k) for (const d of [-.4, -.1, .25, .42]) el(c, q.x + q.w * d, y - 3, 20, 9, '#2f7548', d) } for (const [p, s] of S) if (s.on && !s.out) { guy(c, p, s.x, Y(s.y), .5, s.d, s.vy > 0 ? 'jump' : 'fly', clk); label(c, p.name, s.x, Y(s.y) - 108, 22) } fx.draw(c); pop.draw(c); label(c, `${Math.max(0, cam + 260) / 100 | 0} m`, 200, 110, 60); count(c, clk) });
   });
 }
 async function chicken(ps) {

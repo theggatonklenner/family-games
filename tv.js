@@ -1,8 +1,8 @@
-import { hostNet, LOCAL, VER, LITE, CRASHED, CRASHES, LOG, because } from './net.js?v=35';
-import { ICON, HATS, FACES, face } from './art.js?v=35';
-import { scene, lights } from './scene.js?v=35';
-import { sfx, music, setlist, skipSong, speak, hush, quip, chatting, opt, saveOpt } from './baz.js?v=35';
-import { GAMES, KINDS } from './list.js?v=35';
+import { hostNet, LOCAL, VER, LITE, CRASHED, CRASHES, LOG, because } from './net.js?v=36';
+import { ICON, HATS, FACES, face } from './art.js?v=36';
+import { scene, lights } from './scene.js?v=36';
+import { sfx, music, setlist, skipSong, speak, hush, quip, chatting, opt, saveOpt } from './baz.js?v=36';
+import { GAMES, KINDS } from './list.js?v=36';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -186,7 +186,7 @@ export function loop(secs, step, draw, timer = true) {
       if (!LITE && !paused && (!J.mark || J.mark < 9) && (grab -= raw) <= 0) { grab = .075; if (J.mark) J.mark++; const q = film[shot % 28] ||= Object.assign(document.createElement('canvas'), { width: 640, height: 360 }); q.getContext('2d').drawImage(cv, 0, 0, 640, 360); shot++ }
       if (over && !g.dead && J.mark && !J.shown && shot > 12) {   // show the winning moment again, slowly
         J.shown = 1; clock(null); live = 0; const n = Math.min(shot, 25), t0 = performance.now(); let skip = false; g.wake = () => { skip = true }; sfx.whoosh();
-        (function r(q) { const k = (q - t0) / 1000, i = k / 2.9; if (g.dead || skip || i >= 1) return fin(); const e = i < .55 ? i * .75 : .4125 + (i - .55) * 1.3, z = 1.04 + i * .1; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(film[(shot - n + Math.min(n - 1, e * n | 0)) % 28], 960 - 960 * z, 540 - 540 * z, 1920 * z, 1080 * z); c.fillStyle = '#060c16'; c.fillRect(0, 0, 1920, 84); c.fillRect(0, 996, 1920, 84); c.fillStyle = '#ffcf33'; c.font = '62px Shrikhand'; c.textAlign = 'left'; c.fillText('Replay', 54, 62); if (k % .8 < .5) { c.fillStyle = '#e13f28'; c.beginPath(); c.arc(1850, 42, 17, 0, 7); c.fill() } requestAnimationFrame(r) })(t0); return
+        (function r(q) { const k = (q - t0) / 1000, i = k / 2.9; if (g.dead || skip || i >= 1) return fin(); const e = i < .55 ? i * .75 : .4125 + (i - .55) * 1.3, z = 1.04 + i * .1; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(film[(shot - n + Math.min(n - 1, e * n | 0)) % 28], 960 - 960 * z, 540 - 540 * z, 1920 * z, 1080 * z); c.fillStyle = '#060c16'; c.fillRect(0, 0, 1920, 84); c.fillRect(0, 996, 1920, 84); c.fillStyle = '#ffcf33'; c.font = '800 62px Overpass'; c.textAlign = 'left'; c.fillText('Replay', 54, 62); if (k % .8 < .5) { c.fillStyle = '#e13f28'; c.beginPath(); c.arc(1850, 42, 17, 0, 7); c.fill() } requestAnimationFrame(r) })(t0); return
       }
       function fin() { live = 0; g.wake = null; clock(null); cv.hidden = true; $('#top').hidden = false; music(null); g.dead ? no(QUIT) : ok() }
       if (g.dead || over) { live = 0; g.wake = null; clock(null); cv.hidden = true; $('#top').hidden = false; music(null); return g.dead ? no(QUIT) : ok() }
@@ -194,7 +194,7 @@ export function loop(secs, step, draw, timer = true) {
     })(was);
   });
 }
-export const mugs = (box = stage) => box.querySelectorAll('canvas.mug').forEach(c => { const p = P.get(c.dataset.p) || past.get(c.dataset.p) || (c.dataset.p === 'baz' && { color: '#0b1626', ink: '#fff', hat: 0 }), x = c.getContext('2d'); if (!p) return; x.setTransform(1, 0, 0, 1, 64, 82); x.clearRect(-64, -82, 128, 128); x.scale(.86, .86); face(x, p, { out: c.dataset.out }) });
+export const mugs = (box = stage) => box.querySelectorAll('canvas.mug').forEach(c => { const p = P.get(c.dataset.p) || past.get(c.dataset.p) || (c.dataset.p === 'baz' && { color: '#121614', ink: '#fff', hat: 0 }), x = c.getContext('2d'); if (!p) return; x.setTransform(1, 0, 0, 1, 64, 82); x.clearRect(-64, -82, 128, 128); x.scale(.86, .86); face(x, p, { out: c.dataset.out }) });
 export const mug = (p, cls = '', out = '') => `<canvas class="mug ${cls}" width="128" height="128" data-p="${esc(p.pid)}" ${out ? 'data-out="1"' : ''}></canvas>`;
 export const show = html => { stage.dataset.s = 'game'; stage.innerHTML = html; mugs() };
 export const tag = p => `<span class="tag" style="--c:${p.color};--k:${p.ink}">${mug(p)}${esc(p.name)}</span>`;
@@ -321,7 +321,7 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(pool(Math.max(4, online().length)).find(g => g !== feat)) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=35';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=36';
 /** Every game at once, with the number in the middle. Shown on opening, and again whenever the room has been idle for a bit. */
 let wallAt = Date.now(); function wall(ms = 6500) {
   if (game || stage.dataset.s !== 'lobby' || $('.wall')) return; wallAt = Date.now(); const W = document.createElement('div'), n = GAMES.length, cols = 14, rows = Math.ceil(n / cols); W.className = 'wall'; const L = shuffle(GAMES); W.innerHTML = `<canvas width="${LITE ? 960 : 1920}" height="${LITE ? 540 : 1080}"></canvas><div class="wn"><b>0</b><span>games</span></div>`; stage.append(W);
@@ -362,4 +362,4 @@ setInterval(() => $('#nav').classList.toggle('hide', !!game && Date.now() - move
 let wl = null; const lock = async () => { if (wl || document.hidden) return; try { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null }) } catch {} }; lock(); document.addEventListener('visibilitychange', lock); addEventListener('pointerdown', lock); setInterval(lock, 30000);
 addEventListener('beforeunload', e => { if (game && !moving) e.preventDefault() });
 if (LOCAL) { window.__play = play; window.__night = startNight }
-save(); document.fonts.load('40px Shrikhand').finally(() => { let last = ''; try { last = CRASHED && localStorage.getItem('bx-cur') } catch {} if (last) lobby.seen = 1; lobby(); if (last && byId(last)) feature(byId(last), true) });
+save(); document.fonts.load('800 40px Overpass').finally(() => { let last = ''; try { last = CRASHED && localStorage.getItem('bx-cur') } catch {} if (last) lobby.seen = 1; lobby(); if (last && byId(last)) feature(byId(last), true) });

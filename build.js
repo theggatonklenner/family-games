@@ -1,10 +1,10 @@
 // The build-it-yourself games: you add the trouble, then everyone has to get through it.
-import { ask, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, esc } from './tv.js?v=35';
-import { at, circ, el, rr, line, poly, face } from './art.js?v=35';
-import { label, pops, guy } from './games.js?v=35';
-import { count } from './games2.js?v=35';
-import { body, puff, yard } from './big.js?v=35';
-import { under, over, playHole } from './more.js?v=35';
+import { ask, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, esc } from './tv.js?v=36';
+import { at, circ, el, rr, line, poly, face } from './art.js?v=36';
+import { label, pops, guy } from './games.js?v=36';
+import { count } from './games2.js?v=36';
+import { body, puff, yard } from './big.js?v=36';
+import { under, over, playHole } from './more.js?v=36';
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), PLACE = [400, 280, 200, 140, 110, 90, 70, 60];
 
 /** Everyone picks one of three things on their phone, then steers it into place on the TV. D[k] = [name, description, turns?] */
@@ -89,7 +89,7 @@ async function carts(ps) {
       if ([...S].every(([p, s]) => s.in || !p.on) || first && t > first + 15) end = t;
     }, c => {
       scene(c, clk); fx.draw(c); for (const [p, s] of [...S].sort((a, b) => a[1].y - b[1].y)) { if (!s.on) continue; el(c, s.x + 3, s.y + 12, 40, 24, '#00000040'); if (s.in) c.globalAlpha = .55; at(c, s.x, s.y, 1.25, s.a, k => { for (const [x, y] of [[-24, -25], [20, -25], [-24, 25], [20, 25]]) rr(k, x - 11, y - 6, 22, 12, 4, '#07182b'); rr(k, -36, -19, 72, 38, 9, '#07182b'); rr(k, -32, -15, 64, 30, 7, p.color); rr(k, 20, -12, 9, 24, 3, '#ffffffb0'); poly(k, [[-34, -9], [-44, -14], [-44, 14], [-34, 9]], '#7a4a22') }); at(c, s.x, s.y - 6, .5, 0, k => face(k, p, { out: s.spin > 0 })); c.globalAlpha = 1; label(c, p.name, s.x, s.y - 48, 23); if (s.tb < 1) { rr(c, s.x - 28, s.y + 36, 56, 8, 4, '#07182b'); rr(c, s.x - 26, s.y + 38, 52 * s.tb, 4, 2, '#ffcf33') } }
-      const O = [...S].sort((a, b) => (a[1].in || 99) - (b[1].in || 99) || b[1].pr - a[1].pr); O.forEach(([p, s], i) => { const w = Math.min(330, 1640 / O.length), x = 30 + i * w; rr(c, x, 16, w - 12, 62, 18, '#0b1626'); c.textAlign = 'left'; c.font = '700 26px Figtree'; c.fillStyle = '#ffcf33'; c.fillText(i + 1, x + 18, 56); at(c, x + 66, 53, .38, 0, k => face(k, p)); c.fillStyle = '#fff'; c.fillText(p.name, x + 98, 56, w - 200); c.textAlign = 'right'; c.font = '500 21px Figtree'; c.fillStyle = '#ffffffb0'; c.fillText(s.in ? 'Done' : `Lap ${clamp((s.lap || 0) + 1, 1, LAPS)}/${LAPS}`, x + w - 28, 55) });
+      const O = [...S].sort((a, b) => (a[1].in || 99) - (b[1].in || 99) || b[1].pr - a[1].pr); O.forEach(([p, s], i) => { const w = Math.min(330, 1640 / O.length), x = 30 + i * w; rr(c, x, 16, w - 12, 62, 18, '#121614'); c.textAlign = 'left'; c.font = '700 26px Overpass'; c.fillStyle = '#ffcf33'; c.fillText(i + 1, x + 18, 56); at(c, x + 66, 53, .38, 0, k => face(k, p)); c.fillStyle = '#fff'; c.fillText(p.name, x + 98, 56, w - 200); c.textAlign = 'right'; c.font = '500 21px Overpass'; c.fillStyle = '#ffffffb0'; c.fillText(s.in ? 'Done' : `Lap ${clamp((s.lap || 0) + 1, 1, LAPS)}/${LAPS}`, x + w - 28, 55) });
       if (clk < 3) label(c, Math.ceil(3 - clk), 960, 600, 260, '#ffcf33'); else if (clk < 3.7) label(c, 'Go!', 960, 600, 200, '#ffcf33'); pop.draw(c);
     });
     const O = [...S].filter(([p]) => p.on).sort((a, b) => (a[1].in || 99) - (b[1].in || 99) || b[1].pr - a[1].pr); O.forEach(([p, s], i) => { p.pts += (s.in ? PLACE[i] || 50 : 50) * x2 }); if (r < R - 1) await standings(ps, r === 1 ? 'Last place starts at the front. It is only fair.' : '');
@@ -107,7 +107,7 @@ function strokes(a, ink, hot) {
 async function scribble(ps) {
   const R = opt.short ? 3 : 5, n = ps.length, ink = clamp(Math.round(2600 / n), 480, 1000), hot = clamp(Math.round(900 / n), 170, 330); ps.forEach(p => { p.burnt = p.homes = 0 });
   await card('Scribble Run', `${R} runs`, 'There is a start, there is a barbie, and there is nothing in between. Draw some ground to run on. Then draw some lava, for everybody else.');
-  const base = (c, A, B, t) => { yard(c, t); for (const b of [A, B]) { rr(c, b.x, b.y, b.w, 1080 - b.y, 10, '#5a3a22'); rr(c, b.x, b.y, b.w, 20, 8, '#2f7548') } label(c, 'Start', 130, A.y + 62, 30); at(c, B.x + 160, B.y - 40, .8, 0, k => { rr(k, -58, -20, 116, 26, 12, '#0b1626'); el(k, 0, -22, 58, 28, '#e13f28'); line(k, [[-36, 4], [-46, 50]], '#0b1626', 7); line(k, [[36, 4], [46, 50]], '#0b1626', 7) }); label(c, 'Barbie', B.x + 130, B.y + 62, 30, '#ffcf33') };
+  const base = (c, A, B, t) => { yard(c, t); for (const b of [A, B]) { rr(c, b.x, b.y, b.w, 1080 - b.y, 10, '#5a3a22'); rr(c, b.x, b.y, b.w, 20, 8, '#2f7548') } label(c, 'Start', 130, A.y + 62, 30); at(c, B.x + 160, B.y - 40, .8, 0, k => { rr(k, -58, -20, 116, 26, 12, '#121614'); el(k, 0, -22, 58, 28, '#e13f28'); line(k, [[-36, 4], [-46, 50]], '#121614', 7); line(k, [[36, 4], [46, 50]], '#121614', 7) }); label(c, 'Barbie', B.x + 130, B.y + 62, 30, '#ffcf33') };
   const run = (c, l, col, t) => { if (l.k) { c.lineCap = c.lineJoin = 'round'; for (const [w, f] of [[34, '#ff5a3c55'], [24, '#e13f28'], [10, '#ffcf33']]) { c.strokeStyle = f; c.lineWidth = w + Math.sin(t * 6) * 2; c.beginPath(); l.p.forEach((q, i) => c[i && Math.hypot(q[0] - l.p[i - 1][0], q[1] - l.p[i - 1][1]) < 40 ? 'lineTo' : 'moveTo'](q[0], q[1])); if (l.p.length === 1) c.lineTo(l.p[0][0] + .1, l.p[0][1]); c.stroke() } } else { c.lineCap = c.lineJoin = 'round'; for (const [w, f, o] of [[24, '#07182b', 10], [15, col, 10]]) { c.strokeStyle = f; c.lineWidth = w; c.beginPath(); let pen = 0; l.p.forEach((q, i) => { if (l.g?.[i]?.gone) { pen = 0; return } c[pen ? 'lineTo' : 'moveTo'](q[0], q[1] + o); pen = 1 }); c.stroke() } } };
   for (let r = 0; r < R; r++) {
     const x2 = r === R - 1 ? 2 : 1, wet = r === 2 && R > 3 || r === 1 && R === 3, A = { x: 0, y: 420 + (Math.random() * 6 | 0) * 80, w: 260, h: 660, one: 0, t: '' }, B = { x: 1660, y: 420 + (Math.random() * 6 | 0) * 80, w: 260, h: 660, one: 0, t: '' }; await card(x2 > 1 ? 'Last run' : `Run ${r + 1}`, x2 > 1 ? 'Double points' : wet ? 'Wet paint: ground falls away after you step on it' : '');
