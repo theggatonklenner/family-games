@@ -5,7 +5,7 @@ const el = (c, x, y, a, b, f, r = 0) => { c.fillStyle = f; c.beginPath(); c.elli
 const rr = (c, x, y, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill() };
 const poly = (c, p, f) => { c.fillStyle = f; c.beginPath(); p.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.closePath(); c.fill() };
 const line = (c, p, s, w) => { c.strokeStyle = s; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); p.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.stroke() };
-const INK = '#07323b';
+export const INK = '#07323b';
 export const at = (c, x, y, s, r, f) => { c.save(); c.translate(x, y); c.rotate(r || 0); c.scale(s, s); f(c); c.restore() };
 export { circ, el, rr, poly, line };
 
@@ -224,3 +224,8 @@ ICON.where = c => { poly(c, [[-62, 4], [-46, -20], [-22, -36], [-6, -44], [8, -3
 ICON.who = c => { circ(c, 0, -8, 50, INK); circ(c, 0, -8, 44, '#fffdf7'); c.font = '74px Shrikhand'; c.textAlign = 'center'; c.fillStyle = '#e13f28'; c.fillText('?', 0, 18); at(c, 0, -50, 1, -.1, k => { el(k, 0, 0, 52, 9, '#5a3a22'); rr(k, -28, -28, 56, 28, 10, '#5a3a22'); rr(k, -28, -9, 56, 8, 0, '#e8b05a') }) };
 ICON.prawns = c => { for (const [x, y, s, f] of [[-32, -18, .8, 1], [30, -26, .7, -1], [2, 22, 1.05, 1]]) at(c, x, y, s, 0, k => { k.scale(f, 1); k.lineCap = 'round'; for (const [w, q] of [[27, INK], [20, '#ff9a6a']]) { k.strokeStyle = q; k.lineWidth = w; k.beginPath(); k.arc(0, 0, 24, -2.6, 1.7); k.stroke() } k.strokeStyle = '#e8622c'; k.lineWidth = 3; for (const a of [-1.6, -.8, 0, .8]) line(k, [[Math.cos(a) * 15, Math.sin(a) * 15], [Math.cos(a) * 33, Math.sin(a) * 33]], '#e8622c', 3); circ(k, -20, -14, 3.5, INK); line(k, [[-26, -20], [-46, -34]], '#ff9a6a', 3) }) };
 ICON.inorder = c => { for (const [i, f] of ['#e13f28', '#ffcf33', '#8fe0c8', '#fff'].entries()) { const h = 28 + i * 20; rr(c, -66 + i * 34, 48 - h, 30, h, 5, INK); rr(c, -63 + i * 34, 51 - h, 24, h - 3, 3, f); c.font = '20px Shrikhand'; c.textAlign = 'center'; c.fillStyle = INK; c.fillText(i + 1, -51 + i * 34, 42) } };
+
+ICON.bomber = c => { rr(c, -66, -50, 132, 100, 8, '#1c5a3a'); for (let y = 0; y < 3; y++) for (let x = 0; x < 4; x++) if ((x + y) % 2) { rr(c, -62 + x * 32, -46 + y * 32, 28, 28, 4, x === 3 ? '#c98d55' : '#2f7d46') } at(c, 0, 4, 1.05, -.35, k => { poly(k, [[-54, -24], [-28, 0], [-54, 24]], '#ffcf33'); poly(k, [[54, -24], [28, 0], [54, 24]], '#ffcf33'); rr(k, -34, -22, 68, 44, 8, INK); rr(k, -31, -19, 62, 38, 6, '#e13f28'); rr(k, -8, -19, 16, 38, 0, '#fff') }) };
+ICON.garage = c => { rr(c, -44, -18, 88, 66, 7, INK); rr(c, -40, -14, 80, 58, 5, '#d9a86a'); rr(c, -8, -14, 16, 58, 0, '#c98d55'); c.font = '46px Shrikhand'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.fillText('?', 0, 32); at(c, 40, -34, 1, .25, k => { rr(k, -21, -20, 46, 34, 6, INK); rr(k, -18, -17, 40, 28, 4, '#fff'); k.font = '25px Shrikhand'; k.textAlign = 'center'; k.fillStyle = '#3f9b46'; k.fillText('$', 2, 6) }) };
+ICON.stack = c => { for (const [x, y, w] of [[0, 34, 84], [6, 10, 72], [2, -14, 60], [20, -44, 60]]) { rr(c, x - w / 2, y, w, 22, 5, INK); rr(c, x - w / 2 + 3, y + 3, w - 6, 16, 3, '#e13f28'); rr(c, x - w / 2 + 3, y + 3, w - 6, 7, 3, '#fff') } };
+ICON.torch = c => { poly(c, [[-34, 14], [70, -50], [78, 34]], '#ffe27a'); circ(c, 46, -8, 10, INK); circ(c, 43, -10, 3, '#fff'); circ(c, 50, -10, 3, '#fff'); mini(c, -44, 4, .72, '#f58ab4', 1); at(c, -20, 20, 1, -.12, k => { rr(k, -14, -8, 32, 16, 5, INK); rr(k, 14, -12, 10, 24, 3, '#ffcf33') }) };

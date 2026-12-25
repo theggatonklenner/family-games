@@ -1,8 +1,8 @@
-import { hostNet, LOCAL, VER } from './net.js?v=27';
-import { ICON, HATS, FACES, face } from './art.js?v=27';
-import { scene, lights } from './scene.js?v=27';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=27';
-import { GAMES, KINDS } from './list.js?v=27';
+import { hostNet, LOCAL, VER } from './net.js?v=28';
+import { ICON, HATS, FACES, face } from './art.js?v=28';
+import { scene, lights } from './scene.js?v=28';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=28';
+import { GAMES, KINDS } from './list.js?v=28';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -99,7 +99,7 @@ setInterval(() => { twins(); let ch = 0; for (const p of P.values()) if (p.on &&
 function command(c, a) {
   if (c === 'skip') skip(); if (c === 'quit') quit(); if (c === 'pause') pause(); if (c === 'time') pending?.more?.();
   if (['voice', 'music', 'short'].includes(c)) { opt[c] = !opt[c]; saveOpt(); if (c === 'voice' && !opt.voice) speechSynthesis?.cancel(); labels() }
-  if (c === 'kick' && a !== vip) kick(a); if (c === 'reset') reset(); if (c === 'update') location.reload(); if (c === 'code') recode(a);
+  if (c === 'kick' && a !== vip) kick(a); if (c === 'reset') reset(); if (c === 'update' || c === 'rtv') { save(); setTimeout(() => location.reload(), 150) } if (c === 'rph') for (const p of P.values()) net.send(p.pid, { t: 'reload' }); if (c === 'code') recode(a);
   if (c === 'song') skipSong(); if (c === 'vol') { opt.vol = { 1: .5, 0.5: 1.6, 1.6: 1 }[opt.vol] || 1; saveOpt() }
   remotes();
 }
@@ -130,7 +130,13 @@ export const sleep = ms => until(() => false, ms);
 /** Baz says it, in a bubble unless it is already on screen, and we wait for him. */
 export const say = async (text, bubble = true) => { const s = speak(text, bubble); await until(s.done, s.est * 2.2); if (bubble) hush() };
 export const bg = (text, bubble = false) => { speak(text, bubble) };      // talk without waiting
-const clock = s => { const c = $('#clock'); c.hidden = s == null; if (s != null) { c.textContent = Math.ceil(s); c.classList.toggle('low', s <= 5) } };
+// The timer never sits on top of words: it looks at what is under it and moves to a clear corner
+let ckT = 0; function clear(c) {
+  if (Date.now() - ckT < 250) return; ckT = Date.now(); if (!cv.hidden || $('#stage .full')) { c.dataset.p = 'tr'; return }
+  const R = [], w = document.createTreeWalker($('#stage'), NodeFilter.SHOW_TEXT), add = r => r.width && R.push(r); let n; while (n = w.nextNode()) if (n.textContent.trim() && getComputedStyle(n.parentElement).opacity > .2) { const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) add(r) } for (const e of document.querySelectorAll('#stage canvas, #stage .a, #stage .mug, #line .pal, #nav button, #say, #baz')) if (e.offsetParent !== null || e.tagName === 'CANVAS') add(e.getBoundingClientRect());
+  const hits = p => { c.dataset.p = p; const r = c.getBoundingClientRect(); return R.filter(q => q.right > r.left - 8 && q.left < r.right + 8 && q.bottom > r.top - 8 && q.top < r.bottom + 8).length }, now = c.dataset.p || 'tr'; if (!hits(now)) return; const best = ['tr', 'br', 'tl', 'r'].map(p => [hits(p), p]).sort((a, b) => a[0] - b[0])[0]; c.dataset.p = best[1];
+}
+const clock = s => { const c = $('#clock'); if (s == null) c.dataset.p = 'tr'; c.hidden = s == null; if (s != null) { clear(c); c.textContent = Math.ceil(s); c.classList.toggle('low', s <= 5) } };
 let likes = null; export const setLikes = f => { likes = f };
 /** Ask some players something at once. viewOf(p) -> phone view. Resolves Map(player -> answer). */
 export function ask(ps, viewOf, secs, { check, done = 'Got it', msg = 'Eyes on the TV.', next, after, like, tune = 'think', nag = true, ctl = {}, hide, draft: onDraft } = {}) {
@@ -292,7 +298,7 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(pool(Math.max(4, online().length)).find(g => g !== feat)) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=27';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=28';
 /** Every game at once, with the number in the middle. Shown on opening, and again whenever the room has been idle for a bit. */
 let wallAt = Date.now(); function wall(ms = 6500) {
   if (game || stage.dataset.s !== 'lobby' || $('.wall')) return; wallAt = Date.now(); const W = document.createElement('div'), n = GAMES.length, cols = 12; W.className = 'wall'; const L = shuffle(GAMES); W.innerHTML = `<div class="wg">${L.map((g, i) => `<i style="--c:${g.c};--d:${(Math.hypot(i % cols - 5.5, (i / cols | 0) - 2.5) * 70 | 0)}ms"><canvas width="200" height="136"></canvas></i>`).join('')}</div><div class="wn"><b>0</b><span>games</span></div>`; stage.append(W);
@@ -319,6 +325,7 @@ let offer = null; addEventListener('beforeinstallprompt', e => { e.preventDefaul
 for(const t of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 { const b = $('#bcode'); let t; b.onclick = () => { if (b.dataset.ok) { clearTimeout(t); return recode() } b.dataset.ok = 1; b.textContent = 'Click again for a new code'; t = setTimeout(() => { delete b.dataset.ok; b.textContent = 'New code' }, 4000) } }
+$('#brl').onclick = () => { save(); location.reload() };
 $('#bupd').onclick = () => location.reload();
 $('#bset').onclick = () => $('#nav').classList.toggle('open'); addEventListener('click', e => { if (!e.target.closest('#nav')) $('#nav').classList.remove('open') });
 $('#bskip').onclick = skip; $('#bquit').onclick = quit; $('#bpause').onclick = pause; $('#bfull').onclick = full; $('#bvoice').onclick = () => command('voice'); $('#bmusic').onclick = () => command('music'); $('#bnext').onclick = skipSong; $('#lights').innerHTML = lights(26, 4); setSky('dusk');

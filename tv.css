@@ -217,3 +217,7 @@ body:has([data-s=lobby]) #scene{filter:brightness(.72)}
 .rt{color:var(--sun)}
 .line4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6rem;margin:3rem 0}.line4>div{background:#0b1626d9;border-radius:1.8rem;padding:2rem;min-height:25rem;display:flex;flex-direction:column;gap:1rem}.line4>div.on{background:var(--c);color:var(--k)}.line4 b{font:3.4rem/1 Shrikhand;opacity:.6}.line4 h3{font-size:2.5rem;line-height:1.15;font-weight:700}.line4 small{font-size:1.9rem;font-weight:500;opacity:.85}.line4 .who{margin-top:auto}
 .a.fell{transform:translateY(5rem) rotate(4deg);opacity:0;transition:transform .5s ease-in,opacity .5s}
+
+/* Keep words out from under the timer in the top right corner */
+#stage:not([data-s=lobby])>:is(h1,h2,p),#stage:not([data-s=lobby])>.mid>:is(h1,h2,p){max-width:74rem;margin-left:auto;margin-right:auto}
+#clock[data-p=br]{top:auto;bottom:2.4rem}#clock[data-p=tl]{right:auto;left:3rem}#clock[data-p=r]{top:42%}

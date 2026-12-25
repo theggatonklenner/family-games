@@ -1,9 +1,9 @@
 // The headliners: four full-length games. Each has a reason to play one more round.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=27';
-import { baz, hush } from './baz.js?v=27';
-import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=27';
-import { label, pops, guy } from './games.js?v=27';
-import { TRIVIA } from './content.js?v=27';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=28';
+import { baz, hush } from './baz.js?v=28';
+import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=28';
+import { label, pops, guy } from './games.js?v=28';
+import { TRIVIA } from './content.js?v=28';
 
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pad = (ps, btns, msg) => ps.forEach(p => { p.in = {}; view(p, { v: 'plat', btns, msg }) });

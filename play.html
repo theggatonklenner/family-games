@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0b1626"><link rel="manifest" href="play.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backyard"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Backyard Christmas</title>
-<link rel="stylesheet" href="base.css?v=27">
+<link rel="stylesheet" href="base.css?v=28">
 <style>
 *{touch-action:pan-x pan-y}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -135,6 +135,7 @@ body[data-v=head] header,body[data-v=head] #hb{display:none!important}body[data-
 .gt{justify-items:center;text-align:center;gap:14px}.gt>img{border-radius:22px}.gt ol{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:10px;width:100%;text-align:left}.gt li{display:grid;grid-template-columns:34px 1fr;gap:14px;align-items:center;background:var(--raise);border-radius:16px;padding:14px 16px;font-size:17px;font-weight:600;line-height:1.3}.gt li i{display:grid;place-items:center;color:var(--sun)}.gt li img{border-radius:8px}.gt .go{width:100%}.sk{min-height:48px;color:var(--soft);font-size:16px;font-weight:500;text-decoration:underline;text-underline-offset:4px;background:none}
 .mp{display:block;margin:0 auto;border-radius:18px;touch-action:none}.pr{display:grid;gap:10px}.pr>div{display:grid;grid-template-columns:56px 1fr 56px;gap:6px}.pr button{min-height:64px;border-radius:14px;background:var(--raise);color:#fff;font-size:28px;font-weight:700}.pr .mn{background:var(--c);color:var(--k);font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 16px;text-align:left}.pr .mn b{font-size:28px;font-variant-numeric:tabular-nums}#pl{text-align:center;font-size:19px;color:var(--sun)}
 body[data-v=next] #m .mid{flex:1 0 auto;align-content:center;min-height:0;gap:6px;padding:0}body[data-v=next] #m{gap:12px}@media(max-height:760px){body[data-v=next] #m:has([data-n]) .big{display:none}}body[data-v=next] #m .big{width:112px!important;height:auto!important}body[data-v=next] #m .mid h1{font-size:34px}
+#rl{min-width:44px;height:44px;display:grid;place-items:center;background:none;color:var(--soft)}#rl.spin svg{animation:rsp .6s linear infinite}@keyframes rsp{to{transform:rotate(360deg)}}#sheet{overflow-y:auto}
 .rate{display:grid;gap:10px}.rate p{text-align:center;font-size:17px}.rb{min-height:56px;border-radius:16px;background:#0b1626d9;color:#fff;font-size:18px;font-weight:700}.rb.on{background:#fff;color:#07323b}
 .aw1{font:44px/1.05 Shrikhand;text-align:center;background:#fffdf7;color:#07323b;border-radius:24px;padding:32px 16px}.ab{border-radius:24px;background:var(--raise);color:#fff;font:32px Shrikhand}.ab.y{background:#3f9b46}.ab.on{filter:brightness(1.3)}
 /* An installed iPhone app reports itself shorter than the screen by the height of the clock bar. --gap is what is missing. */
@@ -149,15 +150,15 @@ body:has(#hb:not([hidden])){padding-bottom:0}body:has(#hb:not([hidden])) .yard .
 @media(max-height:620px){.yard .big{width:150px!important}}
 </style></head><body>
 <canvas id="scene"></canvas><div id="lights"></div>
-<header id="hd" hidden><button id="who"><canvas id="me" width="112" height="112"></canvas><span><b id="nm"></b><i>Change your look</i></span></button><span id="cup"></span><button id="rb" hidden>Settings</button></header>
+<header id="hd" hidden><button id="who"><canvas id="me" width="112" height="112"></canvas><span><b id="nm"></b><i>Change your look</i></span></button><span id="cup"></span><button id="rl" aria-label="Reload this screen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.7 4.5M20 4v7h-7"/></svg></button><button id="rb" hidden>Settings</button></header>
 <main id="m"></main>
 <nav id="hb" hidden><button data-c="pause">Pause</button><button data-c="skip">Skip</button><button data-c="time">+20 sec</button><button data-c="quit">End</button></nav>
 <div id="sheet" hidden></div><div id="toast" hidden></div><div id="det" hidden></div><div id="flash"></div><div id="pf" hidden></div><div id="pz" hidden></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,LOCAL,VER} from './net.js?v=27';
-import {scene,lights} from './scene.js?v=27';
-import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=27';
+import {joinNet,LOCAL,VER} from './net.js?v=28';
+import {scene,lights} from './scene.js?v=28';
+import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=28';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -218,6 +219,7 @@ function onMsg(x){
   if(x.t==='paused'){net.pz=!!x.on;const z=$('#pz');if(z.hidden===!x.on)return;z.hidden=!x.on;if(x.on){document.activeElement?.blur?.();z.innerHTML=`<canvas width="340" height="340"></canvas><h1>Paused</h1><p>${me?.vip?'Everyone is waiting for you':(V.cur?.bossName||'Tate')+' can start it again'}</p>${me?.vip?'<button class="go">Resume</button>':''}`;const c=z.querySelector('canvas').getContext('2d');if(me){c.translate(170,214);c.scale(2.3,2.3);face(c,{...me,fc:4})}const b=z.querySelector('button');if(b)b.onclick=()=>cmd('pause')}navigator.vibrate?.(30)}
   if(x.t==='code'){code=x.code;set('bx-code',code);history.replaceState(null,'','#'+code);$('#sheet').hidden=$('#pf').hidden=true;toast(`New code: ${code}`);net.stop();setTimeout(()=>start(true),3500);return}
   if(x.t==='pts'){$('#cup').textContent=x.pl?`${x.n.toLocaleString()} pts, ${['','1st','2nd','3rd'][x.pl]||x.pl+'th'}`:`${x.n} pts`}
+  if(x.t==='reload')return location.reload();
   if(x.t==='remote'){rem=x;$('#hb').hidden=!x.game;document.body.classList.toggle('hosting',x.game);$('#hb').firstChild.textContent=x.paused?'Resume':'Pause';if(!$('#sheet').hidden&&document.activeElement?.id!=='nc')sheet()}
   if(x.t==='full'){net.stop();net=null;joinForm('The game is full, sorry.')}
   if(x.t==='gone'){net.stop();net=null;view=null;set('bx-out','1');for(const i of ['#sheet','#pf','#pz','#det','#hb','#lost'])$(i).hidden=true;joinForm('You were taken out of the game. Join again any time.')}
@@ -257,10 +259,10 @@ if(/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&
   e.preventDefault();i.setRangeText(s,a,b,'end');i.dispatchEvent(new Event('input',{bubbles:true}))});
 let rem=null,LIST=null;const cmd=(c,a)=>net.send({t:'vip',c,a});
 function sheet(){const r=rem||{ps:[]},s=$('#sheet');s.hidden=false;const b=(c,t,v='')=>`<button data-c="${c}">${t}<span>${v}</span></button>`;
-  s.innerHTML=`<div class="sh"><h2>Settings</h2><button data-c="x">Done</button></div>${r.upd?`<button class="go" data-c="update">New version ready. Update now</button>`:''}<div class="set">${b('voice','Bird voice',r.voice?'On':'Off')}${b('music','Music',r.music?'On':'Off')}${b('vol','Volume',r.vol<1?'Low':r.vol>1?'High':'Medium')}${b('song','Next song')}${b('short','Game length',r.short?'Short':'Normal')}</div><p class="lab">Room code</p><form class="cf"><input id="nc" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="New code" value="${esc(r.code||code)}"><button>Change</button></form>${r.ps.length?`<p class="lab">Players</p><div class="set">${r.ps.map(p=>`<button data-c="kick" data-a="${esc(p.id)}"><b>${esc(p.n)}${p.off?'<span> Away</span>':''}</b><i>Remove</i></button>`).join('')}</div>`:''}<p class="lab">Everyone goes back to zero. The code stays the same.</p><div class="set"><button class="bad" data-c="reset">Reset game</button></div>`;
+  s.innerHTML=`<div class="sh"><h2>Settings</h2><button data-c="x">Done</button></div>${r.upd?`<button class="go" data-c="update">New version ready. Update now</button>`:''}<div class="set">${b('voice','Bird voice',r.voice?'On':'Off')}${b('music','Music',r.music?'On':'Off')}${b('vol','Volume',r.vol<1?'Low':r.vol>1?'High':'Medium')}${b('song','Next song')}${b('short','Game length',r.short?'Short':'Normal')}</div><p class="lab">Room code</p><form class="cf"><input id="nc" maxlength="4" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="New code" value="${esc(r.code||code)}"><button>Change</button></form>${r.ps.length?`<p class="lab">Players</p><div class="set">${r.ps.map(p=>`<button data-c="kick" data-a="${esc(p.id)}"><b>${esc(p.n)}${p.off?'<span> Away</span>':''}</b><i>Remove</i></button>`).join('')}</div>`:''}<p class="lab">Something stuck? You stay in the room.${r.game?' Reloading the TV ends this game.':''}</p><div class="set">${b('rtv','Reload the TV')}${b('rph','Reload every phone')}</div><p class="lab">Everyone goes back to zero. The code stays the same.</p><div class="set"><button class="bad" data-c="reset">Reset game</button></div>`;
   {const f=s.querySelector('.cf'),n=$('#nc');n.oninput=()=>{n.value=n.value.toUpperCase().replace(/[^A-Z0-9]/g,'')};n.onfocus=()=>n.select();f.onsubmit=e=>{e.preventDefault();n.blur();if(n.value.length!==4)return toast('The code has to be 4 letters or numbers');if(n.value===r.code)return toast('That is already the code');cmd('code',n.value)}}
-  s.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{const c=e.dataset.c;if(c==='x')return s.hidden=true;if(c==='reset'&&!e.dataset.ok){e.dataset.ok=1;e.innerHTML='Tap again to reset';setTimeout(()=>{if(e.isConnected&&!s.hidden)sheet()},4000);return}cmd(c,e.dataset.a);if(c==='skip'||c==='quit'||c==='reset'||c==='update')s.hidden=true})}
-$('#rb').onclick=sheet;$('#who').onclick=()=>document.body.dataset.v==='menu'&&prof();
+  s.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{const c=e.dataset.c;if(c==='x')return s.hidden=true;if((c==='reset'||c==='rtv'&&r.game)&&!e.dataset.ok){e.dataset.ok=1;e.innerHTML=c==='rtv'?'Tap again to end the game and reload':'Tap again to reset';setTimeout(()=>{if(e.isConnected&&!s.hidden)sheet()},4000);return}cmd(c,e.dataset.a);if(c==='skip'||c==='quit'||c==='reset'||c==='update'||c==='rtv'||c==='rph')s.hidden=true})}
+$('#rl').onclick=()=>{$('#rl').classList.add('spin');toast('Reloading');setTimeout(()=>location.reload(),250)};$('#rb').onclick=sheet;$('#who').onclick=()=>document.body.dataset.v==='menu'&&prof();
 let arm=0;$('#hb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c==='quit'&&Date.now()-arm>2500){arm=Date.now();b.textContent='Sure?';setTimeout(()=>b.textContent='End',2500);return}arm=0;cmd(b.dataset.c)};
 m.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;net.send({t:'emote',a:+b.dataset.e});b.classList.add('on');setTimeout(()=>b.classList.remove('on'),900)});
 document.addEventListener('pointerdown',e=>e.target.closest('button')&&navigator.vibrate?.(9));
@@ -391,8 +393,8 @@ const V={
     m.querySelectorAll('.kit button').forEach(b=>b.onpointerdown=e=>{e.preventDefault();navigator.vibrate?.(12);const d=b.dataset;if(d.p!==undefined){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),140);like([+d.p,1])}else if(d.s!==undefined){S[d.s]=S[d.s]?0:1;like([+d.s,S[d.s]])}else{S[d.k]=+d.n;like([+d.k,+d.n])}paint()});let hits=0,last;
     const E=$('#evt');E.onpointerdown=e=>{e.preventDefault();hits++;E.style.transform=`scale(${1-hits*.02}) rotate(${hits%2*2-1}deg)`;navigator.vibrate?.(15);like(['ev']);if(hits>=8)E.textContent='Good!'};
     V.kitchen.up=v=>{const id=v.id+v.txt;if(id===last)return;last=id;$('#ord h1').textContent=v.txt;$('#ord p').textContent=v.secs?'Say this out loud':'';const b=$('#ord i');b.style.transition='none';b.style.width=v.secs?100*v.secs/v.all+'%':'0';void b.offsetWidth;if(v.secs){b.style.transition=`width ${v.secs}s linear`;b.style.width='0'}$('#ord').classList.remove('in');void $('#ord').offsetWidth;$('#ord').classList.add('in');if(v.ev){hits=0;E.textContent=v.ev+'!';E.style.transform=''}E.hidden=!v.ev};paint();V.kitchen.up(v)},
-  hold(){m.innerHTML=`<div id="hold">Hold to sneak</div><p style="text-align:center">Let go the moment Nan stirs.</p>`;
-    const h=$('#hold');let d=0;const f=v=>{if(d===v)return;d=v;h.classList.toggle('on',!!v);h.textContent=v?'Sneaking':'Hold to sneak';inp({h:v})};
+  hold(v){m.innerHTML=`<div id="hold">${esc(v.label||'Hold to sneak')}</div><p style="text-align:center">${esc(v.msg||'Let go the moment Nan stirs.')}</p>`;
+    const h=$('#hold'),v0=v;let d=0;const f=v=>{if(d===v)return;d=v;h.classList.toggle('on',!!v);h.textContent=v?v0.on||'Sneaking':v0.label||'Hold to sneak';inp({h:v})};
     h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);f(1)};h.onpointerup=h.onpointercancel=()=>f(0);
     const t=setInterval(()=>inp({h:d}),400);cleanup=()=>clearInterval(t)},
   draw(v){

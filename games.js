@@ -1,7 +1,7 @@
-import { TRIVIA, FIBS, MINDS, LIKELY, SKETCH, SNAGS, SNAG_FINAL, PRAWN, RATHER, HOT, NUMS, PROBLEMS, FENCE, STORY, CHAMPS, SLIDES, CATS, ROAST, WORDS, PAIRS } from './content.js?v=27';
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, music, quip, opt, party, hit, view, setLikes } from './tv.js?v=27';
-import { hush, baz, beep } from './baz.js?v=27';
-import { at, circ, el, rr, line, poly, present, prawn, mango, star, spider, esky, balloon, pav, face, nan, paint, okArt, thongs, thong, can, gull, gnome, bat, stumps, snag, star as starArt, shirt, TEES, croc, fighter } from './art.js?v=27';
+import { TRIVIA, FIBS, MINDS, LIKELY, SKETCH, SNAGS, SNAG_FINAL, PRAWN, RATHER, HOT, NUMS, PROBLEMS, FENCE, STORY, CHAMPS, SLIDES, CATS, ROAST, WORDS, PAIRS } from './content.js?v=28';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, music, quip, opt, party, hit, view, setLikes } from './tv.js?v=28';
+import { hush, baz, beep } from './baz.js?v=28';
+import { at, circ, el, rr, line, poly, present, prawn, mango, star, spider, esky, balloon, pav, face, nan, paint, okArt, thongs, thong, can, gull, gnome, bat, stumps, snag, star as starArt, shirt, TEES, croc, fighter } from './art.js?v=28';
 const gumboot = c => { circ(c, 0, 0, 46, '#fff'); at(c, 0, 2, .55, 0, k => esky(k, '#1f6fc9')); label(c, '+', 32, -18, 40, '#ffcf33') };
 
 const LET = [['#e13f28', '#fff'], ['#ffcf33', '#07323b'], ['#1f6fc9', '#fff'], ['#2f7d36', '#fff']];
