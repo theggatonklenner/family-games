@@ -1,8 +1,8 @@
-import { hostNet, LOCAL } from './net.js?v=11';
-import { ICON, HATS, face } from './art.js?v=11';
-import { scene, lights } from './scene.js?v=11';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=11';
-import { GAMES, KINDS } from './list.js?v=11';
+import { hostNet, LOCAL } from './net.js?v=12';
+import { ICON, HATS, face } from './art.js?v=12';
+import { scene, lights } from './scene.js?v=12';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=12';
+import { GAMES, KINDS } from './list.js?v=12';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -12,11 +12,11 @@ const COL = [['#e13f28', '#fff'], ['#ffcf33', '#07323b'], ['#1f6fc9', '#fff'], [
 const MAX = COL.length, HOST = 'Tate';
 
 // ---------- room, kept over a TV refresh ----------
-const load = k => { try { return JSON.parse(sessionStorage.getItem(k)) } catch { return null } };
+const load = k => { try { return JSON.parse(sessionStorage.getItem(k) || localStorage.getItem(k)) } catch { return null } };
 const saved = load('bx') || {};
 const code = saved.code || Array.from({ length: 4 }, () => 'BCDFGHJKLMNPRSTVWXZ'[Math.random() * 19 | 0]).join('');
-export const P = new Map((saved.players || []).map(p => [p.pid, { ...p, on: false, seen: 0, in: {} }]));
-const save = () => { try { sessionStorage.setItem('bx', JSON.stringify({ code, players: [...P.values()].map(({ pid, name, color, ink, hat, cup }) => ({ pid, name, color, ink, hat, cup })) })) } catch {} };
+export const P = new Map((Date.now() - (saved.at || Date.now()) < 12 * 36e5 ? saved.players || [] : []).map(p => [p.pid, { ...p, on: false, seen: 0, in: {} }]));
+const save = () => { try { const s = JSON.stringify({ code, at: Date.now(), players: [...P.values()].map(({ pid, name, color, ink, hat, cup }) => ({ pid, name, color, ink, hat, cup })) }); sessionStorage.setItem('bx', s); localStorage.setItem('bx', s) } catch {} };
 export const online = () => [...P.values()].filter(p => p.on);
 // The host is one phone: the first to join as Tate, remembered on this computer
 let vip = null; try { vip = localStorage.getItem('bx-vip') } catch {}
@@ -31,13 +31,16 @@ const net = hostNet(code, {
     let p = P.get(pid);
     if (m.t === 'join') {
       const name = String(m.name || '').trim().slice(0, 12) || 'Mystery', fresh = !p;
+      // same person on a new browser: hand them their old seat, score and all
+      const old = !p && [...P.values()].find(x => !x.on && x.name.toLowerCase() === name.toLowerCase());
+      if (old) { P.delete(old.pid); if (vip === old.pid) { vip = pid; try { localStorage.setItem('bx-vip', pid) } catch {} } p = old; p.pid = pid; P.set(pid, p); crowd = '' }
       if (!p) {
         if (P.size >= MAX) { const old = [...P.values()].find(x => !x.on && !game); if (!old) return net.send(pid, { t: 'full' }); P.delete(old.pid) }
         const used = [...P.values()].map(x => x.color), c = COL.find(x => !used.includes(x[0]));
         p = { pid, color: c[0], ink: c[1], hat: P.size % HATS, cup: 0, in: {} }; P.set(pid, p); sfx.join();
       }
       p.info = 0; const re = p.on || p.view; p.name = name; p.on = true; p.seen = Date.now();
-      if (name.toLowerCase() === HOST.toLowerCase() && !P.has(vip)) { vip = pid; try { localStorage.setItem('bx-vip', pid) } catch {} }
+      if (name.toLowerCase() === HOST.toLowerCase() && !P.get(vip)?.on) { vip = pid; try { localStorage.setItem('bx-vip', pid) } catch {} }
       save(); you(p); remote(p); line();
       if (!game) { lobbyViews(); cards(); if (fresh) speak(quip(pid === vip ? 'boss' : 'joined', name)) } else view(p, p.view && p.view.v !== 'menu' ? p.view : { v: 'wait', title: 'Game on', msg: "You're in the next one." }, re);
       return;
@@ -74,9 +77,16 @@ setInterval(() => { let ch = 0; for (const p of P.values()) if (p.on && Date.now
 function command(c, a) {
   if (c === 'skip') skip(); if (c === 'quit') quit(); if (c === 'pause') pause(); if (c === 'time') pending?.more?.();
   if (['voice', 'music', 'short'].includes(c)) { opt[c] = !opt[c]; saveOpt(); if (c === 'voice' && !opt.voice) speechSynthesis?.cancel(); labels() }
-  if (c === 'kick' && a !== vip) kick(a);
+  if (c === 'kick' && a !== vip) kick(a); if (c === 'reset') reset();
   if (c === 'song') skipSong(); if (c === 'vol') { opt.vol = { 1: .5, 0.5: 1.6, 1.6: 1 }[opt.vol] || 1; saveOpt() }
   remotes();
+}
+
+/** Fresh start: scores to zero, anyone who has left is cleared out. The room code and everyone still here stay. */
+function reset() {
+  list = []; again = null; if (game) quit();
+  for (const p of [...P.values()]) { p.cup = 0; p.vote = null; if (!p.on) { net.send(p.pid, { t: 'gone' }); P.delete(p.pid) } else you(p) }
+  played.clear(); try { localStorage.removeItem('bx-played') } catch {} crowd = ''; save(); line(); if (!game) lobby(); speak('Clean slate. Same code, everyone on zero.');
 }
 
 // ---------- game engine ----------
@@ -199,7 +209,7 @@ $('#line').onclick = e => {
 };
 addEventListener('click', e => { if (!e.target.closest('#tm')) $('#tm').hidden = true });
 const ORDER = KINDS.flatMap(k => GAMES.filter(g => g.kind === k[0])), KN = Object.fromEntries(KINDS), byId = id => GAMES.find(g => g.id === id);
-const INFO = () => ({ t: 'games', list: ORDER.map(g => ({ id: g.id, kind: KN[g.kind], name: g.name, tag: g.tag, how: g.how, min: g.min, c: g.c, k: g.k, nu: g.nu })) });
+const INFO = () => ({ t: 'games', list: ORDER.map(g => ({ id: g.id, kind: KN[g.kind], name: g.name, tag: g.tag, how: g.how, min: g.min, c: g.c, k: g.k, nu: g.nu, mins: g.mins })) });
 const played = new Set((() => { try { return JSON.parse(localStorage.getItem('bx-played')) || [] } catch { return [] } })());
 const votes = () => { const v = {}; for (const p of online()) if (p.vote) (v[p.vote] ||= []).push(p); return v };
 function lobbyViews() {
@@ -217,11 +227,11 @@ function feature(g, hold) {
 }
 function badge() {
   if (!$('.hero')) return; const n = online().length, v = votes(), el = $('.reel').querySelector(`[data-g=${feat.id}]`); $('.reel').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === el); b.classList.toggle('low', n < byId(b.dataset.g).min); b.querySelector('.vt').innerHTML = (v[b.dataset.g] || []).map(p => mug(p)).join('') }); if (el) { const r = $('.reel'); r.scrollTo({ left: el.offsetLeft - r.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' }) }
-  $('.hk span').textContent = `${feat.min === 1 ? 'Any number of players' : feat.min + ' or more players'}`; const w = v[feat.id] || []; $('.hv').innerHTML = w.length ? `${w.map(tag).join('')} want${w.length === 1 ? 's' : ''} this` : n < feat.min ? `Needs ${feat.min - n} more ${feat.min - n === 1 ? 'person' : 'people'}` : ''; mugs(); const top = $('.wanted'), s = Object.entries(v).sort((a, b) => b[1].length - a[1].length).slice(0, 3); top.innerHTML = s.length ? `<h3>Wanted next</h3>${s.map(([k, a]) => `<div><b>${byId(k).name}</b><span>${a.map(p => mug(p)).join('')}</span></div>`).join('')}` : `<h3>Cup</h3>${[...P.values()].filter(p => p.cup).sort((a, b) => b.cup - a.cup).slice(0, 4).map(p => `<div><b>${esc(p.name)}</b><span>${p.cup}</span></div>`).join('') || '<p>First win takes the lead</p>'}`; mugs();
+  $('.hk span').textContent = `${feat.min === 1 ? 'Any number of players' : feat.min + ' or more players'}, about ${feat.mins} min`; const w = v[feat.id] || []; $('.hv').innerHTML = w.length ? `${w.map(tag).join('')} want${w.length === 1 ? 's' : ''} this` : n < feat.min ? `Needs ${feat.min - n} more ${feat.min - n === 1 ? 'person' : 'people'}` : ''; mugs(); const top = $('.wanted'), s = Object.entries(v).sort((a, b) => b[1].length - a[1].length).slice(0, 3); top.innerHTML = s.length ? `<h3>Wanted next</h3>${s.map(([k, a]) => `<div><b>${byId(k).name}</b><span>${a.map(p => mug(p)).join('')}</span></div>`).join('')}` : `<h3>Cup</h3>${[...P.values()].filter(p => p.cup).sort((a, b) => b.cup - a.cup).slice(0, 4).map(p => `<div><b>${esc(p.name)}</b><span>${p.cup}</span></div>`).join('') || '<p>First win takes the lead</p>'}`; mugs();
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(ORDER[(ORDER.indexOf(feat) + 3 + (Math.random() * 9 | 0)) % ORDER.length]) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=11';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=12';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();
@@ -233,6 +243,9 @@ const quit = () => { if (game) { game.dead = true; paused = false; game.wake?.()
 const pause = () => { if (!game) return; paused = !paused; $('#paused').hidden = !paused; music.was = paused; if (paused) hush(); remotes() };
 const full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
 const labels = () => { $('#bvoice').textContent = opt.voice ? 'Voice on' : 'Voice off'; $('#bmusic').textContent = opt.music ? 'Music on' : 'Music off' };
+{ const b = $('#breset'); let t; b.onclick = () => { if (b.dataset.ok) { clearTimeout(t); delete b.dataset.ok; b.textContent = 'Reset game'; return command('reset') } b.dataset.ok = 1; b.textContent = 'Click again to reset'; t = setTimeout(() => { delete b.dataset.ok; b.textContent = 'Reset game' }, 4000) } }
+// only one TV page can run a room: the newest one wins
+try { const bc = new BroadcastChannel('bx-tv'); bc.onmessage = e => { if (e.data === code) location.replace('moved.html') }; bc.postMessage(code) } catch {}
 $('#bskip').onclick = skip; $('#bquit').onclick = quit; $('#bpause').onclick = pause; $('#bfull').onclick = full; $('#bvoice').onclick = () => command('voice'); $('#bmusic').onclick = () => command('music'); $('#bnext').onclick = skipSong; $('#lights').innerHTML = lights(26, 4); setSky('dusk');
 document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => b.blur()));
 addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && game) { e.preventDefault(); skip() } if (e.key === 'f') full(); if (!game && feat && /^Arrow|Enter/.test(e.key)) { const i = ORDER.indexOf(feat), s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) feature(ORDER[(i + s + ORDER.length) % ORDER.length], true); else if (e.key === 'Enter') play(feat.id); else { const k = KINDS.findIndex(x => x[0] === feat.kind) + (e.key === 'ArrowDown' ? 1 : -1); feature(ORDER.find(x => x.kind === KINDS[(k + KINDS.length) % KINDS.length][0]), true) } } if (e.key === 'p') pause() });
