@@ -1,12 +1,12 @@
 // The Homemade Board Game: the family writes the squares, then races around them.
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, rank, sfx, quip, opt, party, hit, view, mugs } from './tv.js?v=34';
-import { baz, hush } from './baz.js?v=34';
-import { at, circ, el, rr, line, poly, face, present } from './art.js?v=34';
-import { label } from './games.js?v=34';
-import { duel } from './big.js?v=34';
-import { TRIVIA } from './content.js?v=34';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, rank, sfx, quip, opt, party, hit, view, mugs } from './tv.js?v=35';
+import { baz, hush } from './baz.js?v=35';
+import { at, circ, el, rr, line, poly, face, present } from './art.js?v=35';
+import { label } from './games.js?v=35';
+import { duel } from './big.js?v=35';
+import { TRIVIA } from './content.js?v=35';
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), and = L => L.length < 2 ? L[0] || '' : L.slice(0, -1).join(', ') + ' and ' + L.at(-1);
-const DARE = ['Do your best kick, right now', 'Sing a Christmas carol like an opera singer', 'Do an impression of someone in this room', 'Talk like a pirate until your next turn', 'Give a ten second speech about ham', 'Do ten star jumps while everyone counts', 'Show everyone the last photo on your phone', 'Balance something on your head for one whole turn', 'Say something nice to everyone here', 'Do your best kookaburra'];
+const DARE = ['Do your best kick, right now', 'Sing the last song you heard like an opera singer', 'Do an impression of someone in this room', 'Talk like a pirate until your next turn', 'Give a ten second speech about socks', 'Do ten star jumps while everyone counts', 'Show everyone the last photo on your phone', 'Balance something on your head for one whole turn', 'Say something nice to everyone here', 'Do your best kookaburra'];
 const MOST = ['fall asleep first tonight', 'cry at an ad', 'lose a fight with a magpie', 'eat the last pavlova', 'get lost in their own suburb', 'text back three days later', 'burn water', 'laugh at their own joke', 'win a fight with a kangaroo', 'forget where they parked'];
 // what a square looks like, and what it is called
 const SQ = { dare: ['#e13f28', 'Dare'], most: ['#f58ab4', 'Most likely'], me: ['#6b3fa0', 'Know me?'], duel: ['#e8622c', 'Fight'], all: ['#ffcf33', 'Everyone'], quiz: ['#1f6fc9', 'Question'], swap: ['#8fe0c8', 'Swap'], back: ['#0b1626', 'Magpie'], fwd: ['#3f9b46', 'Ute ride'], safe: ['#fffdf7', ''], end: ['#ffcf33', 'Finish'] };

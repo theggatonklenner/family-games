@@ -9,7 +9,7 @@ export const INK = '#07323b';
 export const at = (c, x, y, s, r, f) => { c.save(); c.translate(x, y); c.rotate(r || 0); c.scale(s, s); f(c); c.restore() };
 export { circ, el, rr, poly, line };
 
-export const present = (c, a = '#e13f28', b = '#ffcf33') => { rr(c, -38, -26, 76, 62, 6, a); rr(c, -44, -36, 88, 20, 5, a); rr(c, -8, -36, 16, 72, 0, b); el(c, -14, -44, 15, 9, b, .5); el(c, 14, -44, 15, 9, b, -.5) };
+export const present = (c, a = '#c98d55', b = '#e8c48f') => { rr(c, -44, -32, 88, 68, 6, a); rr(c, -44, -32, 88, 20, 6, '#ffffff2b'); rr(c, -9, -32, 18, 68, 0, b); rr(c, 14, 10, 22, 16, 2, '#fffdf7') };   // a parcel
 export const prawn = c => {
   c.strokeStyle = '#f0774a'; c.lineWidth = 26; c.lineCap = 'butt'; c.beginPath(); c.arc(0, 5, 28, Math.PI * .8, Math.PI * 2.25); c.stroke();
   c.strokeStyle = '#c9512a'; c.lineWidth = 3; for (let i = 0; i < 6; i++) { const a = Math.PI * (.95 + i * .2); c.beginPath(); c.moveTo(Math.cos(a) * 16, 5 + Math.sin(a) * 16); c.lineTo(Math.cos(a) * 41, 5 + Math.sin(a) * 41); c.stroke() }
@@ -23,12 +23,12 @@ export const balloon = (c, col = '#1f8fd6') => { el(c, 0, 0, 32, 38, col); poly(
 export const pav = c => { el(c, 0, 40, 62, 10, '#dfe9ea'); rr(c, -48, 2, 96, 38, 14, '#fbeed8'); el(c, 0, 4, 48, 15, '#fff'); for (const [x, y] of [[-26, -4], [4, -10], [30, -2]]) { poly(c, [[x - 11, y - 8], [x + 11, y - 8], [x, y + 13]], '#e13f28'); el(c, x, y - 9, 11, 5, '#e13f28'); rr(c, x - 5, y - 17, 10, 5, 2, '#3f9b46') } el(c, -10, 10, 9, 7, '#7dbb42'); el(c, 18, 11, 9, 7, '#7dbb42') };
 export const HATS = 14, FACES = 8;
 export function hat(c, h) {     // sits on a head of radius 40
-  if (h === 0) { poly(c, [[-38, -20], [38, -20], [48, -52], [10, -74]], '#e13f28'); rr(c, -44, -30, 88, 17, 9, '#fff'); circ(c, 48, -52, 12, '#fff') }
+  if (h === 0) { c.fillStyle = '#1f6fc9'; c.beginPath(); c.arc(0, -22, 37, Math.PI, 0); c.fill(); rr(c, -41, -32, 82, 17, 8, '#ffcf33'); circ(c, 0, -60, 11, '#ffcf33') }
   if (h === 1) { el(c, 0, -24, 62, 13, '#fff'); rr(c, -34, -60, 68, 36, 14, '#fff'); rr(c, -34, -36, 68, 9, 0, '#3f9b46') }
   if (h === 2) { el(c, 0, -24, 64, 12, '#a5632c'); rr(c, -34, -64, 68, 40, 16, '#a5632c'); rr(c, -34, -38, 68, 8, 0, INK); for (const x of [-54, -36, 36, 54]) { line(c, [[x, -20], [x, -4]], '#fff', 2); rr(c, x - 4, -4, 8, 10, 2, '#e8c48f') } }
   if (h === 3) { poly(c, [[-38, -22], [-44, -58], [-20, -40], [0, -68], [20, -40], [44, -58], [38, -22]], '#ffcf33') }
   if (h === 4) { c.fillStyle = INK; c.beginPath(); c.arc(0, -20, 38, Math.PI, 0); c.fill(); rr(c, 0, -28, 62, 10, 5, INK) }
-  if (h === 5) { for (const s of [-1, 1]) line(c, [[s * 18, -34], [s * 32, -66], [s * 48, -72]], '#7a4a1e', 7), line(c, [[s * 32, -66], [s * 24, -82]], '#7a4a1e', 7); c.fillStyle = '#e13f28'; circ(c, 0, 6, 9, '#e13f28') }
+  if (h === 5) { c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.arc(0, -4, 43, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); for (const s of [-1, 1]) { rr(c, s * 43 - 11, -20, 22, 34, 10, '#e13f28'); rr(c, s * 43 - 5, -14, 10, 22, 5, INK) } }
   if (h === 6) { poly(c, [[-30, -26], [30, -26], [0, -88]], '#6b3fa0'); poly(c, [[-22, -42], [22, -42], [15, -56], [-15, -56]], '#ffcf33'); circ(c, 0, -88, 10, '#f58ab4') }                       // party hat
   if (h === 7) { c.fillStyle = '#ffcf33'; c.beginPath(); c.arc(0, -20, 38, Math.PI, 0); c.fill(); c.fillStyle = '#1f6fc9'; c.beginPath(); c.moveTo(0, -20); c.arc(0, -20, 38, -2.1, -1.05); c.fill(); rr(c, -42, -26, 84, 9, 4, '#e13f28'); line(c, [[0, -58], [0, -70]], INK, 5); el(c, -17, -71, 17, 5, '#e13f28'); el(c, 17, -71, 17, 5, '#1f6fc9') }   // propeller
   if (h === 8) { for (const [x, y, r] of [[-22, -58, 20], [22, -58, 20], [0, -68, 23]]) circ(c, x, y, r, '#fff'); rr(c, -31, -54, 62, 32, 5, '#fff'); line(c, [[-13, -48], [-13, -30]], '#dfe9ea', 4); line(c, [[13, -48], [13, -30]], '#dfe9ea', 4) }       // chef
@@ -37,6 +37,7 @@ export function hat(c, h) {     // sits on a head of radius 40
   if (h === 11) { c.fillStyle = '#59626e'; c.beginPath(); c.moveTo(-26, -28); c.quadraticCurveTo(-6, -84, 24, -88); c.quadraticCurveTo(12, -58, 28, -28); c.fill() }        // shark fin
   if (h === 12) { rr(c, -44, -34, 88, 13, 4, '#fff'); circ(c, 0, -28, 10, '#e13f28'); line(c, [[42, -30], [60, -44]], '#fff', 8); line(c, [[42, -26], [62, -20]], '#fff', 8) }         // headband
   if (h === 13) { rr(c, -30, -72, 60, 48, 5, INK); rr(c, -46, -30, 92, 10, 5, INK); rr(c, -30, -42, 60, 10, 0, '#e13f28') }        // top hat
+  if (h === 14) { poly(c, [[-36, -18], [36, -18], [4, -88]], '#e13f28'); rr(c, -40, -26, 80, 12, 6, '#c7351f'); poly(c, [[-30, 14], [30, 14], [0, 58]], '#fff') }   // garden gnome
 }
 export function face(c, p, o = {}) {
   circ(c, 0, 0, 44, '#fff'); circ(c, 0, 0, 40, p.color);
@@ -165,7 +166,7 @@ Object.assign(ICON, {
   mower: c => { rr(c, -70, 26, 140, 18, 6, '#2f6d2a'); for (let i = -6; i < 7; i++) line(c, [[i * 11, 28], [i * 11 + 4, 16]], '#2f6d2a', 4); line(c, [[34, 4], [66, -44], [80, -44]], INK, 7); rr(c, -44, -14, 84, 34, 10, '#e13f28'); rr(c, -22, -30, 36, 20, 6, INK); circ(c, -28, 24, 14, INK); circ(c, 24, 24, 14, INK) },
   tinsel: c => { for (const [f, o] of [['#e13f28', 0], ['#1f6fc9', 26]]) { c.strokeStyle = f; c.lineWidth = 15; c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-70, 30 - o * 2); c.lineTo(-10 + o, 30 - o * 2); c.lineTo(-10 + o, -20 + o); c.lineTo(50, -20 + o); c.stroke() } mini(c, 56, -20, .45, '#e13f28', 0); mini(c, 56, 8, .45, '#1f6fc9', 1) },
   sand: c => { for (const [x, y, o] of [[-50, 20, 0], [0, 20, 1], [50, 20, 0], [-25, -6, 0], [25, -6, 0]]) o ? rr(c, x - 22, y - 8, 44, 36, 6, '#e8622c') : rr(c, x - 23, y - 10, 46, 28, 6, '#ffe2a0'); mini(c, 0, -34, .62, '#1f6fc9', 1, { out: 1 }) },
-  flap: c => { rr(c, 38, 16, 34, 50, 4, '#2f6d3a'); rr(c, 32, 10, 46, 12, 4, '#ffcf33'); rr(c, 38, -66, 34, 40, 4, '#2f6d3a'); at(c, -18, -2, .95, -.15, k => { el(k, 0, 12, 36, 25, '#fff'); el(k, -12, -6, 27, 12, '#dfe9ea', -.7); circ(k, 26, -12, 17, INK); circ(k, 30, -16, 5, '#fff'); k.strokeStyle = INK; k.lineWidth = 7; k.beginPath(); k.moveTo(40, -8); k.quadraticCurveTo(62, -6, 66, 14); k.stroke(); poly(k, [[12, -22], [34, -28], [14, -46]], '#e13f28') }) },
+  flap: c => { rr(c, 38, 16, 34, 50, 4, '#2f6d3a'); rr(c, 32, 10, 46, 12, 4, '#ffcf33'); rr(c, 38, -66, 34, 40, 4, '#2f6d3a'); at(c, -18, -2, .95, -.15, k => { el(k, 0, 12, 36, 25, '#fff'); el(k, -12, -6, 27, 12, '#dfe9ea', -.7); circ(k, 26, -12, 17, INK); circ(k, 30, -16, 5, '#fff'); k.strokeStyle = INK; k.lineWidth = 7; k.beginPath(); k.moveTo(40, -8); k.quadraticCurveTo(62, -6, 66, 14); k.stroke(); el(k, 24, -27, 27, 6, '#8a5a2c', -.1); poly(k, [[10, -28], [38, -31], [34, -48], [14, -46]], '#a5702f') }) },
   hose: c => { c.strokeStyle = '#7dbb42'; c.lineWidth = 9; c.lineCap = 'round'; c.beginPath(); c.moveTo(-78, -6); c.quadraticCurveTo(0, 96, 78, -6); c.stroke(); c.save(); c.translate(0, 14); c.scale(.46, .46); fighter(c, MINI('#f28a1c', 4), 'jump'); c.restore() },
   tug: c => { line(c, [[-80, 10], [80, 10]], '#ffe2a0', 10); rr(c, -8, 2, 16, 30, 3, '#e13f28'); mini(c, -48, -14, .55, '#ffcf33', 2); mini(c, 48, -14, .55, '#1f6fc9', 0); circ(c, -26, 10, 9, '#f3c7a5'); circ(c, 26, 10, 9, '#f3c7a5') },
   first: c => { poly(c, [[-6, -52], [30, -52], [10, -12], [36, -12], [-20, 52], [-4, 4], [-30, 4]], '#ffcf33'); for (const y of [-30, -6, 18]) line(c, [[-76, y], [-46, y]], '#fff', 6) },
@@ -187,11 +188,11 @@ Object.assign(ICON, {
 });
 
 Object.assign(ICON, {
-  hidden: c => { for (const [x, y, s] of [[-50, 2, .5], [50, 2, .5], [-24, 26, .62], [26, 26, .62]]) mini(c, x, y, s, '#e13f28', 0); mini(c, 0, -20, .66, '#e13f28', 0); c.strokeStyle = '#ffcf33'; c.lineWidth = 8; c.beginPath(); c.arc(0, -22, 34, 0, 7); c.stroke(); line(c, [[25, 3], [44, 24]], '#ffcf33', 11) },
+  hidden: c => { for (const [x, y, s] of [[-50, 2, .5], [50, 2, .5], [-24, 26, .62], [26, 26, .62]]) mini(c, x, y, s, '#e13f28', 14); mini(c, 0, -20, .66, '#e13f28', 14); c.strokeStyle = '#ffcf33'; c.lineWidth = 8; c.beginPath(); c.arc(0, -22, 34, 0, 7); c.stroke(); line(c, [[25, 3], [44, 24]], '#ffcf33', 11) },
   crackers: c => { for (let i = 0; i < 8; i++) at(c, 0, 0, 1, i * .785, k => poly(k, [[-9, -28], [9, -28], [0, -62]], i % 2 ? '#ff8a3c' : '#ffcf33')); at(c, 0, 0, 1.15, -.3, k => { rr(k, -28, -17, 56, 34, 5, '#e13f28'); rr(k, -6, -17, 12, 34, 0, '#ffcf33'); poly(k, [[-28, -17], [-28, 17], [-50, 23], [-42, 0], [-50, -23]], '#1f6fc9'); poly(k, [[28, -17], [28, 17], [50, 23], [42, 0], [50, -23]], '#1f6fc9') }) },
   frenzy: c => { rr(c, -9, -60, 18, 14, 4, INK); circ(c, 0, 4, 52, INK); circ(c, 0, 4, 44, '#fffdf7'); c.fillStyle = '#e13f28'; c.beginPath(); c.moveTo(0, 4); c.arc(0, 4, 44, -1.57, 2.2); c.fill(); c.fillStyle = INK; c.font = '50px Shrikhand'; c.textAlign = 'center'; c.fillText('5', 0, 22) },
   dice: c => { for (const [x, y, r, p] of [[-28, 24, -.2, [[-9, -9], [9, 9], [9, -9], [-9, 9]]], [30, 26, .22, [[0, 0], [-10, -10], [10, 10]]]]) at(c, x, y, 1, r, k => { rr(k, -23, -23, 46, 46, 10, '#fffdf7'); for (const [a, b] of p) circ(k, a, b, 5, INK) }); el(c, 0, -8, 66, 13, INK); rr(c, -36, -56, 72, 48, 14, INK); rr(c, -36, -22, 72, 11, 0, '#e13f28') },
-  pudding: c => { for (let i = 0; i < 5; i++) poly(c, [[-22 + i * 9, -34], [-17 + i * 9, -58 - (i % 2) * 12], [-10 + i * 9, -34]], i % 2 ? '#ffcf33' : '#ff8a3c'); circ(c, 0, 6, 44, '#8a4a22'); c.fillStyle = '#fffdf7'; c.beginPath(); c.arc(0, 6, 44, Math.PI, 0); c.quadraticCurveTo(32, 28, 20, 10); c.quadraticCurveTo(8, 34, -4, 10); c.quadraticCurveTo(-20, 30, -26, 10); c.quadraticCurveTo(-38, 22, -44, 6); c.fill(); circ(c, -14, 32, 5, INK); circ(c, 16, 34, 5, INK); el(c, 0, 52, 58, 7, '#dfe9ea') }
+  pudding: c => { for (let i = 0; i < 5; i++) poly(c, [[-22 + i * 9, -34], [-17 + i * 9, -58 - (i % 2) * 12], [-10 + i * 9, -34]], i % 2 ? '#ffcf33' : '#ff8a3c'); circ(c, 0, 6, 44, '#9a5a34'); c.fillStyle = '#e8622c'; c.beginPath(); c.arc(0, 6, 44, Math.PI, 0); c.quadraticCurveTo(32, 28, 20, 10); c.quadraticCurveTo(8, 34, -4, 10); c.quadraticCurveTo(-20, 30, -26, 10); c.quadraticCurveTo(-38, 22, -44, 6); c.fill(); circ(c, -14, 32, 5, INK); circ(c, 16, 34, 5, INK); el(c, 0, 52, 58, 7, '#dfe9ea') }
 });
 
 ICON.board = c => { c.lineJoin = 'round'; const P = [[-62, 36], [-20, 36], [22, 36], [62, 22], [62, -14], [22, -22], [-20, -22], [-60, -34]]; line(c, P, '#0b1626', 34); P.forEach(([x, y], i) => rr(c, x - 14, y - 12, 28, 24, 6, ['#ffcf33', '#e13f28', '#8fe0c8', '#f58ab4', '#1f6fc9', '#fffdf7', '#e8622c', '#ffcf33'][i])); mini(c, 22, 14, .5, '#e13f28', 0); at(c, -30, 2, 1, -.25, k => { rr(k, -17, -17, 34, 34, 8, '#fffdf7'); for (const [x, y] of [[-8, -8], [0, 0], [8, 8]]) circ(k, x, y, 4, INK) }) };

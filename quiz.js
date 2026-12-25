@@ -1,10 +1,10 @@
 // Five quizzes that are not just four buttons: a map, a trapdoor, slow clues, a pile of prawns, and putting things in order.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, mug, music } from './tv.js?v=34';
-import { hush } from './baz.js?v=34';
-import { at, circ, el, rr, line, poly, face } from './art.js?v=34';
-import { LET, deal, near, text, label, pops, guy } from './games.js?v=34';
-import { outlast } from './games2.js?v=34';
-import { TRIVIA } from './content.js?v=34';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, mug, music } from './tv.js?v=35';
+import { hush } from './baz.js?v=35';
+import { at, circ, el, rr, line, poly, face } from './art.js?v=35';
+import { LET, deal, near, text, label, pops, guy } from './games.js?v=35';
+import { outlast } from './games2.js?v=35';
+import { TRIVIA } from './content.js?v=35';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), secs = n => opt.short ? Math.round(n * .8) : n;
 
 // ==================== WHERE IN AUSTRALIA ====================
@@ -71,7 +71,7 @@ async function where(ps) {
 }
 
 // ==================== TRUE OR DROP ====================
-const TF = [['A group of kangaroos is called a mob',1],['Wombats do cube shaped poo',1],['Australia is wider than the Moon',1],['Koalas are bears',0],['Vegemite was invented in New Zealand',0],['Canberra is the biggest city in Australia',0],['An octopus has three hearts',1],['Sharks have bones',0],['Lightning never strikes the same place twice',0],['Hawaiian pizza was invented in Hawaii',0],['The Harbour Bridge opened before the Opera House',1],['Male platypuses are venomous',1],['Koalas have fingerprints',1],['Christmas Island belongs to Australia',1],['There is a town in Queensland called 1770',1],['Australia once sent soldiers to fight emus',1],['Goldfish only remember things for three seconds',0],['Bats are blind',0],['Venus is the hottest planet in our solar system',1],['An over in cricket has six balls',1],['Penguins live in the wild in Australia',1],['A crocodile can poke its tongue out',0],['In taekwondo, chagi means punch',0],['Taekwondo comes from Japan',0],['Hana means one in Korean',1],['A taekwondo chest guard is called a hogu',1],['The Kukkiwon is in Seoul',1],['A head kick scores more than a punch in Olympic taekwondo',1],['Rudolph was made up for a department store',1],['Reindeer are real animals',1],['In the song, there are ten lords a-leaping',1],['Pavlova is named after a ballerina',1],['Tim Tams are named after a racehorse',1],['Perth is closer to Bali than to Sydney',1],['Darwin is the capital of Queensland',0],['Australia has more sheep than people',1],['Lake Eyre is always full of water',0],['Ned Kelly was a famous cricketer',0],['Cathy Freeman lit the cauldron at the Sydney Olympics',1],['Spiders are insects',0],['A day on Venus is longer than a year on Venus',1],['Antarctica is a desert',1],['Dolphins are fish',0],['Glass is made from sand',1],['Auckland is the capital of New Zealand',0],['A kookaburra is a kind of kingfisher',1],['Echidnas lay eggs',1],['The Wallabies play rugby league',0],['Phar Lap was a racing car',0],['A tomato is a fruit',1],['The first belt in taekwondo is yellow',0],['Poomsae means sparring',0],['Tasmania is further north than Sydney',0],['The Great Barrier Reef is off Western Australia',0],['Quokkas can be found on Rottnest Island',1],['Boxing Day is about boxing',0],['Bluey is a blue heeler',1],['The Melbourne Cup is run on a Saturday',0],['Hot cross buns are a Christmas food',0],['There are more than fifty cards in a full deck',1],
+const TF = [['A group of kangaroos is called a mob',1],['Wombats do cube shaped poo',1],['Australia is wider than the Moon',1],['Koalas are bears',0],['Vegemite was invented in New Zealand',0],['Canberra is the biggest city in Australia',0],['An octopus has three hearts',1],['Sharks have bones',0],['Lightning never strikes the same place twice',0],['Hawaiian pizza was invented in Hawaii',0],['The Harbour Bridge opened before the Opera House',1],['Male platypuses are venomous',1],['Koalas have fingerprints',1],['There is a town in Queensland called 1770',1],['Australia once sent soldiers to fight emus',1],['Goldfish only remember things for three seconds',0],['Bats are blind',0],['Venus is the hottest planet in our solar system',1],['An over in cricket has six balls',1],['Penguins live in the wild in Australia',1],['A crocodile can poke its tongue out',0],['In taekwondo, chagi means punch',0],['Taekwondo comes from Japan',0],['Hana means one in Korean',1],['A taekwondo chest guard is called a hogu',1],['The Kukkiwon is in Seoul',1],['A head kick scores more than a punch in Olympic taekwondo',1],['In the song, there are ten lords a-leaping',1],['Pavlova is named after a ballerina',1],['Tim Tams are named after a racehorse',1],['Perth is closer to Bali than to Sydney',1],['Darwin is the capital of Queensland',0],['Australia has more sheep than people',1],['Lake Eyre is always full of water',0],['Ned Kelly was a famous cricketer',0],['Cathy Freeman lit the cauldron at the Sydney Olympics',1],['Spiders are insects',0],['A day on Venus is longer than a year on Venus',1],['Antarctica is a desert',1],['Dolphins are fish',0],['Glass is made from sand',1],['Auckland is the capital of New Zealand',0],['A kookaburra is a kind of kingfisher',1],['Echidnas lay eggs',1],['The Wallabies play rugby league',0],['Phar Lap was a racing car',0],['A tomato is a fruit',1],['The first belt in taekwondo is yellow',0],['Poomsae means sparring',0],['Tasmania is further north than Sydney',0],['The Great Barrier Reef is off Western Australia',0],['Quokkas can be found on Rottnest Island',1],['Boxing Day is about boxing',0],['Bluey is a blue heeler',1],['The Melbourne Cup is run on a Saturday',0],['There are more than fifty cards in a full deck',1],
   ["The Statue of Liberty was a gift from France", 1],
   ["A group of crows is called a murder", 1],
   ["A baby echidna is called a puggle", 1],
@@ -103,9 +103,6 @@ const TF = [['A group of kangaroos is called a mob',1],['Wombats do cube shaped 
   ["Wi-Fi owes a lot to Australian scientists", 1],
   ["A platypus has a beak like a parrot", 0],
   ["The Grinch is green", 1],
-  ["There are twelve days of Christmas in the song", 1],
-  ["Christmas is in winter in Australia", 0],
-  ["Boxing Day comes after Christmas Day", 1],
   ["Poom belts are for juniors", 1],
   ["Yeol means ten in Korean", 1],
   ["In sparring, you can grab and hold your opponent", 0],
@@ -156,7 +153,6 @@ async function drop(ps) {
 const WHO = [
   [['Magpie'],'I sing beautifully in the morning','I remember faces for years','I am black and white','Spring makes me cranky','People wear helmets with cable ties because of me'],
   [['Vegemite'],'I have been around since 1923','I am made from yeast','I am very salty','Tourists use far too much of me','I live on toast'],
-  [['Santa','Santa Claus','Father Christmas','Saint Nick'],'I have a very long list','I employ a lot of small people','I only work one night a year','I wear red','I come down the chimney'],
   [['Uluru','Ayers Rock'],'Most of me is underground','The Anangu people are my traditional owners','You cannot climb me any more','I change colour at sunset','I am a giant red rock'],
   [['Platypus'],'Scientists first thought I was fake','I am on the twenty cent coin','I am a mammal, but I lay eggs','I have webbed feet','I have a bill like a duck'],
   [['Pavlova','Pav'],'Australia and New Zealand fight over me','I am named after a ballerina','I am mostly egg white and sugar','I am crunchy outside and soft inside','I am covered in cream and fruit'],
@@ -168,8 +164,6 @@ const WHO = [
   [['Koala'],'I sleep up to twenty hours a day','I have fingerprints','I am very picky about food','I live in gum trees','People wrongly call me a bear'],
   [['Bluey'],'I never stop playing games','I live in Brisbane','My dad is called Bandit','I have a sister called Bingo','I am a blue heeler on TV'],
   [['Barbecue','BBQ','Barbie'],'I have been around since fire','I might run on gas','I come out in summer','Dads stand around me with tongs','I cook snags'],
-  [['Rudolph','Rudolf','Rudolph the red nosed reindeer'],'I was invented in 1939','I was left out of games','I have a famous song','I pull something heavy once a year','My nose is red'],
-  [['Christmas tree','Tree'],'The tradition of me started in Germany','I might be plastic','Cats love to climb me','I have a star on top','Presents go under me'],
   [['Toilet','Dunny','Loo'],'Everybody uses me','I am in every house','I have a seat, but I am not a chair','I get flushed','In Australia I am called a dunny'],
   [['Moon','The moon'],'I have no weather','I pull the oceans around','Twelve people have walked on me','I change shape every month','I come out at night'],
   [['Trampoline'],'I have springs','I am often in a backyard','I usually have a net','Kids fall off me','You bounce on me'],
@@ -186,7 +180,6 @@ const WHO = [
   [['Baz','Ibis','Bin chicken','White ibis'],'I have a very long beak','I used to live in wetlands','I love a park','I eat from the rubbish','I am hosting this game'],
   [["Wombat"], "I can weigh as much as a big dog", "I dig very good holes", "My pouch faces backwards", "I look like a small furry barrel", "My poo is shaped like a cube"],
   [["Echidna"], "I have no teeth", "My baby is called a puggle", "I eat ants", "I lay eggs", "I am covered in spikes"],
-  [["Snowman"], "I do not last long", "I have no legs", "I hate summer", "Kids make me", "I might have a carrot for a nose"],
   [["Umbrella", "Brolly"], "I spend most of my life closed", "I get left on trains", "I turn inside out in the wind", "You need me in Melbourne", "I keep the rain off"],
   [["Fridge", "Refrigerator"], "I hum all day", "There is a light inside me", "I am covered in magnets", "People open me when they are bored", "I keep your food cold"],
   [["Banana"], "I come in a bunch", "I bruise easily", "Monkeys like me in cartoons", "You peel me", "There is a giant one of me in Coffs Harbour"],
@@ -197,8 +190,6 @@ const WHO = [
   [["Surfboard"], "I need wax", "I have fins", "I have a leg rope", "Sharks sometimes bite me", "You ride me on waves"],
   [["Giraffe"], "I only sleep a little each day", "My tongue is very long and dark", "I have spots", "I eat from tall trees", "I have a very long neck"],
   [["Octopus"], "I have three hearts", "I am very clever", "I can change colour", "I squirt ink", "I have eight arms"],
-  [["Elf", "Elves"], "I am very small", "I have pointy ears", "I live somewhere cold", "I work all year for one night", "I make toys for Santa"],
-  [["Christmas cracker", "Cracker", "Bonbon"], "It takes two people to use me", "I am full of rubbish", "I have a bad joke inside", "You wear part of me on your head", "I go bang"],
   [["Sunglasses", "Sunnies"], "I get lost all the time", "I sit on your face", "I make you look cool", "I am dark", "I protect your eyes from the sun"],
   [["Teacher"], "I have eyes in the back of my head", "I drink a lot of coffee", "I get long holidays", "I write on boards", "I give you homework"],
   [["Football", "Footy", "AFL ball"], "I am not round", "I am made of leather or rubber", "Four posts wait for me", "I get kicked all winter", "I am used in the AFL"],
@@ -237,7 +228,6 @@ async function prawns(ps) {
 const ORD = [
   ['Oldest first',['The Sydney Harbour Bridge opens','The Sydney Opera House opens','The Sydney Olympics','The first iPhone'],[1932,1973,2000,2007]],
   ['Oldest first',['Vegemite goes on sale','Tim Tams go on sale','Crocodile Dundee comes out','Bluey starts on TV'],[1923,1964,1986,2018]],
-  ['Oldest Christmas film first',['Home Alone','The Grinch, with Jim Carrey','Elf','Arthur Christmas'],[1990,2000,2003,2011]],
   ['Oldest film first',['Babe','Shrek','Finding Nemo','Frozen'],[1995,2001,2003,2013]],
   ['Oldest first',['Neighbours starts','Home and Away starts','The Wiggles start','Kath and Kim starts'],[1985,1988,1991,2002]],
   ['Oldest first',['The Kukkiwon opens','Taekwondo is a demonstration at Seoul','Taekwondo is a full medal sport','The Paris Olympics'],[1972,1988,2000,2024]],
@@ -281,7 +271,6 @@ const ORD = [
   ["Furthest south to furthest north", ["Hobart", "Melbourne", "Brisbane", "Cairns"], ["Tas", "Vic", "Qld", "far north Qld"]],
   ["Korean numbers, five to eight", ["Daseot", "Yeoseot", "Ilgop", "Yeodeol"], ["5", "6", "7", "8"]],
   ["Patterns, first to last", ["Taegeuk Il Jang", "Taegeuk Sam Jang", "Taegeuk Pal Jang", "Koryo"], ["1st", "3rd", "8th", "black belt"]],
-  ["Santa's night, first to last", ["Load the sleigh", "Land on the roof", "Down the chimney", "Eat the biscuits"], ["home", "arrive", "squeeze", "yum"]],
   ["Making a snag in bread", ["Light the barbie", "Cook the snag", "Put it in bread", "Add sauce"], ["fire", "sizzle", "wrap", "done"]],
   ["Coldest to hottest", ["Ice block", "Pool water", "Your body", "A cup of tea"], ["0", "25", "37", "70 or so"]]
 ];

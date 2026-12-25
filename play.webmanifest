@@ -1,8 +1,8 @@
 {
  "id": "./play.html",
- "name": "Backyard Christmas",
+ "name": "Backyard Games",
  "short_name": "Backyard",
- "description": "Your controller for the Backyard Christmas party games on the TV.",
+ "description": "Your controller for the Backyard Games party games on the TV.",
  "start_url": "./play.html",
  "scope": "./play.html",
  "display": "standalone",

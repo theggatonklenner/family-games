@@ -1,8 +1,8 @@
 {
  "id": "./tv",
- "name": "Backyard Christmas TV",
+ "name": "Backyard Games TV",
  "short_name": "Backyard TV",
- "description": "The big screen for Backyard Christmas. Phones join with the code.",
+ "description": "The big screen for Backyard Games. Phones join with the code.",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",

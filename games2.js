@@ -1,7 +1,7 @@
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, juice, mugs as faces } from './tv.js?v=34';
-import { hush, baz, beep, freeze } from './baz.js?v=34';
-import { at, circ, el, rr, line, poly, present, esky, face, paint, okArt, thong } from './art.js?v=34';
-import { LET, deal, norm, near, text, label, chips, pops, guy, hall } from './games.js?v=34';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, juice, mugs as faces } from './tv.js?v=35';
+import { hush, baz, beep, freeze } from './baz.js?v=35';
+import { at, circ, el, rr, line, poly, present, esky, face, paint, okArt, thong } from './art.js?v=35';
+import { LET, deal, norm, near, text, label, chips, pops, guy, hall } from './games.js?v=35';
 
 // ---------- shared bits for games seen from above ----------
 const ring = (ps, rx, ry, cx = 960, cy = 590) => new Map(ps.map((p, i) => { const a = i / ps.length * 6.283 - 1.57; return [p, { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, vx: 0, vy: 0, a: a + 3.14, on: p.on, out: 0 }] }));
@@ -22,9 +22,9 @@ export async function outlast(ps, R, names, run) {
 }
 const alive = S => [...S].filter(([p, s]) => s.on && !s.out);
 
-// 1. Tinsel Trails
+// 1. Streamer Trails
 async function tinsel(ps) {
-  stick(ps, 'Turbo', 'Steer with your left thumb. Never stop. Never touch tinsel.'); await card('Tinsel trails', '', 'You leave tinsel everywhere you go. Do not touch any of it. Not even your own.');
+  stick(ps, 'Turbo', 'Steer with your left thumb. Never stop. Never touch a streamer.'); await card('Streamer trails', '', 'You leave streamers everywhere you go. Do not touch any of it. Not even your own.');
   return outlast(ps, opt.short ? 3 : 5, n => `${n} tidy wins`, async (gone, win) => {
     const S = ring(ps, 520, 300), C = 12, G = new Float32Array(160 * 90), O = new Int8Array(160 * 90).fill(-1), cv = document.createElement('canvas'); cv.width = 1920; cv.height = 1080; const x = cv.getContext('2d'); x.lineCap = 'round'; let clk = 0, end = 0; [...S.values()].forEach((s, i) => { s.i = i; s.tb = 0; s.fuel = 1 });
     await loop(90, (dt, t) => {
@@ -173,9 +173,9 @@ async function tug(ps) {
   const a = rank(ps, p => p.taps)[0], b = rank(ps, p => p.slip)[0]; return [[a.p, `${a.n} pulls`], ...(b.n > 1 ? [[b.p, 'Face in the mud']] : [])];
 }
 
-// 11. Present Pinchers
+// 11. Parcel Pinchers
 async function pinch(ps) {
-  stick(ps, 'Shove', 'Grab presents, take them home. Shove people to make them drop theirs.'); await card('Pinch the presents', '', 'Carry presents back to your own mat. Or pinch them from somebody else. It is Christmas. Anything goes.'); ps.forEach(p => { p.in = {} });
+  stick(ps, 'Shove', 'Grab parcels, take them home. Shove people to make them drop theirs.'); await card('Pinch the parcels', '', 'Carry parcels back to your own mat. Or pinch them from somebody else. Anything goes.'); ps.forEach(p => { p.in = {} });
   const n = ps.length, S = ring(ps, 700, 330), P = [], pop = pops(); [...S.values()].forEach((s, i) => { const a = i / n * 6.283 - 1.57 + (n === 4 ? .785 : 0); s.hx = 960 + Math.cos(a) * 770; s.hy = 600 + Math.sin(a) * 360; s.x = s.hx; s.y = s.hy; s.bag = 0; s.pile = 0; s.cd = 0; s.st = 0; s.stole = 0; s.dz = 0 }); let clk = 0, sp = 0; const drop = (x, y, g) => P.push({ x, y, g, vx: (Math.random() - .5) * 700, vy: (Math.random() - .5) * 700, c: Math.random() * 4 | 0 });
   await loop(opt.short ? 60 : 90, (dt, t) => {
     clk = t; if (t < 1.3) return; if ((sp -= dt) < 0 && P.length < 9 + n) { sp = .75; P.push({ x: 960 + (Math.random() - .5) * 760, y: 600 + (Math.random() - .5) * 460, g: Math.random() < .12, vx: 0, vy: 0, c: Math.random() * 4 | 0 }) } for (const o of P) { o.x += o.vx * dt; o.y += o.vy * dt; o.vx *= .9; o.vy *= .9; keep(o) }
@@ -199,7 +199,7 @@ async function first(ps) {
 }
 
 // ---------- party games ----------
-import { MOVIES, FOURS, DIALS } from './content2.js?v=34';
+import { MOVIES, FOURS, DIALS } from './content2.js?v=35';
 const crowdVote = async (ps, q, o, { pts = 500, frame } = {}) => {   // everyone picks a favourite that isn't theirs
   const fr = (n, c = '') => show(`${frame || `<h2 class="vs">${esc(q)}</h2>`}<div class="grid ${c} ${o.length > 8 ? 'many' : ''}" style="margin:auto 0">${o.map((x, j) => `<div class="a ${n ? (n[j] === Math.max(...n) ? 'yes' : 'no') : ''}" style="animation-delay:${j * .15}s">${esc(x.s)}${n ? `<span class="who">${tag(x.p)}</span><span class="note">${n[j]} vote${n[j] === 1 ? '' : 's'}, +${n[j] * pts}</span>` : ''}</div>`).join('')}</div>`); fr(); return { fr, run: async () => {
     const a = await ask(ps, p => ({ v: 'choice', prompt: 'Which one is best?', opts: o.map((x, j) => ({ id: j, label: x.s, off: x.p === p ? 'Yours' : '' })) }), 35, { check: (p, j) => !o[j] || o[j].p === p ? 'Pick another one.' : '', done: 'Voted', tune: 'tense', nag: false }); hush(); const n = o.map((_, j) => [...a.values()].filter(x => +x === j).length); o.forEach((x, j) => { x.p.pts += n[j] * pts; x.p.fav = (x.p.fav || 0) + n[j] }); sfx.drum(1.1); await sleep(1300); fr(n, 'still'); sfx.good(); return n } } };
@@ -253,10 +253,10 @@ async function stands(ps) {
 
 // 19. Share or Pinch
 async function share(ps) {
-  const R = opt.short ? 4 : 7; ps.forEach(p => { p.mean = 0; p.nice = 0 }); await card('Share or pinch', '', 'Two people. One present. Share it and you split it. Pinch it and you take the lot. But if you both pinch, nobody gets anything.');
+  const R = opt.short ? 4 : 7; ps.forEach(p => { p.mean = 0; p.nice = 0 }); await card('Share or pinch', '', 'Two people. One parcel. Share it and you split it. Pinch it and you take the lot. But if you both pinch, nobody gets anything.');
   const pair = new Map(); for (let r = 0; r < R; r++) { const pot = 400 + r * 200, on = shuffle(ps.filter(p => p.on)); on.sort((a, b) => (a.seen2 || 0) - (b.seen2 || 0)); const DU = []; const pool = [...on]; while (pool.length > 1) { const a = pool.shift(); pool.sort((x, y) => (pair.get(a.pid + x.pid) || 0) - (pair.get(a.pid + y.pid) || 0)); const b = pool.shift(); DU.push([a, b]); for (const k of [a.pid + b.pid, b.pid + a.pid]) pair.set(k, (pair.get(k) || 0) + 1) } on.forEach(p => { p.seen2 = pool.includes(p) ? -1 : 1 });
     show(`<p class="sub">Present ${r + 1} of ${R}. Worth ${pot} points${r === R - 1 ? '. Last one!' : ''}</p><div class="pairs">${DU.map(([a, b]) => `<div>${mug(a, 'big')}<b>${pot}</b>${mug(b, 'big')}<span>${esc(a.name)}</span><i></i><span>${esc(b.name)}</span></div>`).join('')}</div><p class="sub">Talk it out. Promises mean nothing.</p>`); bg(`${pot} points. Talk it out. Remember, promises mean nothing.`); tell(pool, 'Sitting out', 'Heckle everyone.'); const inn = DU.flat(), foe = p => { const d = DU.find(x => x.includes(p)); return d[0] === p ? d[1] : d[0] }; const v = await ask(inn, p => ({ v: 'choice', prompt: `You and ${foe(p).name}: ${pot} points`, opts: [{ id: 0, label: 'Share it', c: '#3f9b46', k: '#fff' }, { id: 1, label: 'Pinch it', c: '#e13f28', k: '#fff' }] }), 30, { done: 'No going back', tune: 'tense', nag: false }); hush();
-    for (const [a, b] of DU) { const x = v.has(a) ? +v.get(a) : 0, y = v.has(b) ? +v.get(b) : 0, fr = k => show(`<p class="sub">Worth ${pot}</p><div class="pairs one"><div>${mug(a, 'big')}<b>${pot}</b>${mug(b, 'big')}<span>${esc(a.name)}</span><i></i><span>${esc(b.name)}</span></div></div><div class="duel still" style="flex:none">${[x, y].map(z => `<div style="min-height:9rem;${k ? `background:${z ? '#e13f28' : '#3f9b46'};color:#fff` : ''}">${k ? (z ? 'Pinched' : 'Shared') : '?'}</div>`).join('')}</div>`); fr(0); sfx.drum(1.2); await sleep(1500); fr(1); if (x && y) { sfx.bad(); a.mean++; b.mean++; await say('Both pinched. Nobody gets anything. Merry Christmas.') } else if (!x && !y) { a.pts += pot / 2; b.pts += pot / 2; a.nice++; b.nice++; sfx.good(); await say('You both shared. How sweet. How boring.') } else { const w = x ? a : b, l = x ? b : a; w.pts += pot; w.mean++; sfx.laugh(); hit(l, '#e13f28', 400); await say([`${w.name} pinched the lot! Look at ${l.name}'s face.`, `${l.name} trusted ${w.name}. Rookie mistake.`, `Cold. ${w.name} takes everything.`][r % 3]) } await sleep(700) } if (r % 3 === 2 && r < R - 1) await standings(ps) }
+    for (const [a, b] of DU) { const x = v.has(a) ? +v.get(a) : 0, y = v.has(b) ? +v.get(b) : 0, fr = k => show(`<p class="sub">Worth ${pot}</p><div class="pairs one"><div>${mug(a, 'big')}<b>${pot}</b>${mug(b, 'big')}<span>${esc(a.name)}</span><i></i><span>${esc(b.name)}</span></div></div><div class="duel still" style="flex:none">${[x, y].map(z => `<div style="min-height:9rem;${k ? `background:${z ? '#e13f28' : '#3f9b46'};color:#fff` : ''}">${k ? (z ? 'Pinched' : 'Shared') : '?'}</div>`).join('')}</div>`); fr(0); sfx.drum(1.2); await sleep(1500); fr(1); if (x && y) { sfx.bad(); a.mean++; b.mean++; await say('Both pinched. Nobody gets anything. Lovely.') } else if (!x && !y) { a.pts += pot / 2; b.pts += pot / 2; a.nice++; b.nice++; sfx.good(); await say('You both shared. How sweet. How boring.') } else { const w = x ? a : b, l = x ? b : a; w.pts += pot; w.mean++; sfx.laugh(); hit(l, '#e13f28', 400); await say([`${w.name} pinched the lot! Look at ${l.name}'s face.`, `${l.name} trusted ${w.name}. Rookie mistake.`, `Cold. ${w.name} takes everything.`][r % 3]) } await sleep(700) } if (r % 3 === 2 && r < R - 1) await standings(ps) }
   const m = rank(ps, p => p.mean)[0], k = rank(ps, p => p.nice)[0]; return [...(m.n ? [[m.p, 'Never trust them']] : []), ...(k.n ? [[k.p, 'Too kind']] : [])];
 }
 
@@ -275,9 +275,9 @@ export const MORE = [
   g('footy', 'act', 'Backyard Footy', 2, '#3f9b46', '#fff', 'green', 'party', footy, 'Snags v Prawns', 'Two teams, one ball. Run into the ball to dribble, hit Kick to smash it. Late goals count double.'),
   g('eskies', 'act', 'Musical Eskies', 3, '#e13f28', '#fff', 'dusk', 'party', eskies, 'Musical chairs, with shoving', 'Wander around while the music plays. When it stops, get on an esky. There is always one too few.'),
   g('magpie', 'act', 'Magpie Tag', 2, '#111a22', '#fff', 'green', 'sneaky', magpie, 'Pass on the angry bird', 'One person has a magpie. Touch someone to pass it on before it pecks.'),
-  g('pinch', 'act', 'Present Pinchers', 2, '#6b3fa0', '#fff', 'rose', 'party', pinch, 'Grab, carry, steal', 'Carry presents to your mat. Pinch from other mats. Shove people to make them drop theirs.'),
+  g('pinch', 'act', 'Parcel Pinchers', 2, '#6b3fa0', '#fff', 'rose', 'party', pinch, 'Grab, carry, steal', 'Carry parcels to your mat. Pinch from other mats. Shove people to make them drop theirs.'),
   g('mower', 'act', 'Mower Wars', 2, '#b9d532', '#07323b', 'green', 'party', mower, 'Mow the most lawn', 'Everything you mow turns your colour. Mow over theirs to steal it. Most lawn wins.'),
-  g('tinsel', 'act', 'Tinsel Trails', 2, '#8fe0c8', '#07323b', 'plum', 'party', tinsel, 'Do not touch the tinsel', 'You never stop moving and you leave tinsel behind you. Touch any and you are out.'),
+  g('tinsel', 'act', 'Streamer Trails', 2, '#8fe0c8', '#07323b', 'plum', 'party', tinsel, 'Do not touch the streamers', 'You never stop moving and you leave streamers behind you. Touch any and you are out.'),
   g('sand', 'act', 'Hot Sand', 2, '#f2a53a', '#07323b', 'ember', 'party', sand, 'The ground is falling', 'The sand falls away where you step. Keep moving and leap over the gaps.'),
   g('flap', 'act', 'Bin Chicken Flap', 1, '#8bd8ea', '#07323b', 'blue', 'party', flap, 'Tap to fly', 'Tap to flap. Dodge the bins. Last bird flying wins.'),
   g('hose', 'act', 'Hose Jump', 1, '#1d6b3a', '#fff', 'green', 'party', hose, 'Jump rope that lies', 'Jump as the hose passes under you. It speeds up, slows down and tries to trick you.'),
@@ -289,6 +289,6 @@ export const MORE = [
   g('dial', 'quiz', 'On the Dial', 3, '#24507a', '#fff', 'blue', 'calm', dial, 'One clue, one guess', 'One person sees a secret spot on a scale and gives a clue. Everyone else slides to where they think it is.'),
   g('caption', 'draw', 'Caption Kings', 3, '#ffcf33', '#07323b', 'dusk', 'calm', caption, 'Best caption wins', 'Everyone draws something strange. Everyone writes captions. Vote for the best.'),
   g('stands', 'funny', 'What It Stands For', 3, '#c2451f', '#fff', 'ember', 'calm', stands, 'Make up the meaning', 'You get some letters. Say what they stand for. The room votes for the best.'),
-  g('share', 'bluff', 'Share or Pinch', 2, '#2f7d36', '#fff', 'green', 'sneaky', share, 'Trust nobody', 'Split the present or take it all. If you both pinch, nobody gets anything.'),
+  g('share', 'bluff', 'Share or Pinch', 2, '#2f7d36', '#fff', 'green', 'sneaky', share, 'Trust nobody', 'Split the parcel or take it all. If you both pinch, nobody gets anything.'),
   g('teeth', 'funny', 'Croc Dentist', 2, '#4b8f3f', '#fff', 'green', 'sneaky', teeth, 'One tooth is sore', 'Take turns pressing teeth. Press more for more points. Find the sore one and it bites.'),
 ];

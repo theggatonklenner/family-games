@@ -121,18 +121,7 @@ export const TRIVIA = [
 ["What dried fruit is a raisin?", "A grape", ["A plum", "A fig", "A date"]],
 ["What is prosciutto?", "Ham", ["Cheese", "Bread", "Pasta"]],
 ["Which country invented pizza?", "Italy", ["America", "Greece", "France"]],
-["How many reindeer names are in Rudolph's song before his?", "Eight", ["Six", "Seven", "Nine"]],
-["What colour are mistletoe berries?", "White", ["Red", "Blue", "Black"]],
-["What do naughty kids get from Santa?", "Coal", ["Socks", "Carrots", "Nothing but a note"]],
-["What do people hang by the fireplace?", "Stockings", ["Hats", "Shoes", "Towels"]],
-["Which reindeer shares a name with Valentine's Day?", "Cupid", ["Comet", "Dasher", "Vixen"]],
-["Which reindeer is named after a space rock?", "Comet", ["Donner", "Blitzen", "Prancer"]],
-["In the song, what do I want for Christmas if my teeth are missing?", "My two front teeth", ["A hippo", "You", "A pony"]],
-["What is the day before Christmas called?", "Christmas Eve", ["Boxing Day", "Advent", "New Year's Eve"]],
-["What is an Advent calendar for?", "Counting down to Christmas", ["Planning meals", "Birthdays", "Moon phases"]],
 ["Who lives in a pineapple under the sea?", "SpongeBob", ["Nemo", "Patrick", "Squidward"]],
-["In Christmas crackers, what do you find with the joke?", "A paper hat", ["A lolly cane", "A balloon", "A coin"]],
-["Which country sends Britain a huge Christmas tree every year?", "Norway", ["Sweden", "Germany", "Canada"]],
 ["Counting in Korean, what number is 'yeoseot'?", "Six", ["Four", "Seven", "Nine"]],
 ["Counting in Korean, what number is 'ilgop'?", "Seven", ["One", "Eight", "Ten"]],
 ["Counting in Korean, what number is 'yeodeol'?", "Eight", ["Six", "Two", "Five"]],
@@ -211,15 +200,7 @@ export const TRIVIA = [
 ["What is an 'arvo'?","The afternoon",["An avocado","An argument","A shed"]],
 ["What is a 'sanger'?","A sandwich",["A singer","A song","A sausage dog"]],
 ["What do you do with a 'cozzie'?","Swim in it",["Eat it","Sleep in it","Drive it"]],
-["How many reindeer pull the sleigh, counting Rudolph?","Nine",["Seven","Eight","Twelve"]],
-["Which country started the Christmas tree tradition?","Germany",["Finland","England","Canada"]],
 ["In Home Alone, where is the family flying to?","Paris",["London","Rome","Sydney"]],
-["What was one of the gifts from the three wise men?","Myrrh",["Silver","Honey","Silk"]],
-["What does 'Feliz Navidad' mean?","Merry Christmas",["Happy New Year","Silent night","Let it snow"]],
-["What is Frosty the Snowman's nose made of?","A button",["A carrot","Coal","A cherry"]],
-["What is traditionally hidden in a Christmas pudding?","A coin",["A key","A bean","A ring pull"]],
-["In the song, what is on the twelfth day of Christmas?","Drummers drumming",["Pipers piping","Lords a-leaping","Maids a-milking"]],
-["In the film Elf, which city does Buddy travel to?","New York",["Chicago","Boston","Toronto"]],
 ["What is the name of the Grinch's dog?","Max",["Rex","Buddy","Spot"]],
 ["How many hearts does an octopus have?","Three",["One","Two","Eight"]],
 ["What is the biggest animal that has ever lived?","Blue whale",["Megalodon","African elephant","Giant squid"]],
@@ -347,16 +328,16 @@ export const FIBS = [
 ];
 
 export const MINDS = [
-"Something you'd find in a Christmas cracker","A food that must be on the table at Christmas lunch","Something you take to the beach","A thing dads say at a barbecue",
-"A present nobody wants","Something in the esky","A Christmas movie","An excuse to get out of the washing up","A Christmas song","Something Santa has to deal with in Australia",
-"An animal you don't want in the tent","Something you lose all the time","A pizza topping","Something people argue about at Christmas","A reason to be late","Something in Nan's handbag",
+"Something you'd find in a showbag","A food that must be on the table at a family lunch","Something you take to the beach","A thing dads say at a barbecue",
+"A present nobody wants","Something in the esky","A funny movie","An excuse to get out of the washing up","A song everyone knows","Something Uncle Pete has an opinion about",
+"An animal you don't want in the tent","Something you lose all the time","A pizza topping","Something people argue about at dinner","A reason to be late","Something in Nan's handbag",
 "The best ice cream flavour","A backyard game","Something you hear in a taekwondo class","Something that is always sticky","A place to go on holiday","Something you do on Boxing Day","A noise that wakes you up",
 "Something you find under the couch","A thing you check before leaving the house","A famous Australian","Something cold","A chore nobody wants","Something in the bathroom cupboard",
-"A smell that means Christmas","Something that needs batteries","Something you yell at the TV","A vegetable kids hate","A lolly","Something you'd save from a sinking boat"
+"A smell that means summer","Something that needs batteries","Something you yell at the TV","A vegetable kids hate","A lolly","Something you'd save from a sinking boat"
 ];
 
 export const LIKELY = [
-"fall asleep before dessert","eat the last prawn and say nothing","open a present that isn't theirs","get sunburnt in ten minutes","cry at a Christmas ad","burn the snags",
+"fall asleep before dessert","eat the last prawn and say nothing","open a present that isn't theirs","get sunburnt in ten minutes","cry at a TV ad","burn the snags",
 "forget where they parked","win a dance-off","survive a week in the bush","get stuck in a wetsuit","start singing without being asked","lose their phone while holding it",
 "turn up an hour late","befriend a magpie","cheat at a board game","re-gift a present","become famous by accident","talk to the dog like a person",
 "trip over nothing","order the most food","laugh at the wrong moment","know every word to a Mariah Carey song","get lost with the maps open","adopt ten animals",
@@ -365,34 +346,34 @@ export const LIKELY = [
 ];
 
 export const SKETCH = [
-"Santa surfing","a kangaroo opening presents","Nan driving a sleigh","a prawn wearing a party hat","a koala stuck in a chimney","a snowman at the beach","a magpie stealing a ham","an emu on a skateboard",
-"a sunburnt elf","reindeer playing cricket","a crocodile brushing its teeth","a very angry pavlova","a dog hosting dinner","a shark in a paddling pool","a wombat doing karate","Santa stuck in traffic",
-"a barbecue on the moon","a possum in the Christmas tree","a sausage running away","a seagull with a crown","an octopus wrapping gifts","a giraffe in a lift","a cat on a jet ski","Dad asleep under wrapping paper",
+"a pirate surfing","a kangaroo opening presents","Nan driving a tank","a prawn wearing a party hat","a koala stuck in a letterbox","a scarecrow at the beach","a magpie stealing a pie","an emu on a skateboard",
+"a sunburnt vampire","emus playing cricket","a crocodile brushing its teeth","a very angry pavlova","a dog hosting dinner","a shark in a paddling pool","a wombat doing karate","a dinosaur stuck in traffic",
+"a barbecue on the moon","a possum in the roof","a sausage running away","a seagull with a crown","an octopus washing dishes","a giraffe in a lift","a cat on a jet ski","Dad asleep under a newspaper",
 "a dinosaur blowing out candles","a haunted esky","a pirate at the supermarket","a flying lawnmower","a spider knitting socks","a ghost doing the dishes","a cow playing guitar","a mango with muscles",
 "a bin chicken at a wedding","an elephant on a trampoline","a robot making toast","a penguin with sunglasses","a pineapple on holiday","a snail winning a race","the world's worst haircut","a tent in a storm",
-"a vampire at the dentist","a sheep being sheared by a sheep","a llama on the phone","a fish riding a bike","Santa's beard on fire","a cockatoo stealing chips","a koala breaking boards with its head","Santa doing a flying side kick","a turtle late for work","an echidna popping balloons"
+"a vampire at the dentist","a sheep being sheared by a sheep","a llama on the phone","a fish riding a bike","a wizard with his beard on fire","a cockatoo stealing chips","a koala breaking boards with its head","a grandpa doing a flying side kick","a turtle late for work","an echidna popping balloons"
 ];
 
 // Burnt Snags: two people answer the same line, everyone else picks the funnier one
 export const SNAGS = [
-"The worst thing to hear Santa say as he comes down the chimney","A rejected name for a ninth reindeer","What the prawns say to each other on Christmas morning","The real reason the ham is missing",
-"A terrible thing to write in Nan's Christmas card","The worst present to unwrap in front of everyone","What the dog is really thinking during Christmas lunch","A new Olympic sport only Dads could win",
+"The worst thing to hear a plumber say from under your sink","A rejected name for a racehorse","What the prawns say to each other on the way to the barbecue","The real reason the pavlova is missing",
+"A terrible thing to write in Nan's birthday card","The worst present to unwrap in front of everyone","What the dog is really thinking during dinner","A new Olympic sport only Dads could win",
 "The worst name for a sunscreen","What a magpie would say if it could talk","A bad slogan for a public toilet","The least scary name for a crocodile",
-"The worst thing to find at the bottom of the esky","What Santa does on the 26th of December","A sign you have eaten too much pavlova","The worst advice to give a new lifeguard",
+"The worst thing to find at the bottom of the esky","What pirates do on a day off","A sign you have eaten too much pavlova","The worst advice to give a new lifeguard",
 "The secret ingredient in Uncle's famous potato salad","A bad thing to yell in a quiet library","What wombats talk about at night","The worst theme for a kids' birthday party",
 "A taekwondo move that would never work in real life","The worst thing to shout while breaking a board","What your instructor is really thinking","A new belt colour, and what you did to deserve it",
 "The worst time to do the splits","Something you should never say to a kookaburra","A terrible name for a beach","The next Big Thing on the side of an Australian highway",
-"The worst song to play at a wedding","What the elves complain about at work","A strange thing to bring on a plane","The worst thing to say on a first day at a new job",
-"What seagulls call humans","A rejected flavour of ice cream","A very disappointing superpower","The worst excuse for being late to Christmas lunch",
+"The worst song to play at a wedding","What clowns complain about at work","A strange thing to bring on a plane","The worst thing to say on a first day at a new job",
+"What seagulls call humans","A rejected flavour of ice cream","A very disappointing superpower","The worst excuse for being late to lunch",
 "What is really inside a sausage roll","The title of the world's most boring movie","Something you do not want to hear from a pilot","The worst thing to put in a pinata",
 "A bad name for a hairdresser","What Nan is secretly famous for","The worst place to fall asleep","A new road sign Australia badly needs",
 "What fish think fishing is","Something you should not deep fry","The worst thing to say after 'trust me'","A text message you never want to get from Dad",
-"What the Christmas tree is thinking in January","The most Australian way to lose a fight","A terrible new Wiggles song title","What koalas are actually doing for 20 hours a day",
+"What the couch is thinking right now","The most Australian way to lose a fight","A terrible new Wiggles song title","What koalas are actually doing for 20 hours a day",
 "The real reason dinosaurs died out","A bad thing to name your boat","The worst superhero sidekick","What the neighbours think is going on in our house right now"
 ];
 export const SNAG_FINAL = [
-"Finish the carol: 'On the first day of Christmas, my family gave to me...'","Write the title of a movie about this family","Invent a new Christmas tradition for this family","Write a one-line review of Christmas lunch",
-"What should be written on the time capsule from today?","Give this family a motto","The headline in tomorrow's paper about this Christmas","A new law everyone in this house must follow"
+"Write the worst first line of a love song","Write the title of a movie about this family","Invent a new tradition for this family","Write a one-line review of tonight's dinner",
+"What should be written on the time capsule from today?","Give this family a motto","The headline in tomorrow's paper about this family","A new law everyone in this house must follow"
 ];
 // Odd Prawn Out: everyone gets the instruction except one person
 export const PRAWN = {
@@ -401,7 +382,7 @@ export const PRAWN = {
   "Put your hand up if you have snooped for presents","Put your hand up if you have laughed at the wrong time","Put your hand up if you would eat a witchetty grub","Put your hand up if you have waved back at someone who wasn't waving at you","Put your hand up if you have told a lie today","Put your hand up if you have walked into a glass door"],
  finger: ["Hold up fingers for how many times you've eaten today","Hold up fingers for how many mangoes you could eat in one go","Hold up fingers for how good a driver you think you are, out of 10","Hold up fingers for how many days in a row you've worn the same undies",
   "Hold up fingers for how many hours you slept last night","Hold up fingers for how good a dancer you are, out of 10","Hold up fingers for how many cups of coffee or tea you have a day","Hold up fingers for how scared of spiders you are, out of 10",
-  "Hold up fingers for how many push-ups you could do right now","Hold up fingers for how much you like carols, out of 10","Hold up fingers for how many pets you would like to own","Hold up fingers for how many times you've been told off this week"],
+  "Hold up fingers for how many push-ups you could do right now","Hold up fingers for how much you like karaoke, out of 10","Hold up fingers for how many pets you would like to own","Hold up fingers for how many times you've been told off this week"],
  point: ["Point at whoever takes the longest in the bathroom","Point at whoever would survive longest in the bush","Point at the worst singer in the room","Point at whoever is most likely to win a food fight",
   "Point at whoever snores the loudest","Point at whoever you would call to help hide a broken vase","Point at the most competitive person here","Point at whoever is on their phone the most",
   "Point at the best cook in the room","Point at whoever would talk to a stranger for an hour","Point at whoever is most likely to get lost","Point at the person who tells the longest stories"],
@@ -417,13 +398,13 @@ export const RATHER = [
 ["go back to school for a year","work every weekend for a year"],["meet a dinosaur","meet an alien"],["never have to sleep","never have to eat"],["win a gold medal","win a million dollars"],
 ["swim with sharks","sleep in a haunted house"],["have a pet kangaroo","have a pet penguin"],["cook every meal","do every dish"],["always say what they think","never speak again"],
 ["dance every time they hear music","sing everything they say"],["holiday in the snow","holiday at the beach"],["lose their keys every day","lose their wallet once a year"],["be famous","be a secret genius"],
-["have Christmas every month","have a birthday every month"],["eat only prawns for a week","eat only pavlova for a week"],["do the splits","do a backflip"],["be stuck in a lift with Santa","be stuck in a lift with a seagull"]
+["have a long weekend every week","have a birthday every month"],["eat only prawns for a week","eat only pavlova for a week"],["do the splits","do a backflip"],["be stuck in a lift with a clown","be stuck in a lift with a seagull"]
 ];
 
 // Hot Snag: name one before it blows
-export const HOT = ["things you find at the beach","Christmas songs","pizza toppings","Australian animals","things in a kitchen drawer","ice cream flavours","taekwondo words","things that are red","Australian towns and cities","sports",
-"things you take camping","things that smell bad","vegetables","Christmas movies","things in Nan's house","breakfast foods","things you can sit on","birds","brands of car","things that make noise",
-"lollies and chocolate","things in a bathroom","jobs","things that float","things you plug in","countries","words that rhyme with ham","things you do in a pool","TV shows","things you find in a shed",
+export const HOT = ["things you find at the beach","love songs","pizza toppings","Australian animals","things in a kitchen drawer","ice cream flavours","taekwondo words","things that are red","Australian towns and cities","sports",
+"things you take camping","things that smell bad","vegetables","scary movies","things in Nan's house","breakfast foods","things you can sit on","birds","brands of car","things that make noise",
+"lollies and chocolate","things in a bathroom","jobs","things that float","things you plug in","countries","words that rhyme with cat","things you do in a pool","TV shows","things you find in a shed",
 "fruits","things that are cold","board games and card games","body parts","things you say to a dog","things at a barbecue","superheroes","things with wheels","excuses for not doing the dishes","school subjects"];
 
 // Close Enough: [question, answer, unit]
@@ -437,8 +418,8 @@ export const NUMS = [
 ];
 
 // Shed Tank: problems that need an invention
-export const PROBLEMS = ["Seagulls keep stealing hot chips","Dad falls asleep in the middle of every movie","Nobody ever refills the ice tray","The sand from the beach never leaves the car","Wrapping presents takes forever","Magpies","Socks vanish in the wash",
-"The seatbelt buckle is hotter than the sun","Nan can't hear the TV","The dog eats everything","Someone always takes the last prawn","Sunscreen on your own back","People who clap when the plane lands","Tangled Christmas lights","Uncles who tell the same joke","The thongs always break at the worst time",
+export const PROBLEMS = ["Seagulls keep stealing hot chips","Dad falls asleep in the middle of every movie","Nobody ever refills the ice tray","The sand from the beach never leaves the car","Folding fitted sheets","Magpies","Socks vanish in the wash",
+"The seatbelt buckle is hotter than the sun","Nan can't hear the TV","The dog eats everything","Someone always takes the last prawn","Sunscreen on your own back","People who clap when the plane lands","Tangled chargers","Uncles who tell the same joke","The thongs always break at the worst time",
 "Mosquitoes","The pavlova cracks every time","Getting out of bed","Losing the remote","Kids who are bored after five minutes","Wasps in the soft drink","The barbecue runs out of gas halfway","Splinters from breaking boards","Belts that won't stay tied","Too many leftovers",
 "Relatives who won't go home","Koalas are too sleepy"];
 
@@ -460,7 +441,7 @@ export const STORY = ["What is the most trouble you ever got into at school?","W
 
 // Yard Champs: titles to fight over
 export const CHAMPS = ["Champion of Falling Off Chairs","World's Worst Lifeguard","Most Likely to Fight a Magpie","King of the Buffet","Loudest Sleeper Alive","Queen of Bad Parking","Champion Drama Queen","World's Sneakiest Biscuit Thief","Least Scary Pirate","Best Hugger in the Bush","Champion of Doing Nothing","World's Worst Taxi Driver",
-"Undefeated Couch Potato","Most Dangerous Baby","Champion of Awkward Silences","World's Angriest Vegetable","Best Dressed at the Tip","Master of the Belly Flop","World's Worst Magician","Champion Barbecue Ruiner","Most Suspicious Santa","Head of the Spider Army","World's Okayest Superhero","Champion of Being Late","Best Dancer With No Rhythm","Ruler of the Leftovers","Worst Haircut in the Southern Hemisphere","The Final Boss of Christmas"];
+"Undefeated Couch Potato","Most Dangerous Baby","Champion of Awkward Silences","World's Angriest Vegetable","Best Dressed at the Tip","Master of the Belly Flop","World's Worst Magician","Champion Barbecue Ruiner","Most Suspicious Plumber","Head of the Spider Army","World's Okayest Superhero","Champion of Being Late","Best Dancer With No Rhythm","Ruler of the Leftovers","Worst Haircut in the Southern Hemisphere","The Final Boss of Breakfast"];
 
 // Slide Night: things to draw for somebody else's holiday photos
 export const SLIDES = ["the hotel room","something that bit us","the best meal of the trip","the local wildlife","our tour guide","the thing we weren't allowed to touch","how we got there","the view from the top","the souvenir","the moment it all went wrong","a new friend","the famous statue","what was in the suitcase","the beach","the emergency","what we did at night","the weather","the thing we can't explain"];
@@ -472,12 +453,12 @@ export const CATS = [
 ["Australian capital cities",["Hobart","Darwin","Perth","Adelaide","Canberra","Brisbane"],["Cairns","Newcastle","Geelong","Wollongong","Launceston","Townsville"]],
 ["AFL teams",["Swans","Magpies","Bombers","Dockers","Cats","Demons"],["Broncos","Rabbitohs","Waratahs","Storm","Kings","Wallabies"]],
 ["NRL teams",["Broncos","Rabbitohs","Storm","Panthers","Eels","Roosters"],["Swans","Bombers","Crows","Hawks","Dockers","Demons"]],
-["Santa's reindeer",["Dasher","Prancer","Vixen","Comet","Cupid","Blitzen"],["Dopey","Buddy","Sparky","Holly","Jingle","Frosty"]],
+["Dinosaurs",["Triceratops","Stegosaurus","Velociraptor","Diplodocus","Ankylosaurus","Allosaurus"],["Hippopotamus","Komodo","Crocodile","Armadillo","Platypus","Mammoth"]],
 ["Things you put in a pavlova",["Egg whites","Sugar","Cream","Vinegar","Passionfruit","Cornflour"],["Yeast","Soy sauce","Rice","Mustard","Oats","Breadcrumbs"]],
 ["Real Australian place names",["Wagga Wagga","Humpty Doo","Nowhere Else","Dunedoo","Woy Woy","Woolloomooloo"],["Wobbly Bottom","Kookaville","Bumblebah","Snaggers Creek","Mount Esky","Thongabilly"]],
 ["Bluey characters",["Bingo","Bandit","Chilli","Muffin","Socks","Rusty"],["Rex","Spot","Marshall","Scooby","Skye","Clifford"]],
-["Insects",["Bogong moth","Bull ant","Cicada","Christmas beetle","Mosquito","Cockroach"],["Redback","Huntsman","Tick","Centipede","Scorpion","Snail"]],
-["In the Twelve Days of Christmas",["Partridge","Turtle doves","French hens","Swans","Maids","Lords"],["Elves","Reindeer","Angels","Camels","Shepherds","Snowmen"]],
+["Insects",["Bogong moth","Bull ant","Cicada","Dragonfly","Mosquito","Cockroach"],["Redback","Huntsman","Tick","Centipede","Scorpion","Snail"]],
+["Planets",["Mercury","Venus","Mars","Jupiter","Saturn","Neptune"],["Pluto","Moon","Titan","Europa","Ceres","Sun"]],
 ["Australian states",["Tasmania","Victoria","Queensland","New South Wales","South Australia","Western Australia"],["Northern Territory","Canberra","Norfolk Island","New Zealand","Sydney","North Australia"]],
 ["Olympic sports",["Taekwondo","Judo","Table tennis","Badminton","Handball","Water polo"],["Netball","Darts","Snooker","Sumo","Chess","Kickboxing"]],
 ["Korean numbers",["Hana","Dul","Set","Net","Daseot","Yeol"],["Ichi","Uno","Trois","San","Zwei","Quatro"]]
@@ -490,10 +471,10 @@ export const ROAST = [["I've known {n} for years, and I'll say it with love","lo
 ["{n} plays every game like their life's on the line","line"],["I looked up 'lazy' and found {n} in bed","bed"],["{n} can't keep a secret, they've told the whole street","street"],["{n} eats like a seagull that's found a hot chip","chip"],["The bravest of spiders is scared of {n}'s feet","feet"],["{n} is so slow they got passed by a snail","snail"]];
 
 // Scribble Dash
-export const WORDS = ["kangaroo","barbecue","surfboard","pavlova","crocodile","cricket bat","Santa","reindeer","sunburn","magpie","thongs","tent","shark","snowman","pirate","octopus","helicopter","sandwich","toilet","guitar","volcano","dinosaur","spider web","lawnmower","birthday cake","skateboard","koala","black belt","flying kick","nunchucks",
-"Christmas tree","chimney","candy cane","swimming pool","prawn","meat pie","lighthouse","campfire","umbrella","traffic light","haircut","headphones","ice cream","seagull","jellyfish","trampoline","roller coaster","sausage roll","shopping trolley","washing line","wheelie bin","ghost","robot","mermaid","vampire","astronaut",
+export const WORDS = ["kangaroo","barbecue","surfboard","pavlova","crocodile","cricket bat","plumber","wizard","sunburn","magpie","thongs","tent","shark","scarecrow","pirate","octopus","helicopter","sandwich","toilet","guitar","volcano","dinosaur","spider web","lawnmower","birthday cake","skateboard","koala","black belt","flying kick","nunchucks",
+"palm tree","letterbox","lollipop","swimming pool","prawn","meat pie","lighthouse","campfire","umbrella","traffic light","haircut","headphones","ice cream","seagull","jellyfish","trampoline","roller coaster","sausage roll","shopping trolley","washing line","wheelie bin","ghost","robot","mermaid","vampire","astronaut",
 "treasure map","butterfly","giraffe","elephant","penguin","snail","banana","watermelon","pineapple","pizza","toothbrush","alarm clock","fire truck","tractor","parachute","telescope","fishing rod","sleeping bag","hammock","waterslide","trophy","punching bag","splits","headbutt","sneeze","snoring","tug of war","hide and seek"];
 
 // The Ring-In: two words that are nearly the same
-export const PAIRS = [["Beach","Pool"],["Christmas","Birthday"],["Dog","Wolf"],["Pizza","Meat pie"],["Magpie","Seagull"],["Santa","Grandpa"],["Taekwondo","Boxing"],["Cricket","Baseball"],["Prawn","Lobster"],["Tent","Caravan"],["Koala","Teddy bear"],["Vegemite","Peanut butter"],["Ice cream","Yoghurt"],["Thongs","Sandals"],["Barbecue","Campfire"],["Shark","Crocodile"],
-["Wedding","Funeral"],["Doctor","Dentist"],["Snowman","Scarecrow"],["Guitar","Violin"],["Bus","Train"],["Coffee","Tea"],["Pirate","Viking"],["Vampire","Zombie"],["Moon","Sun"],["Gym","Dojang"],["Supermarket","Market"],["Rollercoaster","Waterslide"],["Spider","Ant"],["Superman","Batman"],["Movie","Play"],["Elf","Dwarf"],["School","Prison"],["Surfing","Skateboarding"],["Pavlova","Cheesecake"],["Horse","Donkey"],["Lifeguard","Police officer"],["Sunburn","Mosquito bite"]];
+export const PAIRS = [["Beach","Pool"],["Wedding","Birthday"],["Dog","Wolf"],["Pizza","Meat pie"],["Magpie","Seagull"],["Pirate","Sailor"],["Taekwondo","Boxing"],["Cricket","Baseball"],["Prawn","Lobster"],["Tent","Caravan"],["Koala","Teddy bear"],["Vegemite","Peanut butter"],["Ice cream","Yoghurt"],["Thongs","Sandals"],["Barbecue","Campfire"],["Shark","Crocodile"],
+["Wedding","Funeral"],["Doctor","Dentist"],["Robot","Scarecrow"],["Guitar","Violin"],["Bus","Train"],["Coffee","Tea"],["Pirate","Viking"],["Vampire","Zombie"],["Moon","Sun"],["Gym","Dojang"],["Supermarket","Market"],["Rollercoaster","Waterslide"],["Spider","Ant"],["Superman","Batman"],["Movie","Play"],["Fairy","Witch"],["School","Prison"],["Surfing","Skateboarding"],["Pavlova","Cheesecake"],["Horse","Donkey"],["Lifeguard","Police officer"],["Sunburn","Mosquito bite"]];

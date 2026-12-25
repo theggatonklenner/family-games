@@ -4,7 +4,7 @@ export const SKY = {   // top, middle, horizon, fence, lawn
   green: ['#061d1c', '#0f463c', '#8fb06a', '#3a3524', '#1d5233'], plum: ['#1a0d26', '#472048', '#cf6d72', '#45263a', '#1f4238'], rose: ['#240f28', '#7a2a4a', '#f0946a', '#4f2a30', '#25483a']
 };
 const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
-const BULB = ['#ffcf33', '#ff5a3c', '#8fe0c8', '#ff9ec4', '#ffffff'];
+const BULB = ['#ffe2a0', '#ffd98a', '#ffe9bd', '#ffd98a', '#ffe2a0'];
 export function scene(cv, name = 'dusk', phone = false) {
   const W = cv.width, H = cv.height, c = cv.getContext('2d'), r = rnd(77), S = SKY[name] || SKY.dusk, k = phone ? W / 760 : W / 1920, F = H * (phone ? .8 : .705), L = H * (phone ? .87 : .8);
   let g = c.createLinearGradient(0, 0, 0, F); g.addColorStop(0, S[0]); g.addColorStop(.62, S[1]); g.addColorStop(1, S[2]); c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -29,11 +29,11 @@ export function scene(cv, name = 'dusk', phone = false) {
   g = c.createLinearGradient(0, L, 0, H); g.addColorStop(0, S[4]); g.addColorStop(1, mix(S[4], '#000000', .35)); c.fillStyle = g; c.fillRect(0, L, W, H - L);
   for (let i = 0; i < 6; i++) { const x = W * (.1 + i * .17), y = L + (H - L) * .5; g = c.createRadialGradient(x, y, 0, x, y, 210 * k); g.addColorStop(0, '#ffd98a30'); g.addColorStop(1, '#ffd98a00'); c.fillStyle = g; c.fillRect(0, L, W, H - L) }
   c.lineWidth = 2.4 * k; for (let i = 0; i < 900; i++) { const x = r() * W, y = L + r() * (H - L), h = (7 + r() * 11) * k; c.strokeStyle = r() < .5 ? mix(S[4], '#000000', .3) : mix(S[4], '#ffe9a0', .16); c.beginPath(); c.moveTo(x, y); c.lineTo(x + (r() - .5) * 7 * k, y - h); c.stroke() }
-  // Christmas tree in a pot
-  const tx = phone ? W * .86 : 1690, ty = L + (phone ? 26 * k : 46), s = phone ? k * .62 : 1; c.fillStyle = '#b5472e'; c.beginPath(); c.moveTo(tx - 40 * s, ty - 46 * s); c.lineTo(tx + 40 * s, ty - 46 * s); c.lineTo(tx + 30 * s, ty); c.lineTo(tx - 30 * s, ty); c.fill();
-  for (let i = 0; i < 4; i++) { const y = ty - 40 * s - i * 62 * s, w = (118 - i * 24) * s; c.fillStyle = i % 2 ? '#1f6b45' : '#185a3a'; c.beginPath(); c.moveTo(tx - w, y); c.quadraticCurveTo(tx, y + 24 * s, tx + w, y); c.lineTo(tx, y - 104 * s); c.fill() }
-  for (let i = 0; i < 26; i++) { const t = i / 26, y = ty - 48 * s - t * 262 * s, w = (100 * (1 - t) + 6) * s, x = tx + Math.sin(i * 2.4) * w * .8; g = c.createRadialGradient(x, y, 0, x, y, 15 * s); g.addColorStop(0, BULB[i % 5]); g.addColorStop(1, BULB[i % 5] + '00'); c.fillStyle = g; c.fillRect(x - 15 * s, y - 15 * s, 30 * s, 30 * s); c.fillStyle = BULB[i % 5]; c.beginPath(); c.arc(x, y, 4.6 * s, 0, 7); c.fill() }
-  c.fillStyle = '#ffcf33'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = (i % 2 ? 11 : 26) * s; c.lineTo(tx + Math.cos(a) * q, ty - 334 * s + Math.sin(a) * q) } c.fill();
+  // the Hills hoist, with the washing still out
+  { const x = phone ? W * .84 : 1660, y = L + (phone ? 26 * k : 46), s = phone ? k * .6 : 1, m = mix(S[3], '#ffffff', .45), ln = (a, b, q, r2, w, f = m) => { c.strokeStyle = f; c.lineWidth = w * s; c.lineCap = 'round'; c.beginPath(); c.moveTo(x + a * s, y + b * s); c.lineTo(x + q * s, y + r2 * s); c.stroke() };
+    ln(0, 0, 0, -330, 10); for (const q of [-190, -70, 80, 190]) { ln(0, -250, q, -322, 5); } ln(-190, -322, 190, -322, 4); ln(-150, -306, 150, -306, 2.5); ln(-14, -170, 34, -150, 7);
+    const peg = (a, f, g2) => { c.fillStyle = f; c.save(); c.translate(x + a * s, y - 320 * s); c.scale(s, s); g2(); c.restore() }; const sq = (w, h) => () => { c.beginPath(); c.roundRect(-w / 2, 0, w, h, 4); c.fill() };
+    peg(-150, '#c9573f', sq(58, 92)); peg(-84, '#dfe3e6', () => { c.beginPath(); c.moveTo(-34, 0); c.lineTo(34, 0); c.lineTo(48, 26); c.lineTo(30, 38); c.lineTo(26, 30); c.lineTo(26, 88); c.lineTo(-26, 88); c.lineTo(-26, 30); c.lineTo(-30, 38); c.lineTo(-48, 26); c.fill() }); peg(66, '#e0b04a', sq(76, 70)); for (const q of [130, 152]) peg(q, '#7fb8ab', () => { c.beginPath(); c.roundRect(-7, 0, 14, 40, 5); c.roundRect(-7, 30, 26, 13, 6); c.fill() }) }
 }
 /** The string of lights: an SVG with swags and bulbs, wide by high in its own units */
 export function lights(n, swags, w = 1920, dip = 62) {
