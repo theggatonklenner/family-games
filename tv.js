@@ -1,7 +1,8 @@
-import { hostNet, LOCAL } from './net.js?v=3';
-import { ICON, HATS, face } from './art.js?v=3';
-import { sfx, music, speak, hush, quip, opt, saveOpt } from './baz.js?v=3';
-import { GAMES } from './games.js?v=3';
+import { hostNet, LOCAL } from './net.js?v=4';
+import { ICON, HATS, face } from './art.js?v=4';
+import { scene, lights } from './scene.js?v=4';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=4';
+import { GAMES } from './games.js?v=4';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -47,7 +48,7 @@ const net = hostNet(code, {
     if (m.t === 'in') Object.assign(p.in, num(m));
     if (m.t === 'ans' || m.t === 'draft') paused ? net.send(pid, { t: 'err', m: 'The game is paused.' }) : pending?.take(p, m);
     if (m.t === 'like') pending?.like?.(p, m.a) || likes?.(p, m.a);
-    if (m.t === 'hat' && !game) { p.hat = (p.hat + 1) % HATS; you(p); save() }
+    if (m.t === 'hat' && !game) { p.hat = (p.hat + 1) % HATS; you(p); save(); line() }
     if (pid === vip) {
       if (m.t === 'next' && pending?.next) pending.next(m.a);
       if (m.t === 'pick' && !game) play(m.g);
@@ -59,13 +60,15 @@ const num = m => { const o = {}; for (const k of ['x', 'sx', 'sy', 'h', 'b', 'la
 const you = p => net.send(p.pid, { t: 'you', name: p.name, color: p.color, ink: p.ink, hat: p.hat, cup: p.cup, vip: p.pid === vip });
 const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game, paused, ...opt, ps: [...P.values()].filter(x => x !== p).map(x => ({ id: x.pid, n: x.name })) });
 const remotes = () => { const b = boss(); b && remote(b) };
-export const view = (p, v, again = false) => { p.view = v; net.send(p.pid, { t: 'view', v, again: !!again }) };
+let sky = 'dusk'; const setSky = s => { if (s === sky && setSky.on) return; sky = s; setSky.on = 1; scene($('#scene'), s) };
+export const view = (p, v, again = false) => { v.sky = sky; p.view = v; net.send(p.pid, { t: 'view', v, again: !!again }) };
 export const hit = (p, c, ms) => net.send(p.pid, { t: 'hit', c, ms });
 setInterval(() => { let ch = 0; for (const p of P.values()) if (p.on && Date.now() - p.seen > 9000) { p.on = false; ch = 1 } if (ch) { line(); if (!game) { lobbyViews(); cards() } pending?.check?.() } }, 1500);
 function command(c, a) {
   if (c === 'skip') skip(); if (c === 'quit') quit(); if (c === 'pause') pause(); if (c === 'time') pending?.more?.();
   if (['voice', 'music', 'short'].includes(c)) { opt[c] = !opt[c]; saveOpt(); if (c === 'voice' && !opt.voice) speechSynthesis?.cancel(); labels() }
   if (c === 'kick' && a !== vip) kick(a);
+  if (c === 'song') skipSong(); if (c === 'vol') { opt.vol = { 1: .5, 0.5: 1.6, 1.6: 1 }[opt.vol] || 1; saveOpt() }
   remotes();
 }
 
@@ -120,7 +123,7 @@ export function loop(secs, step, draw, timer = true) {
     })(was);
   });
 }
-const mugs = () => stage.querySelectorAll('canvas.mug').forEach(c => { const p = P.get(c.dataset.p), x = c.getContext('2d'); if (!p) return; x.setTransform(1, 0, 0, 1, 64, 82); x.clearRect(-64, -82, 128, 128); x.scale(.86, .86); face(x, p, { out: c.dataset.out }) });
+const mugs = (box = stage) => box.querySelectorAll('canvas.mug').forEach(c => { const p = P.get(c.dataset.p), x = c.getContext('2d'); if (!p) return; x.setTransform(1, 0, 0, 1, 64, 82); x.clearRect(-64, -82, 128, 128); x.scale(.86, .86); face(x, p, { out: c.dataset.out }) });
 export const mug = (p, cls = '', out = '') => `<canvas class="mug ${cls}" width="128" height="128" data-p="${esc(p.pid)}" ${out ? 'data-out="1"' : ''}></canvas>`;
 export const show = html => { stage.dataset.s = 'game'; stage.innerHTML = html; mugs() };
 export const tag = p => `<span class="tag" style="--c:${p.color};--k:${p.ink}">${mug(p)}${esc(p.name)}</span>`;
@@ -131,20 +134,20 @@ export function rank(ps, val) { const s = [...ps].sort((a, b) => val(b) - val(a)
 /** Scoreboard: starts in the old order, counts up, then everyone slides to their new spot */
 export async function standings(ps, line = quip('scores')) {
   const old = rank(ps, p => p.was || 0), now = rank(ps, p => p.pts), H = ps.length > 8 ? 3.1 : ps.length > 6 ? 4 : 4.9;
-  show(`<div class="race" style="height:${H * ps.length}rem;--h:${H - .5}rem">${old.map((r, i) => `<div data-p="${esc(r.p.pid)}" style="--c:${r.p.color};--k:${r.p.ink};top:${i * H}rem">${mug(r.p)}<span>${esc(r.p.name)}</span><b>${r.n}</b></div>`).join('')}</div>`);
+  show(`<div class="race" style="height:${H * ps.length}rem;--h:${H - .5}rem">${old.map((r, i) => `<div data-p="${esc(r.p.pid)}" style="--c:${r.p.color};--k:${r.p.ink};transform:translateY(${i * H}rem)">${mug(r.p)}<span>${esc(r.p.name)}</span><b>${r.n}</b></div>`).join('')}</div>`);
   bg(line, true); await sleep(1300); const el = p => [...stage.querySelectorAll('.race>div')].find(d => d.dataset.p === p.pid);
   for (let i = 1; i <= 20; i++) { for (const p of ps) el(p).lastChild.textContent = Math.round((p.was || 0) + (p.pts - (p.was || 0)) * i / 20); if (i % 3 === 0) sfx.tick(); await sleep(45) }
-  now.forEach((r, i) => el(r.p).style.top = i * H + 'rem'); sfx.whoosh(); ps.forEach(p => p.was = p.pts); await sleep(3000); hush();
+  now.forEach((r, i) => el(r.p).style.transform = `translateY(${i * H}rem)`); sfx.whoosh(); ps.forEach(p => p.was = p.pts); await sleep(3000); hush();
 }
 let conf = []; const cc = $('#conf').getContext('2d');
-export const party = (n = 160) => { for (let i = 0; i < n; i++) conf.push({ x: Math.random() * 960, y: -20 - Math.random() * 300, v: 90 + Math.random() * 160, w: Math.random() * 6, c: COL[i % 8][0], s: 6 + Math.random() * 8 }); if (conf.length === n) requestAnimationFrame(fall) };
+export const party = (n = 160) => { const l = $('#lights'); l.classList.remove('chase'); void l.offsetWidth; l.classList.add('chase'); for (let i = 0; i < n; i++) conf.push({ x: Math.random() * 960, y: -20 - Math.random() * 300, v: 90 + Math.random() * 160, w: Math.random() * 6, c: COL[i % 8][0], s: 6 + Math.random() * 8 }); if (conf.length === n) requestAnimationFrame(fall) };
 let ft = 0; const fall = n => { const dt = Math.min(.05, (n - ft) / 1000); ft = n; cc.setTransform(1, 0, 0, 1, 0, 0); cc.clearRect(0, 0, 960, 540); conf = conf.filter(o => o.y < 560); for (const o of conf) { o.y += o.v * dt; o.w += dt * 5; cc.setTransform(Math.cos(o.w), Math.sin(o.w), -Math.sin(o.w) * .4, Math.cos(o.w) * .4, o.x + Math.sin(o.w) * 12, o.y); cc.fillStyle = o.c; cc.fillRect(-o.s / 2, -o.s / 2, o.s, o.s) } if (conf.length) requestAnimationFrame(fall) };
 
 const heard = new Set(); let again = null;
 async function play(id) {
   const G = GAMES.find(x => x.id === id), ps = online(); if (game || !G || ps.length < G.min) return;
-  const g = game = { dead: false }; paused = false; again = null; ps.forEach(p => { p.pts = p.was = p.laughs = 0; p.in = {} }); document.body.style.setProperty('--pool', G.bg);
-  $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = false; $('#tm').hidden = true; remotes(); music(null); hush();
+  const g = game = { dead: false }; paused = false; again = null; ps.forEach(p => { p.pts = p.was = p.laughs = 0; p.in = {} }); setSky(G.sky); setlist(G.songs || 'calm');
+  $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = false; $('#tm').hidden = true; remotes(); hush();
   likes = null;
   try {
     show(`<div class="mid slam title"><canvas id="art" width="440" height="340"></canvas><h1>${G.name}</h1><p>${G.how}</p></div>`); { const c = $('#art').getContext('2d'); c.translate(220, 176); c.scale(2.2, 2.2); ICON[G.id](c) }
@@ -153,7 +156,7 @@ async function play(id) {
     const awards = await G.run(ps) || []; const lol = rank(ps, p => p.laughs)[0]; if (lol?.n > 1) awards.push([lol.p, 'Biggest laughs']);
     await finale(ps, awards);
   } catch (e) { if (e !== QUIT) { console.error(e) } }
-  pending = null; likes = null; clock(null); hush(); cv.hidden = true; $('#top').hidden = false; game = null; paused = false; $('#paused').hidden = true; document.body.style.removeProperty('--pool'); lobby();
+  pending = null; likes = null; clock(null); hush(); cv.hidden = true; $('#top').hidden = false; game = null; paused = false; $('#paused').hidden = true; setSky('dusk'); setlist('party'); lobby();
   if (again) play(id);
 }
 async function finale(ps, awards) {
@@ -171,13 +174,16 @@ async function finale(ps, awards) {
 }
 
 // ---------- lobby ----------
+let crowd = '';
 function line(done) {
-  $('#line').innerHTML = [...P.values()].map(p => `<button class="towel ${p.on ? '' : 'off'} ${done?.has(p) ? 'done' : ''}" data-pid="${esc(p.pid)}" title="Host and remove options" style="--c:${p.color};--k:${p.ink}${p.name.length > 9 && !p.name.includes(' ') ? ';font-size:1.2rem' : ''}">${p.pid === vip ? '<u>Host</u>' : ''}${esc(p.name)}<small>${done?.has(p) ? 'In' : p.on ? p.cup + ' cup' : 'Away'}</small><i></i></button>`).join('');
+  const l = $('#line'), ps = [...P.values()], key = ps.map(p => p.pid + p.name + p.hat + (p.pid === vip)).join();
+  if (key !== crowd) { const old = new Set([...l.children].map(e => e.dataset.pid)); crowd = key; l.innerHTML = ps.map(p => `<button class="pal ${old.has(p.pid) ? '' : 'new'} ${p.name.length > 8 ? 'long' : ''}" data-pid="${esc(p.pid)}" title="Host and remove options" style="--c:${p.color};--k:${p.ink}">${mug(p)}<b>${esc(p.name)}</b><small></small></button>`).join(''); mugs(l) }
+  ps.forEach((p, i) => { const e = l.children[i]; e.classList.toggle('off', !p.on); e.classList.toggle('done', !!done?.has(p)); e.lastChild.innerHTML = !p.on ? 'Away' : `${p.pid === vip ? '<u>Host</u> ' : ''}${p.cup ? p.cup + ' cup' : ''}` });
 }
 const kick = id => { if (!P.has(id)) return; net.send(id, { t: 'gone' }); const p = P.get(id); p.on = false; if (!game) P.delete(id); save(); line(); pending?.check?.(); if (!game) { lobbyViews(); cards() } };
 $('#line').onclick = e => {
-  const b = e.target.closest('.towel'), t = $('#tm'); if (!b || game) return; const id = b.dataset.pid, r = b.getBoundingClientRect();
-  t.hidden = false; t.style.left = r.left + 'px'; t.style.top = r.bottom + 4 + 'px'; t.innerHTML = '<button>Make host</button><button>Remove</button>'; const [h, k] = t.children; h.onclick = () => { setVip(id); t.hidden = true }; k.onclick = () => { kick(id); t.hidden = true }; e.stopPropagation();
+  const b = e.target.closest('.pal'), t = $('#tm'); if (!b || game) return; const id = b.dataset.pid, r = b.getBoundingClientRect();
+  t.hidden = false; t.style.left = r.left + 'px'; t.style.bottom = innerHeight - r.top + 8 + 'px'; t.innerHTML = '<button>Make host</button><button>Remove</button>'; const [h, k] = t.children; h.onclick = () => { setVip(id); t.hidden = true }; k.onclick = () => { kick(id); t.hidden = true }; e.stopPropagation();
 };
 addEventListener('click', e => { if (!e.target.closest('#tm')) $('#tm').hidden = true });
 function lobbyViews() {
@@ -187,13 +193,13 @@ function cards() {
   const n = online().length, box = $('.games'); if (!box) return;
   box.querySelectorAll('button').forEach((b, i) => { const g = GAMES[i]; b.disabled = n < g.min; b.querySelector('small').textContent = n < g.min ? `Needs ${g.min} player${g.min > 1 ? 's' : ''}` : '' });
 }
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=3';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=4';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();
-  stage.innerHTML = `<div class="lobby"><section class="join"><h1>Backyard Christmas</h1><div class="qr">${q.createSvgTag({ scalable: true, margin: 0 })}<div><p>Scan to join, or use code</p><div class="code">${code}</div></div></div><p class="url">${esc(url.host + url.pathname)}</p></section>
+  stage.innerHTML = `<div class="lobby"><section class="join"><h1>Backyard Christmas</h1><div class="ticket">${q.createSvgTag({ scalable: true, margin: 0 })}<div><p>Scan with your phone, or use the code</p><div class="code">${code}</div></div><p class="url">${esc(url.host + url.pathname)}</p></div></section>
   <section class="games">${GAMES.map(g => `<button data-g="${g.id}" style="--c:${g.c};--k:${g.k}"><canvas width="220" height="170"></canvas><span><b>${g.name}</b><small></small></span></button>`).join('')}</section></div>`;
-  stage.querySelectorAll('.games button').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.translate(110, 88); c.scale(1.12, 1.12); ICON[b.dataset.g](c); b.onclick = () => play(b.dataset.g) });
+  stage.querySelectorAll('.games button').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.translate(110, 88); c.scale(1.2, 1.2); ICON[b.dataset.g](c); b.onclick = () => play(b.dataset.g) });
   cards(); line(); lobbyViews(); labels();
 }
 const skip = () => game && !paused && game.wake?.();
@@ -201,7 +207,7 @@ const quit = () => { if (game) { game.dead = true; paused = false; game.wake?.()
 const pause = () => { if (!game) return; paused = !paused; $('#paused').hidden = !paused; music.was = paused; if (paused) hush(); remotes() };
 const full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
 const labels = () => { $('#bvoice').textContent = opt.voice ? 'Voice on' : 'Voice off'; $('#bmusic').textContent = opt.music ? 'Music on' : 'Music off' };
-$('#bskip').onclick = skip; $('#bquit').onclick = quit; $('#bpause').onclick = pause; $('#bfull').onclick = full; $('#bvoice').onclick = () => command('voice'); $('#bmusic').onclick = () => command('music');
+$('#bskip').onclick = skip; $('#bquit').onclick = quit; $('#bpause').onclick = pause; $('#bfull').onclick = full; $('#bvoice').onclick = () => command('voice'); $('#bmusic').onclick = () => command('music'); $('#bnext').onclick = skipSong; $('#lights').innerHTML = lights(26, 4); setSky('dusk');
 document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => b.blur()));
 addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && game) { e.preventDefault(); skip() } if (e.key === 'f') full(); if (e.key === 'p') pause() });
 let hi = false; addEventListener('pointerdown', () => { if (!hi && !game) { hi = true; setTimeout(() => speak(quip('hello')), 300) } });

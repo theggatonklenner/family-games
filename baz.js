@@ -1,17 +1,19 @@
 // Baz the bin chicken: the host. Voice, captions, music and sound effects.
-import { circ, el, rr, poly, line } from './art.js?v=3';
+import { SONGS } from './songs.js?v=4';
+import { circ, el, rr, poly, line } from './art.js?v=4';
 const $ = s => document.querySelector(s), INK = '#07323b';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
-export const opt = Object.assign({ voice: true, music: true, short: false }, get('bx-opt', {}));
+export const opt = Object.assign({ voice: true, music: true, short: false, vol: 1 }, get('bx-opt', {}));
 export const saveOpt = () => { try { localStorage.setItem('bx-opt', JSON.stringify(opt)) } catch {} };
 
 // ---------- sound ----------
-let ac, bus, mus;
+let ac, bus;
 const wake = () => {
-  if (!ac) { ac = new AudioContext(); bus = ac.createDynamicsCompressor(); bus.connect(ac.destination); mus = ac.createGain(); mus.gain.value = .5; mus.connect(bus) }
+  if (!ac) { ac = new AudioContext(); bus = ac.createDynamicsCompressor(); bus.connect(ac.destination) }
   ac.resume().then(() => document.body.classList.add('snd'));
 };
 addEventListener('pointerdown', wake); addEventListener('keydown', wake);
+let talking = 0;
 const live = () => ac && ac.state === 'running';
 export function beep(f, d = .12, type = 'triangle', v = .15, when = 0, to, out) {
   if (!live()) return; const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
@@ -29,35 +31,34 @@ export const sfx = {
   whoosh: () => noise(.35, .16, 1400), drum: (s = 1.4) => { for (let i = 0; i < s * 22; i++) noise(.06, .05 + i * .004, 220, i / 22) }, honk: () => { for (const w of [0, .28]) { beep(310, .24, 'sawtooth', .16, w, 240); beep(392, .24, 'square', .07, w, 300) } },
   win: () => { run([523, 659, 784, 1047, 784, 1047, 1319], .12, 'triangle', .2, .26); run([262, 330, 392, 523], .24, 'square', .05, .3) }, snore: () => beep(90, .7, 'sawtooth', .06, 0, 60), alarm: () => { beep(500, .1, 'square', .1); beep(750, .25, 'square', .1, .1) }, laugh: () => run([520, 470, 520, 440], .07, 'square', .05, .06), power: () => run([440, 660, 990], .05, 'square', .07)
 };
-// A tiny band: bass, plucks and shaker, looping four chords
-const TUNE = {
-  lobby: { bpm: 124, ch: [[0, 4, 7], [9, 12, 16], [5, 9, 12], [7, 11, 14]], bass: '1..1..1.', pl: '.0.12.1.', hat: '..1...1.', key: 196 },
-  think: { bpm: 96, ch: [[0, 3, 7], [8, 12, 15], [3, 7, 10], [10, 14, 17]], bass: '1.......', pl: '0.1.2.1.', hat: '....1...', key: 220 },
-  tense: { bpm: 112, ch: [[0, 3, 7], [0, 3, 8], [0, 3, 7], [-1, 3, 6]], bass: '1.1.1.1.', pl: '...2...1', hat: '..1...1.', key: 165 },
-  action: { bpm: 158, ch: [[0, 4, 7], [0, 4, 9], [5, 9, 12], [7, 11, 14]], bass: '1.11.11.', pl: '0.21.02.', hat: '.1.1.1.1', key: 220 }
-};
-let tune = null, step = 0, nextT = 0;
-export const music = n => { if (tune === n) return; tune = n; step = 0; nextT = 0 };
+// Real Christmas songs. One keeps playing across a whole game, quieter while people think or Baz talks.
+const au = new Audio(); au.preload = 'auto'; const queue = {}; let list = 'party', now = null, fails = 0, lvl = .55, vol = 0;
+const LEVEL = { lobby: .6, action: .5, tense: .34, think: .34 };
+function nextSong() {
+  if (!queue[list]?.length) queue[list] = [...SONGS[list]].sort(() => Math.random() - .5).filter(s => s !== now); now = queue[list].pop() || SONGS[list][0];
+  au.src = now[2]; if (opt.music) au.play().catch(() => {}); $('#np').textContent = `Playing: ${now[0]}, ${now[1]}`;
+}
+export const skipSong = () => { fails = 0; nextSong() };
+au.onended = nextSong; au.onplaying = () => { fails = 0 }; au.onerror = () => { if (++fails < 6) setTimeout(nextSong, 1500) };
+/** Which songs: party, calm or sneaky */
+export const setlist = n => { if (n === list && now) return; list = n; nextSong() };
+export const music = n => { lvl = LEVEL[n] || .2 };
 setInterval(() => {
-  if (!live() || !tune || !opt.music) { nextT = 0; return } const m = TUNE[tune], s = 30 / m.bpm; if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
-  while (nextT < ac.currentTime + .25) {
-    const i = step % 8, c = m.ch[(step >> 3) % 4], w = nextT - ac.currentTime, hz = n => m.key * 2 ** (n / 12);
-    if (m.bass[i] === '1') beep(hz(c[0]) / 2, s * 1.6, 'triangle', .22, w, null, mus);
-    if (m.pl[i] !== '.') beep(hz(c[+m.pl[i]]) * 2, s * 1.3, 'triangle', .085, w, null, mus);
-    if (m.hat[i] === '1') noise(.05, .05, 7000, w, mus, 'highpass'); step++; nextT += s;
-  }
+  if (!document.body.classList.contains('snd')) return; if (!now) nextSong();
+  const want = !opt.music ? 0 : (talking ? Math.min(lvl, .13) : lvl) * (opt.vol ?? 1); vol += (want - vol) * .16; au.volume = Math.max(0, Math.min(1, vol));
+  if (opt.music && au.paused && !au.error && au.readyState > 1) au.play().catch(() => {}); if (!opt.music && !au.paused && vol < .01) au.pause();
 }, 60);
 
 // ---------- voice ----------
-let talking = 0, mouth = 0, utter = 0;
+let mouth = 0, utter = 0;
 const voice = () => { const v = speechSynthesis.getVoices(), f = (l, n) => v.find(x => x.lang.replace('_', '-').startsWith(l) && (!n || n.test(x.name))); return f('en-AU', /natural|james|william|male/i) || f('en-AU') || f('en-GB', /male|george|ryan/i) || f('en-GB') || f('en') };
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
-export const hush = () => { utter++; talking = 0; $('#say').hidden = true; if (mus) mus.gain.value = .5; try { speechSynthesis.cancel() } catch {} };
+export const hush = () => { utter++; talking = 0; $('#say').hidden = true;  try { speechSynthesis.cancel() } catch {} };
 /** Starts talking. Returns { done() , est } so the game can wait without getting stuck. */
 export function speak(text, bubble = true) {
-  hush(); const id = ++utter, est = 900 + text.length * 62; let fin = false; talking = 1; if (mus) mus.gain.value = .18;
+  hush(); const id = ++utter, est = 900 + text.length * 62; let fin = false; talking = 1; 
   const b = $('#say'); b.hidden = !bubble; b.textContent = text; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
-  const end = () => { if (id !== utter) return; fin = true; talking = 0; if (mus) mus.gain.value = .5 };
+  const end = () => { if (id !== utter) return; fin = true; talking = 0; };
   let spoke = false;
   if (opt.voice && 'speechSynthesis' in window && speechSynthesis.getVoices().length && navigator.userActivation?.hasBeenActive !== false) {
     const u = new SpeechSynthesisUtterance(text.replace(/_+/g, 'blank')), v = voice(); if (v) { u.voice = v; u.lang = v.lang } u.rate = 1.08; u.pitch = .85; u.onstart = () => { spoke = true }; u.onend = u.onerror = end; speak.u = u; speechSynthesis.speak(u);

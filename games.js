@@ -1,7 +1,7 @@
-import { TRIVIA, FIBS, MINDS, LIKELY, SKETCH, SNAGS, SNAG_FINAL, PRAWN, RATHER, HOT, NUMS, PROBLEMS } from './content.js?v=3';
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, music, quip, opt, party, hit, view, setLikes } from './tv.js?v=3';
-import { hush, baz, beep } from './baz.js?v=3';
-import { at, circ, el, rr, line, poly, present, prawn, mango, star, spider, esky, balloon, pav, face, nan, paint, okArt, thongs, thong, can, gull, gnome, bat, stumps, snag, star as starArt } from './art.js?v=3';
+import { TRIVIA, FIBS, MINDS, LIKELY, SKETCH, SNAGS, SNAG_FINAL, PRAWN, RATHER, HOT, NUMS, PROBLEMS } from './content.js?v=4';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, music, quip, opt, party, hit, view, setLikes } from './tv.js?v=4';
+import { hush, baz, beep } from './baz.js?v=4';
+import { at, circ, el, rr, line, poly, present, prawn, mango, star, spider, esky, balloon, pav, face, nan, paint, okArt, thongs, thong, can, gull, gnome, bat, stumps, snag, star as starArt } from './art.js?v=4';
 const gumboot = c => { circ(c, 0, 0, 46, '#fff'); at(c, 0, 2, .55, 0, k => esky(k, '#1f6fc9')); label(c, '+', 32, -18, 40, '#ffcf33') };
 
 const LET = [['#e13f28', '#fff'], ['#ffcf33', '#07323b'], ['#1f6fc9', '#fff'], ['#2f7d36', '#fff']];
@@ -475,20 +475,20 @@ async function flick(ps) {
 }
 
 export const GAMES = [
-  { id: 'snags', name: 'Burnt Snags', min: 3, c: '#a63312', k: '#fff', bg: '#a63312', run: snags, tag: 'Funniest answer wins', how: 'Two people answer the same silly line. Everyone else votes for the funnier one.' },
-  { id: 'tele', name: 'Bush Telegraph', min: 3, c: '#3f9b46', k: '#fff', bg: '#1d6b3a', run: tele, tag: 'Whispers, with drawing', how: 'Write a silly sentence. The next person draws it, the next describes the drawing, and it all falls apart.' },
-  { id: 'shed', name: 'Shed Tank', min: 3, c: '#f28a1c', k: '#07323b', bg: '#7a4a1e', run: shed, tag: 'Invent it and sell it', how: 'Invent something to fix a silly problem. Draw it, pitch it out loud, and win the most money.' },
-  { id: 'trivia', name: 'Aussie Kicks', min: 1, c: '#1f6fc9', k: '#fff', bg: '#174a94', run: trivia, tag: 'Trivia with dirty tricks', how: 'Australian and taekwondo trivia, dirty tricks, and a race to black belt.' },
-  { id: 'fib', name: 'Fair Dinkum Fibs', min: 2, c: '#ffcf33', k: '#07323b', bg: '#55307f', run: fib, tag: 'Lie about strange facts', how: 'Finish a strange but true fact with a lie. Then spot the real answer. Score when people fall for yours.' },
-  { id: 'prawn', name: 'Odd Prawn Out', min: 3, c: '#8bd8ea', k: '#07323b', bg: '#0c5a8a', run: prawnGame, tag: 'Catch the faker', how: 'Everyone gets a secret instruction except one faker. Do it, look around, and work out who had no idea.' },
-  { id: 'sketch', name: 'Fridge Art', min: 3, c: '#e13f28', k: '#fff', bg: '#0a7480', run: sketch, tag: 'Bad drawings, fake titles', how: 'Draw something silly on your phone. Everyone makes up a fake title for it, then guesses the real one.' },
-  { id: 'likely', name: 'Who, Me?', min: 3, c: '#f58ab4', k: '#07323b', bg: '#9c2f63', run: likely, tag: 'Votes and the hot seat', how: 'Vote on who is most likely to do it, then prove you know the person in the hot seat.' },
-  { id: 'minds', name: 'Great Minds', min: 2, c: '#ffffff', k: '#07323b', bg: '#1d6b3a', run: minds, tag: 'Match without talking', how: 'Type the answer you think everyone else will type. You only score if you match someone.' },
-  { id: 'hot', name: 'Hot Snag', min: 3, c: '#e13f28', k: '#fff', bg: '#8c2416', run: hot, tag: 'Pass it before it blows', how: 'If you have the snag, type an answer to pass it on. No repeats. Everyone else can call rubbish on a bad answer.' },
-  { id: 'close', name: 'Close Enough', min: 2, c: '#ffcf33', k: '#07323b', bg: '#174a94', run: closest, tag: 'Nearest number wins', how: 'Guess the number. You do not have to be right, just closer than everyone else.' },
-  { id: 'cricket', name: 'Backyard Cricket', min: 1, c: '#b9d532', k: '#07323b', bg: '#1d6b3a', run: cricket, tag: 'Baz bowls, you bat', how: 'Tap to swing as the ball reaches your bat. Better timing scores more runs. Leave the bouncers alone.' },
-  { id: 'flick', name: 'Thong Flick', min: 1, c: '#8bd8ea', k: '#07323b', bg: '#0c5a8a', run: flick, tag: 'Fling thongs at seagulls', how: 'Pull back on your phone to aim, then let go. Birds and cans score. Gnomes cost you 2.' },
-  { id: 'bombs', name: 'Water Bombs', min: 2, c: '#2f7d36', k: '#fff', bg: '#1d6b3a', run: bombs, tag: 'Backyard battle', how: 'Left thumb runs, right thumb throws. Soak people for points and grab the power-ups.' },
-  { id: 'esky', name: 'Esky Catch', min: 1, c: '#f28a1c', k: '#07323b', bg: '#a8500c', run: eskyGame, tag: 'Catch lunch', how: 'Slide your esky to catch lunch. Prawns are worth 2, stars are worth 5. Redbacks cost you 3.' },
-  { id: 'pav', name: 'Sneak the Pav', min: 1, c: '#6b3fa0', k: '#fff', bg: '#55307f', run: pavGame, tag: "Don't wake Nan", how: 'Hold to sneak, let go when Nan stirs. If she sees you move, you slide back.' },
+  { id: 'snags', name: 'Burnt Snags', min: 3, c: '#a63312', k: '#fff', sky: 'ember', songs: 'party', run: snags, tag: 'Funniest answer wins', how: 'Two people answer the same silly line. Everyone else votes for the funnier one.' },
+  { id: 'tele', name: 'Bush Telegraph', min: 3, c: '#3f9b46', k: '#fff', sky: 'green', songs: 'calm', run: tele, tag: 'Whispers, with drawing', how: 'Write a silly sentence. The next person draws it, the next describes the drawing, and it all falls apart.' },
+  { id: 'shed', name: 'Shed Tank', min: 3, c: '#f28a1c', k: '#07323b', sky: 'ember', songs: 'party', run: shed, tag: 'Invent it and sell it', how: 'Invent something to fix a silly problem. Draw it, pitch it out loud, and win the most money.' },
+  { id: 'trivia', name: 'Aussie Kicks', min: 1, c: '#1f6fc9', k: '#fff', sky: 'blue', songs: 'calm', run: trivia, tag: 'Trivia with dirty tricks', how: 'Australian and taekwondo trivia, dirty tricks, and a race to black belt.' },
+  { id: 'fib', name: 'Fair Dinkum Fibs', min: 2, c: '#ffcf33', k: '#07323b', sky: 'plum', songs: 'calm', run: fib, tag: 'Lie about strange facts', how: 'Finish a strange but true fact with a lie. Then spot the real answer. Score when people fall for yours.' },
+  { id: 'prawn', name: 'Odd Prawn Out', min: 3, c: '#8bd8ea', k: '#07323b', sky: 'blue', songs: 'sneaky', run: prawnGame, tag: 'Catch the faker', how: 'Everyone gets a secret instruction except one faker. Do it, look around, and work out who had no idea.' },
+  { id: 'sketch', name: 'Fridge Art', min: 3, c: '#e13f28', k: '#fff', sky: 'dusk', songs: 'calm', run: sketch, tag: 'Bad drawings, fake titles', how: 'Draw something silly on your phone. Everyone makes up a fake title for it, then guesses the real one.' },
+  { id: 'likely', name: 'Who, Me?', min: 3, c: '#f58ab4', k: '#07323b', sky: 'rose', songs: 'party', run: likely, tag: 'Votes and the hot seat', how: 'Vote on who is most likely to do it, then prove you know the person in the hot seat.' },
+  { id: 'minds', name: 'Great Minds', min: 2, c: '#ffffff', k: '#07323b', sky: 'green', songs: 'calm', run: minds, tag: 'Match without talking', how: 'Type the answer you think everyone else will type. You only score if you match someone.' },
+  { id: 'hot', name: 'Hot Snag', min: 3, c: '#e13f28', k: '#fff', sky: 'ember', songs: 'sneaky', run: hot, tag: 'Pass it before it blows', how: 'If you have the snag, type an answer to pass it on. No repeats. Everyone else can call rubbish on a bad answer.' },
+  { id: 'close', name: 'Close Enough', min: 2, c: '#ffcf33', k: '#07323b', sky: 'blue', songs: 'calm', run: closest, tag: 'Nearest number wins', how: 'Guess the number. You do not have to be right, just closer than everyone else.' },
+  { id: 'cricket', name: 'Backyard Cricket', min: 1, c: '#b9d532', k: '#07323b', sky: 'green', songs: 'party', run: cricket, tag: 'Baz bowls, you bat', how: 'Tap to swing as the ball reaches your bat. Better timing scores more runs. Leave the bouncers alone.' },
+  { id: 'flick', name: 'Thong Flick', min: 1, c: '#8bd8ea', k: '#07323b', sky: 'blue', songs: 'party', run: flick, tag: 'Fling thongs at seagulls', how: 'Pull back on your phone to aim, then let go. Birds and cans score. Gnomes cost you 2.' },
+  { id: 'bombs', name: 'Water Bombs', min: 2, c: '#2f7d36', k: '#fff', sky: 'green', songs: 'party', run: bombs, tag: 'Backyard battle', how: 'Left thumb runs, right thumb throws. Soak people for points and grab the power-ups.' },
+  { id: 'esky', name: 'Esky Catch', min: 1, c: '#f28a1c', k: '#07323b', sky: 'ember', songs: 'party', run: eskyGame, tag: 'Catch lunch', how: 'Slide your esky to catch lunch. Prawns are worth 2, stars are worth 5. Redbacks cost you 3.' },
+  { id: 'pav', name: 'Sneak the Pav', min: 1, c: '#6b3fa0', k: '#fff', sky: 'plum', songs: 'sneaky', run: pavGame, tag: "Don't wake Nan", how: 'Hold to sneak, let go when Nan stirs. If she sees you move, you slide back.' },
 ];

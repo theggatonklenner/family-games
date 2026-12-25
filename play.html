@@ -3,12 +3,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0a7480">
 <title>Backyard Christmas</title>
-<link rel="stylesheet" href="base.css?v=3">
+<link rel="stylesheet" href="base.css?v=4">
 <style>
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;font-size:18px;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--me,var(--deep));color:var(--meink,#fff);font-weight:800;min-height:48px}
+header{display:flex;align-items:center;gap:10px;padding:8px 16px;margin:10px 12px 0;border-radius:18px;background:var(--me,var(--deep));color:var(--meink,#fff);font-weight:800;min-height:48px}
 #cup{margin-left:auto}#me{width:44px;height:44px;margin:-6px 0;background:none;border-radius:0}#rb{background:var(--sun);color:var(--ink);border-radius:10px;padding:10px 12px;font-weight:800;font-size:15px}
 #sheet{position:fixed;inset:0;z-index:5;background:var(--deep);padding:calc(18px + env(safe-area-inset-top)) 16px 24px;overflow-y:auto;display:grid;gap:12px;align-content:start}#sheet .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}#sheet .opt{text-align:center}
 .big{width:170px;height:170px;background:none;justify-self:center;animation:bob 1.6s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-14px) rotate(5deg)}}
@@ -46,14 +46,39 @@ canvas{background:#fff;border-radius:14px;touch-action:none;align-self:center}
 #flash.on{animation:f .5s}@keyframes f{from{opacity:.8}}
 #lost{position:fixed;inset:auto 0 0;background:var(--red);padding:14px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;font-weight:700}
 [hidden]{display:none!important}
+
+/* backyard look */
+body{background:#0b1626}
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:-2;background:none;border-radius:0}
+#lights{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 58px);z-index:-1;pointer-events:none}#lights svg{width:100%;display:block}
+.b{animation:tw 3.6s ease-in-out infinite alternate}.b1{animation-delay:-1.2s}.b2{animation-delay:-2.4s}@keyframes tw{from{opacity:.55}}
+main{padding:26px 16px 18px}
+h2{font:800 clamp(23px,6.6vw,31px)/1.15 Figtree;letter-spacing:-.015em}
+.go,.opt{--c:#fffdf7;background:linear-gradient(to top,color-mix(in srgb,var(--c),#000 20%) 6px,var(--c) 6px);padding-bottom:20px;border-radius:18px;font-weight:700}
+.go{--c:#ffcf33}
+.go:active,.opt:active{transform:translateY(3px)}
+.go[style*=red]{--c:#e13f28}
+input{border-radius:18px;background:#fffdf7}
+.t{background:#0b1626;font-weight:700}
+.pad{background:#0b1626d9;box-shadow:inset 0 0 0 2px #ffffff26}
+#bomb,#hold{border-radius:28px;box-shadow:inset 0 -10px 0 #0000002e}
+#bomb.on,#hold.on{box-shadow:none;transform:translateY(4px)}
+.yard{margin:0;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:13vh}
+.yard .big{order:3;margin-top:auto;margin-bottom:3vh;width:200px;height:200px}
+canvas{border-radius:18px}
+#sheet{background:#0b1626}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-height:560px){.yard{padding-top:4vh}.yard .big{width:130px;height:130px}}
 </style></head><body>
+<canvas id="scene"></canvas><div id="lights"></div>
 <header id="hd" hidden><canvas id="me" width="112" height="112"></canvas><span id="nm"></span><span id="cup"></span><button id="rb" hidden>Host remote</button></header>
 <main id="m"></main>
 <div id="sheet" hidden></div><div id="flash"></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,LOCAL} from './net.js?v=3';
-import {face,paint} from './art.js?v=3';
+import {joinNet,LOCAL} from './net.js?v=4';
+import {scene,lights} from './scene.js?v=4';
+import {face,paint} from './art.js?v=4';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -61,9 +86,11 @@ const get=k=>{try{return store.getItem(k)}catch{return null}}, set=(k,v)=>{try{s
 let pid=get('bx-pid'); if(!pid){pid='p'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36)).join('');set('bx-pid',pid)}
 let net,name=get('bx-name')||'',code='',view=null,cleanup=null;
 
+let skyNow='';const sky=(s,f)=>{if(s===skyNow&&!f)return;skyNow=s;const c=$('#scene');c.width=innerWidth*2;c.height=innerHeight*2;scene(c,s,true)};
+$('#lights').innerHTML=lights(9,2,760,40);sky('dusk');let lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;sky(skyNow,1)}});
 const mug=()=>`<canvas class="big" width="340" height="340"></canvas>`;
 let me=null;const dr=(c,s)=>{const x=c?.getContext('2d');if(!x||!me)return;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.translate(c.width/2,c.height*.64);x.scale(s,s);face(x,me)};
-const wait=(t,s='')=>`<div class="mid">${me?mug():''}<h1>${esc(t)}</h1><p>${esc(s)}</p></div>`;
+const wait=(t,s='')=>`<div class="mid ${me?'yard':''}">${me?mug():''}<h1>${esc(t)}</h1><p>${esc(s)}</p></div>`;
 function joinForm(msg=''){
   $('#hd').hidden=true;
   const h=location.hash.slice(1).toUpperCase();
@@ -98,14 +125,14 @@ function onMsg(x){
   if(x.t==='err'){const e=$('#err');if(e){e.textContent=x.m;const b=$('.go');if(b)b.disabled=false}}
   if(x.t==='hit'){navigator.vibrate?.(x.ms||150);const f=$('#flash');f.style.background=x.c||'';f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
   if(x.t==='view'){
-    const same=view&&x.v.q===view.q&&x.v.v===view.v; view=x.v;
+    if(x.v.sky)sky(x.v.sky);const same=view&&x.v.q===view.q&&x.v.v===view.v; view=x.v;
     if(same&&x.again)return;           // reconnect: keep half-typed answers
     cleanup?.();cleanup=null;m.scrollTop=0;(V[x.v.v]||V.wait)(x.v);
   }
 }
 let rem=null;const cmd=(c,a)=>net.send({t:'vip',c,a});
 function sheet(){const r=rem||{ps:[]},s=$('#sheet');s.hidden=false;const b=(c,t,k='#fff')=>`<button class="opt" data-c="${c}" style="--c:${k}">${t}</button>`;
-  s.innerHTML=`<h2>Host remote</h2>${r.game?`<div class="two">${b('pause',r.paused?'Resume':'Pause','#ffcf33')}${b('skip','Skip this bit')}${b('time','Add 20 seconds')}${b('quit','End game')}</div>`:''}<div class="two">${b('voice',r.voice?'Voice: on':'Voice: off')}${b('music',r.music?'Music: on':'Music: off')}</div>${b('short',r.short?'Game length: short':'Game length: normal')}${r.ps.length?'<p>Remove a player</p>':''}${r.ps.map(p=>`<button class="opt" data-c="kick" data-a="${esc(p.id)}">Remove ${esc(p.n)}</button>`).join('')}<button class="go" data-c="x">Close</button>`;
+  s.innerHTML=`<h2>Host remote</h2>${r.game?`<div class="two">${b('pause',r.paused?'Resume':'Pause','#ffcf33')}${b('skip','Skip this bit')}${b('time','Add 20 seconds')}${b('quit','End game')}</div>`:''}<div class="two">${b('voice',r.voice?'Voice: on':'Voice: off')}${b('music',r.music?'Music: on':'Music: off')}${b('song','Next song')}${b('vol',`Volume: ${r.vol<1?'low':r.vol>1?'high':'medium'}`)}</div>${b('short',r.short?'Game length: short':'Game length: normal')}${r.ps.length?'<p>Remove a player</p>':''}${r.ps.map(p=>`<button class="opt" data-c="kick" data-a="${esc(p.id)}">Remove ${esc(p.n)}</button>`).join('')}<button class="go" data-c="x">Close</button>`;
   s.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{const c=e.dataset.c;if(c==='x')return s.hidden=true;cmd(c,e.dataset.a);if(c==='skip'||c==='quit')s.hidden=true})}
 $('#rb').onclick=sheet;
 const ans=(a,q)=>net.send({t:'ans',a,q});
