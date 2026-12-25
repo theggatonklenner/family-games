@@ -165,3 +165,10 @@ Object.assign(ICON, {
   share: c => { at(c, 0, 8, .8, 0, present); for (const s of [-1, 1]) { rr(c, s * 62 - 20, 4, 40, 20, 9, '#f3c7a5'); rr(c, s * 78 - 14, 0, 28, 28, 4, s < 0 ? '#e13f28' : '#1f6fc9') } },
   teeth: c => { el(c, 0, -26, 62, 26, '#8fd07a'); circ(c, -28, -48, 13, '#8fd07a'); circ(c, 28, -48, 13, '#8fd07a'); for (const x of [-28, 28]) { circ(c, x, -49, 8, '#fff'); circ(c, x + 2, -48, 4, INK) } el(c, 0, 30, 62, 24, '#a3283a'); for (let i = -3; i < 4; i++) { rr(c, i * 17 - 7, -14, 14, 18, 4, '#fff'); rr(c, i * 17 - 7, i === 1 ? 30 : 16, 14, i === 1 ? 8 : 20, 4, i === 1 ? '#ffcf33' : '#fff') } }
 });
+
+Object.assign(ICON, {
+  street: c => { for (const [x, f, s] of [[-46, '#e8622c', 1], [46, '#6b3fa0', 1], [0, '#e13f28', 1.25]]) at(c, x, 26, s, 0, k => { rr(k, -26, -34, 52, 44, 3, f); poly(k, [[-33, -32], [0, -62], [33, -32]], INK); rr(k, -7, -14, 14, 24, 2, INK); rr(k, -22, -26, 11, 11, 2, '#ffd98a'); rr(k, 11, -26, 11, 11, 2, '#ffd98a') }); at(c, -34, 46, .34, 0, present); at(c, 34, 46, .34, 0, k => present(k, '#1f6fc9', '#fff')) },
+  rise: c => { circ(c, 4, 0, 50, '#ffcf33'); for (const [x, s, h, p, f] of [[-30, .62, 3, 'fly', '#e13f28'], [58, -.62, 1, 'hurt', '#1f6fc9']]) { c.save(); c.translate(x, 48); c.scale(s, .62); fighter(c, MINI(f, h), p); c.restore() } },
+  dodgy: c => { rr(c, -74, 26, 44, 22, 4, '#5a3a22'); rr(c, -74, 26, 44, 9, 4, '#4fae4a'); rr(c, 34, 2, 44, 46, 4, '#5a3a22'); rr(c, 34, 2, 44, 9, 4, '#4fae4a'); circ(c, 2, 30, 7, INK); line(c, [[-20, 46], [24, 14]], '#59626e', 6); circ(c, -22, 47, 11, '#1f8fd6'); circ(c, 25, 13, 11, '#1f8fd6'); c.save(); c.translate(-14, -2); c.scale(.42, .42); fighter(c, MINI('#ffcf33', 1), 'jump'); c.restore(); rr(c, 48, -26, 16, 28, 7, '#3f9b46') },
+  nan: c => { rr(c, -44, -4, 88, 50, 12, '#e13f28'); rr(c, -54, -14, 108, 14, 7, '#dfe9ea'); rr(c, -68, 8, 22, 11, 5, INK); rr(c, 46, 8, 22, 11, 5, INK); for (const [x, y, r] of [[-24, -34, 15], [4, -46, 20], [30, -32, 14]]) circ(c, x, y, r, '#ffffffcc'); poly(c, [[-26, 60], [-14, 46], [-4, 60]], '#ffcf33'); poly(c, [[-6, 60], [6, 44], [18, 60]], '#ffcf33') }
+});

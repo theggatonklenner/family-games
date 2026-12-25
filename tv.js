@@ -1,8 +1,8 @@
-import { hostNet, LOCAL } from './net.js?v=10';
-import { ICON, HATS, face } from './art.js?v=10';
-import { scene, lights } from './scene.js?v=10';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=10';
-import { GAMES, KINDS } from './list.js?v=10';
+import { hostNet, LOCAL } from './net.js?v=11';
+import { ICON, HATS, face } from './art.js?v=11';
+import { scene, lights } from './scene.js?v=11';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=11';
+import { GAMES, KINDS } from './list.js?v=11';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -66,7 +66,10 @@ const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game
 const remotes = () => { const b = boss(); b && remote(b) };
 let sky = 'dusk'; const setSky = s => { if (s === sky && setSky.on) return; sky = s; setSky.on = 1; scene($('#scene'), s) };
 export const view = (p, v, again = false) => { v.sky = sky; if (v !== p.view) p.vn = (p.vn || 0) + 1; p.view = v; net.send(p.pid, { t: 'view', v, vn: p.vn, again: !!again }) };
-export const hit = (p, c, ms) => net.send(p.pid, { t: 'hit', c, ms });
+let J = { stop: 0, shake: 0, slow: 0 }, live = 0;
+/** Impact: freeze a few frames, rattle the screen, or slow time right down. Only affects the action games. */
+export const juice = { stop: s => { J.stop = Math.max(J.stop, s) }, shake: n => { J.shake = Math.max(J.shake, n) }, slow: s => { J.slow = Math.max(J.slow, s) } };
+export const hit = (p, c, ms) => { if (live && c === '#e13f28' && ms >= 200) { juice.stop(.06); juice.shake(ms > 400 ? 20 : 11) } net.send(p.pid, { t: 'hit', c, ms }) };
 setInterval(() => { let ch = 0; for (const p of P.values()) if (p.on && Date.now() - p.seen > 9000) { p.on = false; ch = 1 } if (ch) { line(); if (!game) { lobbyViews(); cards() } pending?.check?.() } }, 1500);
 function command(c, a) {
   if (c === 'skip') skip(); if (c === 'quit') quit(); if (c === 'pause') pause(); if (c === 'time') pending?.more?.();
@@ -117,12 +120,12 @@ export function ask(ps, viewOf, secs, { check, done = 'Got it', msg = 'Eyes on t
 /** Real-time canvas game. step(dt, t) returns true to finish early. */
 export function loop(secs, step, draw, timer = true) {
   return new Promise((ok, no) => {
-    const g = game, c = cv.getContext('2d'); let t = 0, was = performance.now(); cv.hidden = false; $('#top').hidden = true; g.wake = () => { t = 1e9 }; music('action');
+    const g = game, c = cv.getContext('2d'); let t = 0, was = performance.now(); cv.hidden = false; $('#top').hidden = true; g.wake = () => { t = 1e9 }; music('action'); J = { stop: 0, shake: 0, slow: 0 }; live = 1;
     (function f(now) {
-      const dt = paused ? 0 : Math.min(.05, Math.max(0, (now - was) / 1000)) * FAST; was = now; t += dt;
+      const raw = paused ? 0 : Math.min(.05, Math.max(0, (now - was) / 1000)) * FAST; let dt = raw; was = now; if (J.stop > 0) { J.stop -= raw; dt = 0 } else if (J.slow > 0) { J.slow -= raw; dt *= .32 } J.shake *= Math.exp(-raw * 9); t += dt;
       const over = t >= secs || step(dt, t);
-      c.setTransform(1, 0, 0, 1, 0, 0); draw(c, Math.min(t, secs)); if (timer) clock(Math.max(0, secs - t));
-      if (g.dead || over) { g.wake = null; clock(null); cv.hidden = true; $('#top').hidden = false; music(null); return g.dead ? no(QUIT) : ok() }
+      { const q = J.shake > .6 ? J.shake : 0, z = 1 + q / 700; c.setTransform(z, 0, 0, z, 960 * (1 - z) + (Math.random() - .5) * q, 540 * (1 - z) + (Math.random() - .5) * q) } draw(c, Math.min(t, secs)); if (timer) clock(Math.max(0, secs - t));
+      if (g.dead || over) { live = 0; g.wake = null; clock(null); cv.hidden = true; $('#top').hidden = false; music(null); return g.dead ? no(QUIT) : ok() }
       requestAnimationFrame(f);
     })(was);
   });
@@ -218,7 +221,7 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(ORDER[(ORDER.indexOf(feat) + 3 + (Math.random() * 9 | 0)) % ORDER.length]) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=10';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=11';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();

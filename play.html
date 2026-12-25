@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0a7480">
 <title>Backyard Christmas</title>
-<link rel="stylesheet" href="base.css?v=10">
+<link rel="stylesheet" href="base.css?v=11">
 <style>
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;font-size:18px;
@@ -48,6 +48,11 @@ canvas{background:#fff;border-radius:14px;touch-action:none;align-self:center}
 [hidden]{display:none!important}
 
 /* backyard look */
+.btns.one{grid-template-columns:1fr}.btns.one button{font:34px Shrikhand}
+.pick{display:grid;gap:12px}.pick button{background:linear-gradient(to top,color-mix(in srgb,var(--c),#000 20%) 7px,var(--c) 7px);color:var(--k);border-radius:22px;padding:15px 18px 22px;text-align:left;display:grid;gap:3px}.pick b{font:25px/1.1 Shrikhand}.pick span{font-size:17px;font-weight:600;line-height:1.3}.pick button:disabled{opacity:.3}
+#ord{background:#fffdf7;color:#07323b;border-radius:22px;padding:13px 18px 20px;position:relative;overflow:hidden;min-height:112px;flex:none;display:grid;align-content:center;gap:2px}#ord h1{font:800 27px/1.12 Figtree;color:#07323b;text-shadow:none}#ord p{font-size:14px;color:#07323b;opacity:.75}#ord i{position:absolute;left:0;bottom:0;height:10px;background:#e13f28}#ord.in{animation:ordin .25s}@keyframes ordin{from{transform:scale(.94)}}
+.kit{flex:1;min-height:0;display:grid;grid-auto-rows:1fr;gap:9px}.kc{background:#0b1626e0;border-radius:20px;padding:9px 13px;display:grid;gap:5px;align-content:center}.kc b{font-size:18px}.kc.s{grid-template-columns:1fr 112px;align-items:center}.kc button{touch-action:none;border-radius:14px;font:800 20px Figtree;background:#33405a;color:#fff;min-height:46px}.kc .on{background:#ffcf33;color:#07323b}.kc.p{padding:0;background:none;align-content:stretch}.kc.p button{background:linear-gradient(to top,#a92a18 8px,#e13f28 8px);font:28px Shrikhand;border-radius:20px;height:100%}.kc.p .on{transform:translateY(4px);background:#a92a18;color:#fff}.seg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+#evt{position:absolute;inset:200px 16px 24px;z-index:5;background:#e13f28;color:#ffcf33;font:62px Shrikhand;border-radius:30px;touch-action:none}#evt[hidden]{display:none}
 #tl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .tile{position:relative;background:linear-gradient(to top,color-mix(in srgb,var(--c),#000 20%) 6px,var(--c) 6px);color:var(--k);border-radius:22px;padding:8px 12px 18px;text-align:left;display:grid;align-content:start;gap:3px;min-height:188px;overflow:hidden}.tile:active{transform:translateY(3px)}.tile canvas{width:100%;height:auto;background:none}.tile b{font:20px/1.05 Shrikhand}.tile small{font-size:14px;font-weight:600;line-height:1.25;opacity:.9}.tile.low{filter:saturate(.4) brightness(.6)}.tile em{position:absolute;left:10px;top:10px;font:800 12px Figtree;background:#fffdf7;color:#07323b;border-radius:8px;padding:3px 8px}
 .dots{position:absolute;right:10px;top:10px;display:flex}.dots i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:800 13px Figtree;margin-left:-7px;border:2px solid #fffdf7}
@@ -95,9 +100,9 @@ canvas{border-radius:18px}
 <div id="sheet" hidden></div><div id="flash"></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,LOCAL} from './net.js?v=10';
-import {scene,lights} from './scene.js?v=10';
-import {face,paint,shirt,TEES,ICON} from './art.js?v=10';
+import {joinNet,LOCAL} from './net.js?v=11';
+import {scene,lights} from './scene.js?v=11';
+import {face,paint,shirt,TEES,ICON} from './art.js?v=11';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -147,7 +152,7 @@ function onMsg(x){
   if(x.t==='err'){const e=$('#err');if(e){e.textContent=x.m;const b=$('.go');if(b)b.disabled=false;if(view?.clear&&$('#a')){$('#a').value='';$('#a').focus()}}}
   if(x.t==='hit'){navigator.vibrate?.(x.ms||150);const f=$('#flash');f.style.background=x.c||'';f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
   if(x.t==='view'){
-    if(x.v.sky)sky(x.v.sky);if(x.vn!==undefined)net.vn=x.vn;const same=view&&(x.v.q!==undefined?x.v.q===view.q&&x.v.v===view.v:JSON.stringify(x.v)===JSON.stringify(view)); const inMenu=view?.v==='menu'&&x.v.v==='menu'&&V.up;view=x.v;if(inMenu){const bs=V.cur.boss;V.cur=x.v;if(bs===x.v.boss&&document.activeElement?.id!=='fs')V.up();else if(bs!==x.v.boss){cleanup?.();cleanup=null;V.menu(x.v)}return}
+    if(x.v.sky)sky(x.v.sky);if(x.vn!==undefined)net.vn=x.vn;const same=view&&(x.v.q!==undefined?x.v.q===view.q&&x.v.v===view.v:JSON.stringify(x.v)===JSON.stringify(view)); const live=view?.v==='kitchen'&&x.v.v==='kitchen'&&x.v.lv===view.lv&&$('#ord');const inMenu=view?.v==='menu'&&x.v.v==='menu'&&V.up;view=x.v;if(live){V.kitchen.up(x.v);return}if(inMenu){const bs=V.cur.boss;V.cur=x.v;if(bs===x.v.boss&&document.activeElement?.id!=='fs')V.up();else if(bs!==x.v.boss){cleanup?.();cleanup=null;V.menu(x.v)}return}
     if(same&&x.again)return;           // reconnect: keep half-typed answers
     cleanup?.();cleanup=null;m.scrollTop=0;(V[x.v.v]||V.wait)(x.v);
   }
@@ -179,7 +184,7 @@ const V={
     if(v.id){const x=$('#ra').getContext('2d');x.translate(280,204);x.fillStyle=v.c||'#1f6fc9';x.beginPath();x.ellipse(0,0,250,180,0,0,7);x.fill();x.scale(2.6,2.6);ICON[v.id]?.(x)}$('.go').onclick=()=>{ans(1,v.q)}},
   secret(v){m.innerHTML=`<div class="mid"><div class="${v.odd?'odd':''}"><h1>${esc(v.title)}</h1><p style="margin-top:14px">${esc(v.msg)}</p></div><button class="go">Got it, hide this</button></div>`;$('.go').onclick=()=>ans(1,v.q)},
   likes(v){m.innerHTML=`<h2>Tap the ones that made you laugh</h2><div class="four">${v.opts.map(o=>`<button class="opt" data-l="${esc(o.id)}" ${o.on?'style="--c:#ffcf33"':''}>${esc(o.label)}</button>`).join('')}</div>`;m.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{b.style.setProperty('--c','#ffcf33');net.send({t:'like',a:b.dataset.l})})},
-  next(v){m.innerHTML=wait(v.title,v.msg,!(v.btn||[]).length)+(v.btn||[]).map(b=>`<button class="go" data-n="${esc(b[0])}">${esc(b[1])}</button>`).join('');dr($('.big'),2.3);m.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>net.send({t:'next',a:b.dataset.n}))},
+  next(v){m.innerHTML=((v.btn||[]).length?'<style>.big{width:120px!important;height:auto!important}</style>':'')+wait(v.title,v.msg,!(v.btn||[]).length)+(v.btn||[]).map(b=>`<button class="go" data-n="${esc(b[0])}">${esc(b[1])}</button>`).join('');dr($('.big'),2.3);m.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>net.send({t:'next',a:b.dataset.n}))},
   choice(v){const fx=v.fx||[];m.innerHTML=`<div class="wrap ${fx.map(f=>'fx-'+esc(f)).join(' ')}"><h2 style="margin-bottom:14px">${esc(v.prompt)}</h2><div class="wrap"><div class="four">${v.opts.map(o=>`<button class="opt" data-i="${esc(o.id)}" ${o.off?'disabled':''} style="--c:${esc(o.c||'#fff')};--k:${esc(o.k||'#07323b')}">${esc(o.label)}${o.off?`<small>${esc(o.off)}</small>`:''}</button>`).join('')}</div>${fx.includes('vegemite')?'<canvas class="smear"></canvas>':''}</div></div>`;
     const sm=$('.smear');if(sm){sm.width=sm.clientWidth;sm.height=sm.clientHeight;const x=sm.getContext('2d');x.fillStyle='#2b1408';x.fillRect(0,0,sm.width,sm.height);x.fillStyle='#ffcf33';x.font='800 22px Figtree';x.textAlign='center';x.fillText('Wipe off the Vegemite!',sm.width/2,sm.height/2);x.globalCompositeOperation='destination-out';x.lineWidth=58;x.lineCap='round';let l=null,d=0;const go=e=>{const r=sm.getBoundingClientRect(),f=fx.includes('flip'),px=f?r.right-e.clientX:e.clientX-r.left,py=f?r.bottom-e.clientY:e.clientY-r.top;if(l){x.beginPath();x.moveTo(...l);x.lineTo(px,py);x.stroke();d+=Math.hypot(px-l[0],py-l[1])}l=[px,py];if(d>1500)sm.remove()};sm.onpointerdown=e=>{sm.setPointerCapture(e.pointerId);l=null;go(e)};sm.onpointermove=e=>l&&go(e);sm.onpointerup=()=>l=null}
     m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{m.querySelectorAll('.opt').forEach(x=>x.disabled=true);ans(b.dataset.i,v.q)})},
@@ -219,6 +224,19 @@ const V={
     p.onpointerup=p.onpointercancel=()=>{o=null;s=[0,0];k.style.left=k.style.top='50%'};
     b.onpointerdown=e=>{e.preventDefault();b.classList.add('on');inp({b:1})};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>b.classList.remove('on');
     const t=setInterval(()=>{const j=s.map(v=>v.toFixed(2)).join();if(j!==sent||++n>15){n=0;sent=j;inp({sx:+s[0].toFixed(2),sy:+s[1].toFixed(2)})}},33);cleanup=()=>clearInterval(t)},
+  plat(v){m.innerHTML=`<div class="fgt"><div class="pad"><i id="knob"></i></div><div class="btns one">${v.btns.map((b,i)=>`<button data-b="${i}" style="--c:${esc(b[1])}">${esc(b[0])}</button>`).join('')}</div></div><p style="text-align:center">${esc(v.msg)}</p>`;
+    const p=$('.pad'),k=$('#knob');let o=null,s=[0,0],sent='',n=0;const mv=e=>{let x=(e.clientX-o[0])/52,y=(e.clientY-o[1])/52;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l;if(l>1.5){o[0]=e.clientX-x*78;o[1]=e.clientY-y*78}}s=l<.14?[0,0]:[x,y];const r=p.getBoundingClientRect();k.style.left=o[0]-r.left+x*46+'px';k.style.top=o[1]-r.top+y*46+'px';push()},push=()=>{const j=s.map(x=>x.toFixed(1)).join();if(j!==sent||++n>12){n=0;sent=j;inp({sx:+s[0].toFixed(2),sy:+s[1].toFixed(2)})}};
+    p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);o=[e.clientX,e.clientY];mv(e)};p.onpointermove=e=>o&&mv(e);p.onpointerup=p.onpointercancel=()=>{o=null;s=[0,0];k.style.left=k.style.top='50%';push()};
+    m.querySelectorAll('[data-b]').forEach(b=>{const c=v.btns[+b.dataset.b];b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');navigator.vibrate?.(8);inp(c[2])};b.onpointerup=b.onpointercancel=()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');if(c[3])inp(c[3])}});
+    const t=setInterval(push,33);cleanup=()=>clearInterval(t)},
+  cards(v){m.innerHTML=`<h2>${esc(v.prompt)}</h2><div class="pick">${v.opts.map(o=>`<button data-i="${esc(o.id)}" style="--c:${esc(o.c||'#fffdf7')};--k:${o.c&&!['#8fe0c8','#f58ab4'].includes(o.c)?'#fff':'#07323b'}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span></button>`).join('')}</div>`;m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{m.querySelectorAll('[data-i]').forEach(x=>x.disabled=x!==b);navigator.vibrate?.(20);ans(b.dataset.i,v.q)})},
+  bet(v){m.innerHTML=`<h2>You're out. Who wins?</h2><p>Pick right and you still score.</p><div class="four">${v.opts.map((o,i)=>`<button class="opt" data-w="${i}" style="--c:${esc(o.c)};--k:${esc(o.k)}">${esc(o.n)}</button>`).join('')}</div>`;m.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{m.querySelectorAll('[data-w]').forEach(x=>x.style.opacity=x===b?1:.35);inp({mv:+b.dataset.w})})},
+  kitchen(v){const like=a=>net.send({t:'like',a});let tm;const S={};v.ctl.forEach(k=>S[k.i]=k.v);
+    m.innerHTML=`<div id="ord"><p>Say this out loud</p><h1></h1><i></i></div><div class="kit n${v.ctl.length}">${v.ctl.map(k=>`<div class="kc ${k.t}" data-c="${k.i}">${k.t==='p'?`<button data-p="${k.i}">${esc(k.n)}</button>`:`<b>${esc(k.n)}</b>`+(k.t==='s'?`<button data-s="${k.i}"></button>`:`<div class="seg">${[0,1,2,3,4,5].map(n=>`<button data-k="${k.i}" data-n="${n}">${n}</button>`).join('')}</div>`)}</div>`).join('')}</div><button id="evt" hidden></button>`;
+    const paint=()=>{m.querySelectorAll('[data-s]').forEach(b=>{const on=S[b.dataset.s];b.textContent=on?'On':'Off';b.classList.toggle('on',!!on)});m.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('on',S[b.dataset.k]===+b.dataset.n))};
+    m.querySelectorAll('.kit button').forEach(b=>b.onpointerdown=e=>{e.preventDefault();navigator.vibrate?.(12);const d=b.dataset;if(d.p!==undefined){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),140);like([+d.p,1])}else if(d.s!==undefined){S[d.s]=S[d.s]?0:1;like([+d.s,S[d.s]])}else{S[d.k]=+d.n;like([+d.k,+d.n])}paint()});let hits=0,last;
+    const E=$('#evt');E.onpointerdown=e=>{e.preventDefault();hits++;E.style.transform=`scale(${1-hits*.02}) rotate(${hits%2*2-1}deg)`;navigator.vibrate?.(15);like(['ev']);if(hits>=8)E.textContent='Good!'};
+    V.kitchen.up=v=>{const id=v.id+v.txt;if(id===last)return;last=id;$('#ord h1').textContent=v.txt;$('#ord p').textContent=v.secs?'Say this out loud':'';const b=$('#ord i');b.style.transition='none';b.style.width=v.secs?100*v.secs/v.all+'%':'0';void b.offsetWidth;if(v.secs){b.style.transition=`width ${v.secs}s linear`;b.style.width='0'}$('#ord').classList.remove('in');void $('#ord').offsetWidth;$('#ord').classList.add('in');if(v.ev){hits=0;E.textContent=v.ev+'!';E.style.transform=''}E.hidden=!v.ev};paint();V.kitchen.up(v)},
   hold(){m.innerHTML=`<div id="hold">Hold to sneak</div><p style="text-align:center">Let go the moment Nan stirs.</p>`;
     const h=$('#hold');let d=0;const f=v=>{if(d===v)return;d=v;h.classList.toggle('on',!!v);h.textContent=v?'Sneaking':'Hold to sneak';inp({h:v})};
     h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);f(1)};h.onpointerup=h.onpointercancel=()=>f(0);
