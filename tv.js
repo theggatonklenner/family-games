@@ -1,7 +1,7 @@
-import { hostNet, LOCAL } from './net.js?v=2';
-import { ICON, HATS, face } from './art.js?v=2';
-import { sfx, music, speak, hush, quip, opt, saveOpt } from './baz.js?v=2';
-import { GAMES } from './games.js?v=2';
+import { hostNet, LOCAL } from './net.js?v=3';
+import { ICON, HATS, face } from './art.js?v=3';
+import { sfx, music, speak, hush, quip, opt, saveOpt } from './baz.js?v=3';
+import { GAMES } from './games.js?v=3';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -55,7 +55,7 @@ const net = hostNet(code, {
     }
   }
 });
-const num = m => { const o = {}; for (const k of ['x', 'sx', 'sy', 'h', 'b']) if (Number.isFinite(m[k])) o[k] = Math.max(-1, Math.min(1, m[k])); return o };
+const num = m => { const o = {}; for (const k of ['x', 'sx', 'sy', 'h', 'b', 'lag', 'ax', 'ay']) if (Number.isFinite(m[k])) o[k] = Math.max(-1, Math.min(1, m[k])); return o };
 const you = p => net.send(p.pid, { t: 'you', name: p.name, color: p.color, ink: p.ink, hat: p.hat, cup: p.cup, vip: p.pid === vip });
 const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game, paused, ...opt, ps: [...P.values()].filter(x => x !== p).map(x => ({ id: x.pid, n: x.name })) });
 const remotes = () => { const b = boss(); b && remote(b) };
@@ -82,9 +82,9 @@ export const sleep = ms => until(() => false, ms);
 export const say = async (text, bubble = true) => { const s = speak(text, bubble); await until(s.done, s.est * 2.2); if (bubble) hush() };
 export const bg = (text, bubble = false) => { speak(text, bubble) };      // talk without waiting
 const clock = s => { const c = $('#clock'); c.hidden = s == null; if (s != null) { c.textContent = Math.ceil(s); c.classList.toggle('low', s <= 5) } };
-let likes = null;
+let likes = null; export const setLikes = f => { likes = f };
 /** Ask some players something at once. viewOf(p) -> phone view. Resolves Map(player -> answer). */
-export function ask(ps, viewOf, secs, { check, done = 'Got it', msg = 'Eyes on the TV.', next, after, like, tune = 'think', nag = true } = {}) {
+export function ask(ps, viewOf, secs, { check, done = 'Got it', msg = 'Eyes on the TV.', next, after, like, tune = 'think', nag = true, ctl = {}, hide } = {}) {
   return new Promise((ok, no) => {
     const g = game, q = ++qn, got = new Map(), draft = new Map(); let last = 99, left = secs, was = Date.now(), nagged = !nag; if (tune) music(tune);
     const end = a => { clearInterval(iv); pending = null; g.wake = null; clock(null); line(); if (tune) music(null); if (g.dead) return no(QUIT); for (const [p, d] of draft) if (!got.has(p)) got.set(p, d); if (!after) for (const p of ps) if (!got.has(p) || next) view(p, { v: 'wait', title: 'Look up', msg }); got.next = a; ok(got) };
@@ -100,21 +100,21 @@ export function ask(ps, viewOf, secs, { check, done = 'Got it', msg = 'Eyes on t
     };
     for (const p of ps) view(p, { ...viewOf(p), q });
     const iv = setInterval(() => {
-      const n = Date.now(); if (!paused) left -= (n - was) / 1000 * FAST; was = n; clock(Math.max(0, left));
+      const n = Date.now(); if (!paused) left -= (n - was) / 1000 * FAST; was = n; if (!hide) clock(Math.max(0, left));
       if (!nagged && left < secs * .3 && left > 6 && secs >= 40) { nagged = true; speak(quip('wait')); setTimeout(() => nagged === true && hush(), 4500) }
-      if (left <= 5 && Math.ceil(left) < last) { last = Math.ceil(left); sfx.tick() } if (left <= 0) end();
+      if (!hide && left <= 5 && Math.ceil(left) < last) { last = Math.ceil(left); sfx.tick() } if (left <= 0) end();
     }, 100);
-    g.wake = end; all();
+    g.wake = end; ctl.end = () => end(); ctl.left = () => left; all();
   });
 }
 /** Real-time canvas game. step(dt, t) returns true to finish early. */
-export function loop(secs, step, draw) {
+export function loop(secs, step, draw, timer = true) {
   return new Promise((ok, no) => {
     const g = game, c = cv.getContext('2d'); let t = 0, was = performance.now(); cv.hidden = false; $('#top').hidden = true; g.wake = () => { t = 1e9 }; music('action');
     (function f(now) {
       const dt = paused ? 0 : Math.min(.05, Math.max(0, (now - was) / 1000)) * FAST; was = now; t += dt;
       const over = t >= secs || step(dt, t);
-      c.setTransform(1, 0, 0, 1, 0, 0); draw(c, Math.min(t, secs)); clock(Math.max(0, secs - t));
+      c.setTransform(1, 0, 0, 1, 0, 0); draw(c, Math.min(t, secs)); if (timer) clock(Math.max(0, secs - t));
       if (g.dead || over) { g.wake = null; clock(null); cv.hidden = true; $('#top').hidden = false; music(null); return g.dead ? no(QUIT) : ok() }
       requestAnimationFrame(f);
     })(was);
@@ -145,7 +145,7 @@ async function play(id) {
   const G = GAMES.find(x => x.id === id), ps = online(); if (game || !G || ps.length < G.min) return;
   const g = game = { dead: false }; paused = false; again = null; ps.forEach(p => { p.pts = p.was = p.laughs = 0; p.in = {} }); document.body.style.setProperty('--pool', G.bg);
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = false; $('#tm').hidden = true; remotes(); music(null); hush();
-  likes = (p, i) => {};
+  likes = null;
   try {
     show(`<div class="mid slam title"><canvas id="art" width="440" height="340"></canvas><h1>${G.name}</h1><p>${G.how}</p></div>`); { const c = $('#art').getContext('2d'); c.translate(220, 176); c.scale(2.2, 2.2); ICON[G.id](c) }
     sfx.slam(); if (!heard.has(id)) { heard.add(id); bg(`${G.name}. ${G.how}`) } else bg(`${G.name}. You know how this works.`);
@@ -153,7 +153,7 @@ async function play(id) {
     const awards = await G.run(ps) || []; const lol = rank(ps, p => p.laughs)[0]; if (lol?.n > 1) awards.push([lol.p, 'Biggest laughs']);
     await finale(ps, awards);
   } catch (e) { if (e !== QUIT) { console.error(e) } }
-  pending = null; clock(null); hush(); cv.hidden = true; $('#top').hidden = false; game = null; paused = false; $('#paused').hidden = true; document.body.style.removeProperty('--pool'); lobby();
+  pending = null; likes = null; clock(null); hush(); cv.hidden = true; $('#top').hidden = false; game = null; paused = false; $('#paused').hidden = true; document.body.style.removeProperty('--pool'); lobby();
   if (again) play(id);
 }
 async function finale(ps, awards) {
@@ -161,7 +161,7 @@ async function finale(ps, awards) {
   await card('Final scores'); const pod = r.slice(0, 3), order = pod.length > 2 ? [1, 0, 2] : pod.length > 1 ? [1, 0] : [0];
   const draw = n => show(`<div class="podium">${order.map(i => { const x = pod[i], on = pod.length - i <= n; return `<div class="${on ? 'on' : ''}" style="--c:${x.p.color};--k:${x.p.ink};--ht:${[21, 15, 10.5][x.place - 1] || 10.5}rem">${mug(x.p, 'big')}<b>${esc(x.p.name)}</b><i><span class="d">${x.place}</span>${x.n}</i></div>` }).join('')}</div>`);
   for (let n = 1; n <= pod.length; n++) { sfx.drum(n === pod.length ? 1.7 : .7); await sleep(n === pod.length ? 1900 : 900); draw(n); sfx.slam() }
-  r.forEach(x => { x.cup = low ? 0 : [0, 5, 3, 2][x.place] || 1; x.p.cup += x.cup; you(x.p) }); save(); line();
+  r.forEach(x => { x.cup = low || x.n <= 0 ? 0 : [0, 5, 3, 2][x.place] || 1; x.p.cup += x.cup; you(x.p) }); save(); line();
   const w = r.filter(x => x.place === 1); if (!low) { sfx.win(); party() } tell(ps, p => !low && w.some(x => x.p === p) ? 'You won!' : 'Good game');
   await say(low ? quip('zero') : w.length > 1 ? quip('ties') : quip('win', w[0].p.name));
   const b = boss();
@@ -185,14 +185,14 @@ function lobbyViews() {
 }
 function cards() {
   const n = online().length, box = $('.games'); if (!box) return;
-  box.querySelectorAll('button').forEach((b, i) => { const g = GAMES[i]; b.disabled = n < g.min; b.querySelector('small').textContent = n < g.min ? `Needs ${g.min} player${g.min > 1 ? 's' : ''}` : g.tag });
+  box.querySelectorAll('button').forEach((b, i) => { const g = GAMES[i]; b.disabled = n < g.min; b.querySelector('small').textContent = n < g.min ? `Needs ${g.min} player${g.min > 1 ? 's' : ''}` : '' });
 }
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=2';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=3';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();
   stage.innerHTML = `<div class="lobby"><section class="join"><h1>Backyard Christmas</h1><div class="qr">${q.createSvgTag({ scalable: true, margin: 0 })}<div><p>Scan to join, or use code</p><div class="code">${code}</div></div></div><p class="url">${esc(url.host + url.pathname)}</p></section>
-  <section class="games">${GAMES.map(g => `<button data-g="${g.id}" style="--c:${g.c};--k:${g.k}"><canvas width="220" height="170"></canvas><b>${g.name}</b><small></small></button>`).join('')}</section></div>`;
+  <section class="games">${GAMES.map(g => `<button data-g="${g.id}" style="--c:${g.c};--k:${g.k}"><canvas width="220" height="170"></canvas><span><b>${g.name}</b><small></small></span></button>`).join('')}</section></div>`;
   stage.querySelectorAll('.games button').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.translate(110, 88); c.scale(1.12, 1.12); ICON[b.dataset.g](c); b.onclick = () => play(b.dataset.g) });
   cards(); line(); lobbyViews(); labels();
 }

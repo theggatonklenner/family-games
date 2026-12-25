@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0a7480">
 <title>Backyard Christmas</title>
-<link rel="stylesheet" href="base.css?v=2">
+<link rel="stylesheet" href="base.css?v=3">
 <style>
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;font-size:18px;
@@ -52,8 +52,8 @@ canvas{background:#fff;border-radius:14px;touch-action:none;align-self:center}
 <div id="sheet" hidden></div><div id="flash"></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,LOCAL} from './net.js?v=2';
-import {face} from './art.js?v=2';
+import {joinNet,LOCAL} from './net.js?v=3';
+import {face,paint} from './art.js?v=3';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -117,16 +117,22 @@ const V={
       :wait("You're in",`${v.bossName} picks the games. Tap your face to change hats.`);
     dr($('.big'),2.3);m.onclick=e=>{const b=e.target.closest('[data-g]');if(b)net.send({t:'pick',g:b.dataset.g});if(e.target.closest('.big'))net.send({t:'hat'})};
     cleanup=()=>m.onclick=null},
-  ready(v){m.innerHTML=`<div class="mid"><h1>${esc(v.title)}</h1><p>${esc(v.how)}</p><button class="go">I'm ready</button></div>`;
+  ready(v){m.innerHTML=`<div class="mid"><h1>${esc(v.title)}</h1><p>${esc(v.how)}</p><button class="go">${esc(v.btn||"I'm ready")}</button></div>`;
     $('.go').onclick=()=>{ans(1,v.q)}},
   secret(v){m.innerHTML=`<div class="mid"><div class="${v.odd?'odd':''}"><h1>${esc(v.title)}</h1><p style="margin-top:14px">${esc(v.msg)}</p></div><button class="go">Got it, hide this</button></div>`;$('.go').onclick=()=>ans(1,v.q)},
-  likes(v){m.innerHTML=`<h2>Tap the ones that made you laugh</h2><div class="four">${v.opts.map(o=>`<button class="opt" data-l="${esc(o.id)}">${esc(o.label)}</button>`).join('')}</div>`;m.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{b.style.setProperty('--c','#ffcf33');net.send({t:'like',a:b.dataset.l})})},
+  likes(v){m.innerHTML=`<h2>Tap the ones that made you laugh</h2><div class="four">${v.opts.map(o=>`<button class="opt" data-l="${esc(o.id)}" ${o.on?'style="--c:#ffcf33"':''}>${esc(o.label)}</button>`).join('')}</div>`;m.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{b.style.setProperty('--c','#ffcf33');net.send({t:'like',a:b.dataset.l})})},
   next(v){m.innerHTML=wait(v.title,v.msg)+(v.btn||[]).map(b=>`<button class="go" data-n="${esc(b[0])}">${esc(b[1])}</button>`).join('');dr($('.big'),2.3);m.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>net.send({t:'next',a:b.dataset.n}))},
   choice(v){const fx=v.fx||[];m.innerHTML=`<div class="wrap ${fx.map(f=>'fx-'+esc(f)).join(' ')}"><h2 style="margin-bottom:14px">${esc(v.prompt)}</h2><div class="wrap"><div class="four">${v.opts.map(o=>`<button class="opt" data-i="${esc(o.id)}" ${o.off?'disabled':''} style="--c:${esc(o.c||'#fff')};--k:${esc(o.k||'#07323b')}">${esc(o.label)}${o.off?`<small>${esc(o.off)}</small>`:''}</button>`).join('')}</div>${fx.includes('vegemite')?'<canvas class="smear"></canvas>':''}</div></div>`;
     const sm=$('.smear');if(sm){sm.width=sm.clientWidth;sm.height=sm.clientHeight;const x=sm.getContext('2d');x.fillStyle='#2b1408';x.fillRect(0,0,sm.width,sm.height);x.fillStyle='#ffcf33';x.font='800 22px Figtree';x.textAlign='center';x.fillText('Wipe off the Vegemite!',sm.width/2,sm.height/2);x.globalCompositeOperation='destination-out';x.lineWidth=58;x.lineCap='round';let l=null,d=0;const go=e=>{const r=sm.getBoundingClientRect(),f=fx.includes('flip'),px=f?r.right-e.clientX:e.clientX-r.left,py=f?r.bottom-e.clientY:e.clientY-r.top;if(l){x.beginPath();x.moveTo(...l);x.lineTo(px,py);x.stroke();d+=Math.hypot(px-l[0],py-l[1])}l=[px,py];if(d>1500)sm.remove()};sm.onpointerdown=e=>{sm.setPointerCapture(e.pointerId);l=null;go(e)};sm.onpointermove=e=>l&&go(e);sm.onpointerup=()=>l=null}
     m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{m.querySelectorAll('.opt').forEach(x=>x.disabled=true);ans(b.dataset.i,v.q)})},
-  text(v){m.innerHTML=`<h2>${esc(v.prompt)}</h2><form style="display:grid;gap:12px"><input id="a" maxlength="${+v.max||40}" autocomplete="off" placeholder="${esc(v.ph||'Type your answer')}" aria-label="Your answer"><div id="err"></div><button class="go">Send it</button></form>`;
+  text(v){m.innerHTML=`${v.pic?'<canvas id="pic" width="600" height="600" style="width:min(62vw,34vh);height:min(62vw,34vh)"></canvas>':''}<h2>${esc(v.prompt)}</h2><form style="display:grid;gap:12px"><input id="a" ${v.num?'inputmode="decimal"':''} maxlength="${+v.max||40}" autocomplete="off" placeholder="${esc(v.ph||'Type your answer')}" aria-label="Your answer"><div id="err"></div><button class="go">${esc(v.btn||'Send it')}</button></form>`;if(v.pic)paint($('#pic'),v.pic);
     m.querySelector('form').onsubmit=e=>{e.preventDefault();const s=$('#a').value.trim();if(!s)return;$('.go').disabled=true;$('#err').textContent='';ans(s,v.q)}},
+  veto(v){m.innerHTML=v.on?`<div class="mid"><p>They said</p><h1>${esc(v.txt)}</h1><button class="go" style="background:var(--red);color:#fff">Rubbish!</button><p>If enough of you call it, the snag goes back.</p></div>`:wait('Get ready','It might be you next.');dr($('.big'),2.3);const b=$('.go');if(b)b.onclick=()=>{b.disabled=true;net.send({t:'like',a:0})}},
+  tap(v){m.innerHTML=`<button id="hold" style="background:var(--red)">${esc(v.label)}</button><p style="text-align:center">${esc(v.msg)}</p>`;const h=$('#hold');h.onpointerdown=e=>{e.preventDefault();h.classList.add('on');inp({b:1,lag:net.lat||0});setTimeout(()=>h.classList.remove('on'),130)}},
+  flick(){m.innerHTML=`<div class="pad"><i id="knob"></i></div><p style="text-align:center">Pull down to aim, then let go.</p>`;
+    const p=$('.pad'),k=$('#knob');let o=null,a=[0,0],sent='';k.style.top='30%';const mv=e=>{let x=(e.clientX-o[0])/150,y=(e.clientY-o[1])/190;a=[Math.max(-1,Math.min(1,x)),Math.max(0,Math.min(1,y))];k.style.left=`calc(50% + ${a[0]*110}px)`;k.style.top=`calc(30% + ${a[1]*170}px)`};
+    p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);o=[e.clientX,e.clientY];mv(e)};p.onpointermove=e=>o&&mv(e);p.onpointerup=()=>{if(!o)return;o=null;inp({ax:+a[0].toFixed(3),ay:+a[1].toFixed(3),b:1});a=[0,0];sent='0,0';k.style.left='50%';k.style.top='30%'};p.onpointercancel=()=>{o=null;a=[0,0];k.style.left='50%';k.style.top='30%'};
+    const t=setInterval(()=>{const j=a.join();if(o&&j!==sent){sent=j;inp({ax:+a[0].toFixed(3),ay:+a[1].toFixed(3)})}},40);cleanup=()=>clearInterval(t)},
   slide(){m.innerHTML=`<p style="text-align:center">Slide your thumb left and right to move your esky.</p><div class="pad"><i id="knob"></i></div>`;
     const p=$('.pad'),k=$('#knob');let last=0,x=.5,sent=.5;
     const mv=e=>{const r=p.getBoundingClientRect();x=Math.max(0,Math.min(1,((e.clientX-r.left)/r.width-.1)/.8));k.style.left=e.clientX-r.left+'px';k.style.top=e.clientY-r.top+'px'};

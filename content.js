@@ -184,3 +184,25 @@ export const RATHER = [
 ["dance every time they hear music","sing everything they say"],["holiday in the snow","holiday at the beach"],["lose their keys every day","lose their wallet once a year"],["be famous","be a secret genius"],
 ["have Christmas every month","have a birthday every month"],["eat only prawns for a week","eat only pavlova for a week"],["do the splits","do a backflip"],["be stuck in a lift with Santa","be stuck in a lift with a seagull"]
 ];
+
+// Hot Snag: name one before it blows
+export const HOT = ["things you find at the beach","Christmas songs","pizza toppings","Australian animals","things in a kitchen drawer","ice cream flavours","taekwondo words","things that are red","Australian towns and cities","sports",
+"things you take camping","things that smell bad","vegetables","Christmas movies","things in Nan's house","breakfast foods","things you can sit on","birds","brands of car","things that make noise",
+"lollies and chocolate","things in a bathroom","jobs","things that float","things you plug in","countries","words that rhyme with ham","things you do in a pool","TV shows","things you find in a shed",
+"fruits","things that are cold","board games and card games","body parts","things you say to a dog","things at a barbecue","superheroes","things with wheels","excuses for not doing the dishes","school subjects"];
+
+// Close Enough: [question, answer, unit]
+export const NUMS = [
+["How tall is Uluru, in metres?",348,"metres"],["How many metres above the water is the top of the Sydney Harbour Bridge?",134,"metres"],["How long is the Murray River, in kilometres?",2508,"km"],["How high is Mount Kosciuszko, in metres?",2228,"metres"],
+["How long is the Melbourne Cup race, in metres?",3200,"metres"],["What was Don Bradman's Test batting average?",99.94,""],["How many kilometres is the longest straight stretch of road on the Nullarbor?",147,"km"],["How long is the Great Ocean Road, in kilometres?",243,"km"],
+["How tall is Sydney Tower, in metres?",309,"metres"],["How long is the Dingo Fence, in kilometres?",5614,"km"],["How many medals did Australia win at the Sydney 2000 Olympics?",58,"medals"],["How many movements are in Taegeuk Il Jang, the first Taegeuk pattern?",18,"movements"],
+["In which year did Vegemite first go on sale?",1923,""],["How many metres below sea level is the lowest part of Lake Eyre?",15,"metres"],["How many million dollars did the Sydney Opera House cost to build?",102,"million dollars"],["In which year did the Kukkiwon open?",1972,""],
+["In which year was the name taekwondo first adopted?",1955,""],["What percentage of Australia does Western Australia take up?",33,"percent"],["How many islands does Australia have?",8222,"islands"],["What is the hottest temperature ever recorded in Australia, in degrees?",50.7,"degrees"],
+["How many kilometres is the Indian Pacific train trip from Sydney to Perth?",4352,"km"],["How many weight classes were there in taekwondo at the Paris 2024 Olympics, men and women combined?",8,"classes"],["How long is the Great Barrier Reef, in kilometres?",2300,"km"],["In which year did Australia become a federation?",1901,""]
+];
+
+// Shed Tank: problems that need an invention
+export const PROBLEMS = ["Seagulls keep stealing hot chips","Dad falls asleep in the middle of every movie","Nobody ever refills the ice tray","The sand from the beach never leaves the car","Wrapping presents takes forever","Magpies","Socks vanish in the wash",
+"The seatbelt buckle is hotter than the sun","Nan can't hear the TV","The dog eats everything","Someone always takes the last prawn","Sunscreen on your own back","People who clap when the plane lands","Tangled Christmas lights","Uncles who tell the same joke","The thongs always break at the worst time",
+"Mosquitoes","The pavlova cracks every time","Getting out of bed","Losing the remote","Kids who are bored after five minutes","Wasps in the soft drink","The barbecue runs out of gas halfway","Splinters from breaking boards","Belts that won't stay tied","Too many leftovers",
+"Relatives who won't go home","Koalas are too sleepy"];

@@ -1,8 +1,7 @@
-import { TRIVIA, FIBS, MINDS, LIKELY, SKETCH, SNAGS, SNAG_FINAL, PRAWN, RATHER } from './content.js?v=2';
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, music, quip, opt, party, hit, view } from './tv.js?v=2';
-import { hush } from './baz.js?v=2';
-import { at, circ, el, rr, line, poly, present, prawn, mango, star, spider, esky, balloon, pav, face, nan } from './art.js?v=2';
-const thongs = c => { for (const x of [-20, 20]) { rr(c, x - 15, -36, 30, 72, 15, '#e13f28'); line(c, [[x - 11, 4], [x, -16], [x + 11, 4]], '#fff', 5) } };
+import { TRIVIA, FIBS, MINDS, LIKELY, SKETCH, SNAGS, SNAG_FINAL, PRAWN, RATHER, HOT, NUMS, PROBLEMS } from './content.js?v=3';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, music, quip, opt, party, hit, view, setLikes } from './tv.js?v=3';
+import { hush, baz, beep } from './baz.js?v=3';
+import { at, circ, el, rr, line, poly, present, prawn, mango, star, spider, esky, balloon, pav, face, nan, paint, okArt, thongs, thong, can, gull, gnome, bat, stumps, snag, star as starArt } from './art.js?v=3';
 const gumboot = c => { circ(c, 0, 0, 46, '#fff'); at(c, 0, 2, .55, 0, k => esky(k, '#1f6fc9')); label(c, '+', 32, -18, 40, '#ffcf33') };
 
 const LET = [['#e13f28', '#fff'], ['#ffcf33', '#07323b'], ['#1f6fc9', '#fff'], ['#2f7d36', '#fff']];
@@ -103,12 +102,6 @@ async function fib(ps) {
   return liars(ps);
 }
 
-const PEN = ['#07323b', '#e13f28', '#ffcf33', '#3f9b46', '#1f8fd6', '#a5632c', '#f58ab4', '#ffffff'];
-const okArt = a => Array.isArray(a) ? a.slice(0, 600).filter(l => Array.isArray(l?.p) && l.p.length > 1 && l.p.length < 9000 && l.p.every(Number.isFinite)) : [];
-function paint(c, art) {
-  const x = c.getContext('2d'), k = c.width / 1000; x.lineCap = x.lineJoin = 'round';
-  for (const l of art) { x.strokeStyle = PEN[l.c] || PEN[0]; x.lineWidth = ([9, 24, 70][l.w] || 9) * k; x.beginPath(); for (let i = 0; i + 1 < l.p.length; i += 2) x[i ? 'lineTo' : 'moveTo'](l.p[i] * k, l.p[i + 1] * k); if (l.p.length === 2) x.lineTo(l.p[0] * k + .1, l.p[1] * k); x.stroke() }
-}
 async function sketch(ps) {
   ps.forEach(p => { p.fooled = p.dupe = 0 });
   const pr = deal('sketch', SKETCH, ps.length * 2), mine = new Map(ps.map((p, i) => [p, pr[i]]));
@@ -232,6 +225,93 @@ async function prawnGame(ps) {
   const b = rank(ps, p => p.nose)[0]; return b.n ? [[b.p, 'Best detective']] : [];
 }
 
+// ---------- Bush Telegraph: write, draw, describe, draw... ----------
+async function tele(ps) {
+  const n = ps.length, S = Math.min(n, opt.short ? 4 : 6), ord = shuffle(ps), ideas = deal('sketch', SKETCH, n), ch = ord.map(() => []);
+  await card('Pass it on', '', 'Write something strange. The next person draws it. The next person describes the drawing. By the end it will be a disaster.');
+  for (let k = 0; k < S; k++) {
+    const drw = k % 2, at = p => (ord.indexOf(p) + n - k) % n, prev = p => ch[at(p)][k - 1];
+    show(`<div class="mid"><h1>${k === 0 ? 'Write something strange' : drw ? 'Draw what you were sent' : 'What on earth is that?'}</h1><p>${k === 0 ? 'A short silly sentence works best.' : drw ? 'No words or letters allowed in your drawing.' : 'Describe the drawing on your phone.'} Step ${k + 1} of ${S}</p></div>`);
+    const got = await ask(ps, p => drw ? { v: 'draw', prompt: prev(p).a } : { v: 'text', prompt: k ? 'What is this?' : 'Write something for someone to draw', pic: k ? prev(p).a : null, max: 50, ph: k ? 'Describe it' : ideas[ps.indexOf(p)] }, drw ? 90 : 50, { done: 'Passed on', msg: 'Waiting for the others.', check: (_, s) => drw || String(s).trim() ? '' : 'Type something.' });
+    for (const p of ps) { const a = got.get(p); ch[at(p)].push({ p, k: drw, a: drw ? okArt(a) : text(a || (k ? 'No idea at all' : ideas[ps.indexOf(p)]), 50) }) }
+  }
+  ps.forEach(p => { p.hits = 0 });
+  for (let i = 0; i < n; i++) {
+    const c = ch[i], liked = new Set(); let up = 1;
+    const draw = () => { show(`<h2 class="vs">Message ${i + 1} of ${n}</h2><div class="strip" style="--n:${S > 4 ? 3 : Math.min(S, 4)};--s:${S > 4 ? 15 : S > 3 ? 21 : 24}rem">${c.slice(0, up).map((x, j) => `<div class="${j === up - 1 ? 'new' : ''}">${x.k ? '<canvas class="art" width="600" height="600"></canvas>' : `<p>${esc(x.a)}</p>`}${tag(x.p)}</div>`).join('')}</div>`); const cs = document.querySelectorAll('.strip .art'); c.slice(0, up).filter(x => x.k).forEach((x, j) => paint(cs[j], x.a)) };
+    const lv = () => ps.forEach(p => view(p, { v: 'likes', opts: c.slice(0, up).map((x, j) => ({ id: j, label: x.k ? `${x.p.name}'s drawing` : x.a, on: liked.has(p.pid + j) })).filter(o => c[o.id].p !== p) }));
+    setLikes((p, j) => { const x = c[j]; if (!x || j >= up || x.p === p || liked.has(p.pid + +j)) return; liked.add(p.pid + +j); x.p.pts += 200; x.p.laughs++; sfx.laugh() });
+    for (up = 1; up <= S; up++) { const x = c[up - 1]; draw(); sfx.whoosh(); lv(); if (x.k) { bg(`${x.p.name} drew this.`); await sleep(3600) } else await say(up === 1 ? `It started with: ${x.a}` : `${x.p.name} saw: ${x.a}`, false) } up = S;
+    const last = [...c].reverse().find(x => !x.k), same = last !== c[0] && near(norm(last.a), norm(c[0].a)); if (same) { c.forEach(x => { x.p.pts += 500 }); sfx.win(); party(80); await say('It survived! Five hundred points for everyone who touched it.') } else await say(['And that is how rumours start.', 'Nailed it. Nailed something, anyway.', 'Somewhere in there was a message.', 'Beautiful. Wrong, but beautiful.', 'I have seen clearer writing on a toilet wall.'][i % 5]);
+    await sleep(3500); setLikes(null);
+  }
+  await standings(ps); return [];
+}
+
+// ---------- Shed Tank: invent it, draw it, pitch it out loud ----------
+async function shed(ps) {
+  const pr = deal('problems', PROBLEMS, ps.length), it = shuffle(ps).map((p, i) => ({ p, q: pr[i], cash: 0 })), of = p => it.find(x => x.p === p);
+  await card('Got an idea?', '', 'Everyone has a problem to solve. Invent something, draw it, then stand up and sell it.');
+  show(`<div class="mid"><h1>Name your invention</h1><p>Your problem is on your phone.</p></div>`);
+  const nm = await ask(ps, p => ({ v: 'text', prompt: `Problem: ${of(p).q}. What have you invented?`, max: 36, ph: 'The Chip Shield 3000' }), 60, { done: 'Patent pending', check: (_, s) => String(s).trim() ? '' : 'It needs a name.' });
+  show(`<div class="mid"><h1>Now draw it</h1><p>Make it look worth the money.</p></div>`);
+  const ar = await ask(ps, p => ({ v: 'draw', prompt: text(nm.get(p) || 'The Thing', 36) }), 90, { done: 'Built it', msg: 'Think about your pitch.' });
+  it.forEach(x => { x.n = text(nm.get(x.p) || 'The Thing', 36); x.a = okArt(ar.get(x.p)) });
+  for (const x of it) {
+    await card(`${esc(x.p.name)}, you're up`, `Problem: ${esc(x.q)}`, ['Stand up straight. Lie if you have to.', 'Make me want to buy it. I have eleven dollars.', 'The floor is yours. Wipe your feet.', 'Sell it like your lunch depends on it.'][it.indexOf(x) % 4]);
+    show(`<div class="gallery"><canvas width="900" height="900"></canvas><div><p style="font-size:2rem">${esc(x.q)}? Not any more.</p><h2 style="font-size:5.4rem;margin:1.4rem 0">${esc(x.n)}</h2><p style="font-size:2rem">${tag(x.p)} Tell us how it works, and what it costs.</p></div></div>`); paint(document.querySelector('.gallery>canvas'), x.a); sfx.slam();
+    tell(ps.filter(p => p !== x.p), 'Listen up', 'You get to invest soon.'); await ask([x.p], () => ({ v: 'ready', title: 'Pitch it!', how: `Out loud. Sell us the ${x.n}.`, btn: "That's my pitch" }), 45, { done: 'Sold?', tune: 'think', nag: false });
+  }
+  for (const [amt, big] of [[3000, 'Where does your $3,000 go?'], [1000, 'One more: invest $1,000']]) {
+    show(`<h2 class="vs">${big}</h2><div class="grid ${it.length > 6 ? 'many' : ''}" style="margin:auto 0">${it.map((x, j) => `<div class="a" style="animation-delay:${j * .1}s"><canvas class="art" width="200" height="200"></canvas>${esc(x.n)}<span class="who">${tag(x.p)}</span></div>`).join('')}</div>`); document.querySelectorAll('.art').forEach((c, j) => paint(c, it[j].a)); bg(big);
+    const a = await ask(ps, p => ({ v: 'choice', prompt: big, opts: it.map((x, j) => ({ id: j, label: x.n, off: x.p === p ? 'Yours' : '' })) }), 35, { check: (p, j) => !it[j] || it[j].p === p ? 'Pick another one.' : '', done: 'Invested', tune: 'tense', nag: false }); hush(); for (const j of a.values()) it[j].cash += amt;
+  }
+  it.sort((a, b) => a.cash - b.cash); const fr = u => { show(`<h2 class="vs">The money is in</h2><div class="bars" style="gap:.5rem">${it.map((x, j) => ({ x, j })).reverse().map(({ x, j }) => `<div style="--c:${x.p.color};--k:${x.p.ink};--w:${j < u ? Math.max(4, 100 * x.cash / Math.max(1, it.at(-1).cash)) : 4}%;grid-template-columns:28rem 1fr"><span>${mug(x.p)} ${esc(x.n)}</span><span style="${it.length > 8 ? 'height:2.6rem' : ''}">${j < u ? '$' + x.cash.toLocaleString() : '?'}</span></div>`).join('')}</div>`) };
+  for (let u = 0; u <= it.length; u++) { fr(u); if (u === it.length - 1) sfx.drum(1.4); else sfx.get(); await sleep(u >= it.length - 1 ? 1600 : 700) } it.forEach(x => { x.p.pts += x.cash }); sfx.win(); await say(`${it.at(-1).n}. I would buy that. I have no hands, but I would buy it.`); await sleep(1500);
+  return [[it.at(-1).p, 'Best inventor']];
+}
+
+// ---------- Hot Snag: say one and pass it before it blows ----------
+async function hot(ps) {
+  const R = opt.short ? 3 : 6, cats = deal('hot', HOT, R).map(s => s[0].toUpperCase() + s.slice(1)); ps.forEach(p => { p.burn = 0; p.said = 0 }); let who = Math.random() * ps.length | 0;
+  await card('Too hot to hold', '', "Whoever has the snag types an answer to pass it on. No repeats. If it blows up on you, that's your problem.");
+  for (let i = 0; i < R; i++) {
+    const last = i === R - 1, x = last ? 2 : 1, ord = shuffle(ps), used = []; await card(esc(cats[i]), last ? 'Last snag. Double points' : 'Name one before it blows', `${cats[i]}. Go!`);
+    let fuse = 22 + Math.random() * 28, h = ord.findIndex(p => p.on), prev = null, veto = new Set(), boom = null;
+    while (!boom) {
+      const p = ord[h % ord.length]; if (!p.on) { h++; if (!ps.some(q => q.on)) break; continue } const need = Math.max(2, Math.ceil((ps.length - 1) / 2)), ctl = {}; let bad = false;
+      show(`<h2 class="vs">${esc(cats[i])}</h2><div class="ring">${ord.map(q => `<div class="${q === p ? 'hot' : ''}">${mug(q)}<b>${esc(q.name)}</b>${q === p ? '<canvas class="snag" width="260" height="130"></canvas>' : ''}</div>`).join('')}</div><p class="sub">${used.length ? `Last answer: ${esc(used.at(-1))}` : 'Go!'}</p>`); { const c = document.querySelector('.snag')?.getContext('2d'); if (c) { c.translate(130, 65); c.rotate(.35); snag(c, 0) } }
+      const vv = ps.filter(q => q !== p && q !== prev); vv.forEach(q => view(q, { v: 'veto', on: !!prev, txt: used.at(-1) || '' })); if (prev && prev !== p) view(prev, { v: 'wait', title: 'Phew', msg: 'You passed it.' }); veto = new Set();
+      let bl = 0; const beat = setInterval(() => { if (Date.now() - bl > 90 + Math.max(0, ctl.left?.() ?? 5) * 26) { bl = Date.now(); beep(170, .05, 'square', .07) } }, 45); let got;
+      try { got = await ask([p], () => ({ v: 'text', prompt: `You've got the snag! ${cats[i]}`, max: 30, ph: 'Quick!', btn: 'Pass it on' }), fuse, { ctl, hide: true, tune: 'tense', nag: false, check: (_, s) => !norm(s) ? 'Type something!' : used.some(u => near(norm(u), norm(s))) ? 'Already said!' : '', like: q => { if (!prev || q === p || q === prev) return; veto.add(q); sfx.tick(); if (veto.size >= need) { bad = true; ctl.end() } } }) } finally { clearInterval(beat) }
+      fuse = ctl.left();
+      if (bad) { used.pop(); sfx.bad(); prev.pts = Math.max(0, prev.pts - 50 * x); prev.said--; h = ord.indexOf(prev); const b = prev; prev = null; show(`<div class="mid slam"><h1>Rubbish!</h1><p>The snag goes back to ${esc(b.name)}.</p></div>`); await sleep(1100); fuse = Math.max(6, fuse); continue }
+      if (got.has(p)) { used.push(text(got.get(p), 30)); p.pts += 50 * x; p.said++; prev = p; h++; sfx.get(); if (fuse < 1) fuse = 1 } else boom = p;
+    }
+    if (!boom) continue; sfx.splash(); sfx.slam(); boom.burn++; hit(boom, '#e13f28', 600); ps.forEach(p => { if (p !== boom) p.pts += 300 * x }); tell(ps, p => p === boom ? 'Kaboom' : 'Safe', p => p === boom ? 'You wore it.' : `+${300 * x} points`);
+    show(`<div class="mid slam">${mug(boom, 'big', 1)}<h1>${esc(boom.name)} got burnt!</h1><p>${used.length} answers before it blew</p></div>`); await say(['Medium rare. Nice.', 'That one is going to leave a mark.', 'Someone get the sauce.', 'Crispy. Just how I like it.', 'I told you it was hot.', 'And that is why we use tongs.'][i % 6]); if (i % 2 && !last) await standings(ps);
+  }
+  const b = rank(ps, p => p.burn)[0], s = rank(ps, p => p.said)[0]; return [...(b.n ? [[b.p, `Burnt ${b.n} time${b.n > 1 ? 's' : ''}`]] : []), ...(s.n > 2 ? [[s.p, `${s.n} good answers`]] : [])];
+}
+
+// ---------- Close Enough: nearest number wins ----------
+async function closest(ps) {
+  const N = opt.short ? 4 : 7, qs = deal('nums', NUMS, N), nf = v => v.toLocaleString('en-AU', { useGrouping: v >= 10000 || v % 1 !== 0 }); ps.forEach(p => { p.near = 0 });
+  for (let i = 0; i < N; i++) {
+    const last = i === N - 1, x = last ? 2 : 1, [q, truth, unit] = qs[i]; if (last) await card('Last guess', 'Double points', quip('double'));
+    show(`<p class="sub">Question ${i + 1} of ${N}. Closest wins.</p><h2 class="q">${esc(q)}</h2>`); bg(q); const val = s => { const v = parseFloat(String(s).replace(/[, ]/g, '')); return Number.isFinite(v) && Math.abs(v) < 1e12 ? v : null };
+    const got = await ask(ps, () => ({ v: 'text', num: 1, prompt: q, max: 12, ph: unit || 'Your guess' }), 35, { done: 'Locked in', check: (_, s) => val(s) === null ? 'Numbers only.' : '', nag: false }); hush();
+    const g = [...got].map(([p, s]) => ({ p, v: val(s) })).sort((a, b) => a.v - b.v); if (!g.length) { show(`<div class="mid"><h1>${nf(truth)} ${unit}</h1></div>`); await say('Nobody even guessed.'); continue }
+    // position by order, so one wild guess doesn't squash everyone else
+    const marks = [...new Set([...g.map(a => a.v), truth])].sort((a, b) => a - b), pos = v => marks.length === 1 ? 50 : 6 + 88 * marks.indexOf(v) / (marks.length - 1);
+    const draw = st => show(`<h2 class="vs">${esc(q)}</h2><div class="nline"><i></i>${marks.filter(v => st || v !== truth || g.some(a => a.v === v)).map(v => `<div style="left:${pos(v)}%" class="${st && v === truth ? 'tru' : ''}">${g.filter(a => a.v === v).map(a => tag(a.p)).join('')}<b>${nf(v)}</b>${st && v === truth ? `<span>${unit || 'The answer'}</span>` : ''}</div>`).join('')}</div>${st > 1 ? `<div class="who" style="justify-content:center;font-size:2rem">${win.map(w => `${tag(w.p)} +${w.pts}`).join('&nbsp;&nbsp;')}</div>` : ''}`); let win = [];
+    draw(0); await sleep(1600); sfx.drum(1.5); await sleep(1700); draw(1); sfx.slam(); await sleep(1200);
+    const r = rank(g.map(a => a.p), p => -Math.abs(g.find(a => a.p === p).v - truth)); for (const w of r) { const ex = w.n === 0, pts = (([0, 1000, 600, 300][w.place] || 0) + (ex ? 1000 : 0)) * x; w.p.pts += pts; if (w.place === 1) w.p.near++; if (pts) win.push({ p: w.p, pts }) } draw(2); sfx.good();
+    tell(ps, p => { const w = r.find(a => a.p === p); return !w ? 'No guess' : w.n === 0 ? 'Spot on!' : w.place === 1 ? 'Closest!' : 'Close enough?' }, p => `It was ${nf(truth)} ${unit}`); await say(r[0].n === 0 ? `Exactly right, ${r[0].p.name}! That is suspicious.` : `${r[0].p.name} was closest.`); await sleep(1800); if (i % 3 === 2 && !last) await standings(ps);
+  }
+  const b = rank(ps, p => p.near)[0]; return b.n ? [[b.p, `Closest ${b.n} time${b.n > 1 ? 's' : ''}`]] : [];
+}
+
 // ---------- action games, drawn at 1920 x 1080 ----------
 const label = (c, s, x, y, z = 34, f = '#fff', b = '#07323b') => { c.font = `800 ${z}px Figtree`; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = z / 5; c.strokeStyle = b; c.strokeText(s, x, y); c.fillStyle = f; c.fillText(s, x, y) };
 const chips = (c, ps) => ps.forEach((p, i) => { const w = Math.min(190, 1560 / ps.length), x = 60 + i * w; rr(c, x, 28, w - 10, 62, 12, p.color); c.fillStyle = p.ink; c.textAlign = 'left'; c.font = '800 26px Figtree'; c.save(); c.beginPath(); c.rect(x, 28, w - 66, 62); c.clip(); c.fillText(p.name, x + 12, 68); c.restore(); c.textAlign = 'right'; c.font = '34px Shrikhand'; c.fillText(p.pts, x + w - 20, 71) });
@@ -341,14 +421,73 @@ async function sneak(ps, lv, bust) {
   for (const [p, s] of S) if (!s.done) p.pts += Math.round(s.d * 25) * 10;
 }
 
+// ---------- Backyard Cricket: everyone faces the same ball ----------
+async function cricket(ps) {
+  const O = opt.short ? 8 : 14, S = new Map(ps.map(p => [p, { sw: -9, ball: -1, res: null, out: 0, six: 0 }])); ps.forEach(p => { p.in = {}; view(p, { v: 'tap', label: 'Swing!', msg: 'Tap as the ball reaches your bat. Leave the bouncers.' }) });
+  await card('Baz to bowl', '', 'Tap to swing when the ball reaches the bat. If it bounces up over your head, leave it alone.'); ps.forEach(p => { p.in = {} });
+  const BX = 1480, AX = 300, H = 900 / Math.max(4, ps.length), y = i => 165 + H * (i + .5) + (ps.length < 4 ? (4 - ps.length) * H / 2 : 0), pop = pops(); let n = -1, t0 = 0, B = null, clk = 0, gap = 2.2;
+  const next = t => { n++; const k = n < 2 ? 'ok' : shuffle(['ok', 'ok', 'fast', 'slow', 'late', 'bounce', 'fast'])[0], T = { ok: 1.45, fast: .92, slow: 2.3, late: 1.7, bounce: 1.35 }[k]; B = { k, T: T - Math.min(.2, n * .012), at: t + .9 }; S.forEach(s => { s.res = null; s.fly = 0 }); if (n === O - 3) { sfx.alarm(); bg('Last three balls. Double runs!') } };
+  const prog = t => { const u = (t - B.at) / B.T; return B.k === 'late' ? (u < 0 ? 0 : u < .6 ? u * .7 : .42 + (u - .6) * 1.45) : Math.max(0, u) };
+  await loop(600, (dt, t) => {
+    clk = t; if (!B || t > B.at + B.T + gap) { if (n + 1 >= O) return true; next(t); beep(240, .1, 'square', .05) } const x = n >= O - 3 ? 2 : 1, land = B.at + B.T;
+    let i = -1; for (const [p, s] of S) {
+      i++; if (s.fly) s.fly += dt; const out = m => { s.res = { r: 0, m }; s.out++; p.pts = Math.max(0, p.pts - 2); hit(p, '#e13f28', 300); pop.add(BX, y(i) - 24, m, '#fff'); sfx.bad() };
+      if (p.in.b) { const e = t - (p.in.lag || 0) - .03 - land; p.in.b = 0; if (!s.res && t > B.at + .15) { s.sw = t; const a = Math.abs(e);
+        if (B.k === 'bounce') out('Caught!'); else if (a < .32) { const r = a < .065 ? 6 : a < .125 ? 4 : a < .2 ? 2 : 1; s.res = { r }; s.fly = .01; s.dir = e; p.pts += r * x; if (r === 6) s.six++; pop.add(BX - 60, y(i) - 24, r === 6 ? 'Six!' : r === 4 ? 'Four!' : '+' + r, r > 3 ? '#ffcf33' : '#fff'); r > 3 ? sfx.good() : sfx.get(); hit(p, '#ffcf33', 50) } else out('Missed!') } }
+      if (!s.res && t > land + .36) { if (B.k === 'bounce') { s.res = { r: 1 }; p.pts += x; pop.add(BX, y(i) - 24, 'Good leave', '#8bd8ea'); sfx.get() } else out('Bowled!') }
+    }
+  }, c => {
+    c.fillStyle = '#4aa851'; c.fillRect(0, 0, 1920, 1080); c.fillStyle = '#b9743a'; c.fillRect(0, 0, 1920, 112); if (!B) return; const u = prog(clk);
+    [...S].forEach(([p, s], i) => {
+      const Y = y(i), k = Math.min(1, H / 150); rr(c, 160, Y - H * .36, 1530, H * .72, 10, '#d9b878'); c.fillStyle = '#ffffffaa'; c.fillRect(BX - 40, Y - H * .36, 5, H * .72); at(c, 1610, Y, k * .8, s.res && /Bowled|Missed/.test(s.res.m) ? .5 : 0, stumps);
+      const sw = Math.max(0, 1 - (clk - s.sw) * 4); at(c, BX + 58, Y, k * .9, 0, q => face(q, p, { out: s.res?.m })); at(c, BX + 6, Y + 8, k * .85, -.5 + sw * 1.9, q => bat(q));
+      if (clk > B.at && u < 1.25 && !s.fly && !(s.res?.m && u > 1)) { const hgt = B.k === 'bounce' ? (u > .55 ? (u - .55) * H * 1.25 : Math.abs(Math.sin(u * 5.7)) * H * .12) : Math.abs(Math.cos(u * Math.PI * 1.1)) * H * .24; el(c, AX + (BX - AX) * u, Y + 26 * k, 13, 5, '#00000040'); circ(c, AX + (BX - AX) * u, Y + 14 * k - hgt, 15 * Math.max(.7, k), '#a92a18') }
+      if (s.fly && s.fly < 1.3) { const f = s.fly, r = s.res.r; circ(c, BX - f * (300 + r * 190), Y - Math.sin(Math.min(1, f / 1.2) * Math.PI) * r * 34, 15 * k + f * 5, '#a92a18') }
+      label(c, p.name, 1802, Y + 10, Math.min(32, 380 / Math.max(6, p.name.length)));
+    });
+    const wind = Math.max(0, 1 - Math.max(0, B.at - clk) / .9); at(c, 200 + wind * 60, 600, 2.1, 0, q => baz(q, clk * (wind < 1 ? 3 : 1), clk > B.at && clk < B.at + .3)); chips(c, ps); if (n >= O - 3) label(c, 'Double runs', 1740, 84, 44, '#ffcf33'); else label(c, `Ball ${n + 1} of ${O}`, 1740, 82, 40); pop.draw(c);
+  }, false);
+  const a = [...S], s = a.reduce((m, e) => e[1].six > m[1].six ? e : m), o = a.reduce((m, e) => e[1].out > m[1].out ? e : m); return [...(s[1].six ? [[s[0], `${s[1].six} six${s[1].six > 1 ? 'es' : ''}`]] : []), ...(o[1].out > 1 ? [[o[0], `Out ${o[1].out} times`]] : [])];
+}
+
+// ---------- Thong Flick: pull back, aim, let go ----------
+async function flick(ps) {
+  ps.forEach(p => { p.in = {}; view(p, { v: 'flick' }) }); await card('Thongs off', '', 'Pull back on your phone to aim, then let go. Hit the birds. Do not hit the gnomes, they have families.'); ps.forEach(p => { p.in = {} });
+  const S = new Map(ps.map((p, i) => [p, { x: 160 + (i + .5) * 1600 / ps.length, re: 0, hits: 0, gn: 0 }])), sh = [], tg = [], pop = pops(); let clk = 0, sp = 0, dbl = false;
+  const K = { can: [can, 1, 42, 660, 90], gull: [gull, 3, 46, 250, 300], gnome: [gnome, -2, 46, 640, 110], star: [starArt, 5, 48, 400, 420], thief: [c => gull(c, clk * 1.6), 2, 46, 450, 210] };
+  const v0 = (p, m = 1) => [(p.in.ax || 0) * -1100 * m, -Math.abs(Math.max(0, p.in.ay || 0)) * 1750 * m];
+  await loop(80, (dt, t) => {
+    clk = t; if (t > 60 && !dbl) { dbl = true; sfx.alarm(); bg('Double points! Throw everything!') }
+    if ((sp -= dt) < 0 && tg.length < 16) { sp = Math.max(.35, 1 - ps.length * .06); const r = Math.random(), k = r < .4 ? 'can' : r < .6 ? 'thief' : r < .78 ? 'gull' : r < .94 ? 'gnome' : 'star', d = Math.random() < .5 ? 1 : -1; tg.push({ k, d, x: d > 0 ? -70 : 1990, y: K[k][3] + (/can|gnome/.test(k) ? 0 : Math.random() * 130 - 65), v: K[k][4] * (.8 + Math.random() * .5) * (dbl ? 1.25 : 1) }) }
+    for (const [p, s] of S) { s.re = Math.max(0, s.re - dt); if (p.in.b) { p.in.b = 0; if (!s.re && (p.in.ay || 0) > .12) { const [vx, vy] = v0(p); sh.push({ p, x: s.x, y: 930, vx, vy, r: 0 }); s.re = .45; sfx.throw() } p.in.ax = p.in.ay = 0 } }
+    for (const o of tg) o.x += o.v * o.d * dt; for (let i = tg.length; i--;) if (tg[i].x < -90 || tg[i].x > 2010) tg.splice(i, 1);
+    for (let i = sh.length; i--;) { const o = sh[i]; o.vy += 1300 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.r += dt * 13; let gone = o.y > 1120 || o.x < -80 || o.x > 2000;
+      for (let j = tg.length; j-- && !gone;) { const g = tg[j], k = K[g.k]; if (Math.hypot(g.x - o.x, g.y - o.y) < k[2] + 26) { const v = k[1] * (dbl ? 2 : 1); o.p.pts = Math.max(0, o.p.pts + v); const s = S.get(o.p); v > 0 ? s.hits++ : s.gn++; pop.add(g.x, g.y - 30, v > 0 ? '+' + v : 'Poor gnome', v > 0 ? '#ffcf33' : '#fff'); v > 0 ? sfx.get() : sfx.bad(); hit(o.p, v > 0 ? '#ffcf33' : '#e13f28', v > 0 ? 50 : 250); tg.splice(j, 1); gone = true } }
+      if (gone) sh.splice(i, 1) }
+  }, c => {
+    c.fillStyle = dbl ? '#f28a1c' : '#8bd8ea'; c.fillRect(0, 0, 1920, 1080); circ(c, 300, 250, 100, '#ffcf33'); c.fillStyle = '#b9743a'; for (let i = 0; i < 24; i++) c.fillRect(i * 81, 700, 74, 180); c.fillStyle = '#8f5526'; c.fillRect(0, 694, 1920, 16); c.fillStyle = '#3f9b46'; c.fillRect(0, 860, 1920, 220);
+    for (const o of tg) { c.save(); c.translate(o.x, o.y); if (/gull|thief/.test(o.k) && o.d < 0) c.scale(-1, 1); c.scale(1.15, 1.15); o.k === 'gull' ? gull(c, clk * 1.3) : K[o.k][0](c); c.restore() }
+    for (const o of sh) at(c, o.x, o.y, .8, o.r, k => thong(k, o.p.color));
+    for (const [p, s] of S) { if ((p.in.ay || 0) > .05) { let [vx, vy] = v0(p), x = s.x, y = 930; for (let i = 0; i < 9; i++) { x += vx * .055; y += vy * .055; vy += 1300 * .055; circ(c, x, y, 9 - i * .6, '#ffffffdd') } } at(c, s.x, 965, .95, 0, k => face(k, p)); if (!s.re) at(c, s.x + 50, 955, .5, .4, k => thong(k, p.color)); label(c, p.name, s.x, 1052, 30) }
+    if (dbl) label(c, 'Double points', 960, 190, 80); chips(c, ps); pop.draw(c);
+  });
+  const a = [...S], s = a.reduce((m, e) => e[1].hits > m[1].hits ? e : m), g = a.reduce((m, e) => e[1].gn > m[1].gn ? e : m); return [...(s[1].hits ? [[s[0], `${s[1].hits} hits`]] : []), ...(g[1].gn > 1 ? [[g[0], 'Enemy of gnomes']] : [])];
+}
+
 export const GAMES = [
   { id: 'snags', name: 'Burnt Snags', min: 3, c: '#a63312', k: '#fff', bg: '#a63312', run: snags, tag: 'Funniest answer wins', how: 'Two people answer the same silly line. Everyone else votes for the funnier one.' },
+  { id: 'tele', name: 'Bush Telegraph', min: 3, c: '#3f9b46', k: '#fff', bg: '#1d6b3a', run: tele, tag: 'Whispers, with drawing', how: 'Write a silly sentence. The next person draws it, the next describes the drawing, and it all falls apart.' },
+  { id: 'shed', name: 'Shed Tank', min: 3, c: '#f28a1c', k: '#07323b', bg: '#7a4a1e', run: shed, tag: 'Invent it and sell it', how: 'Invent something to fix a silly problem. Draw it, pitch it out loud, and win the most money.' },
   { id: 'trivia', name: 'Aussie Kicks', min: 1, c: '#1f6fc9', k: '#fff', bg: '#174a94', run: trivia, tag: 'Trivia with dirty tricks', how: 'Australian and taekwondo trivia, dirty tricks, and a race to black belt.' },
   { id: 'fib', name: 'Fair Dinkum Fibs', min: 2, c: '#ffcf33', k: '#07323b', bg: '#55307f', run: fib, tag: 'Lie about strange facts', how: 'Finish a strange but true fact with a lie. Then spot the real answer. Score when people fall for yours.' },
   { id: 'prawn', name: 'Odd Prawn Out', min: 3, c: '#8bd8ea', k: '#07323b', bg: '#0c5a8a', run: prawnGame, tag: 'Catch the faker', how: 'Everyone gets a secret instruction except one faker. Do it, look around, and work out who had no idea.' },
   { id: 'sketch', name: 'Fridge Art', min: 3, c: '#e13f28', k: '#fff', bg: '#0a7480', run: sketch, tag: 'Bad drawings, fake titles', how: 'Draw something silly on your phone. Everyone makes up a fake title for it, then guesses the real one.' },
   { id: 'likely', name: 'Who, Me?', min: 3, c: '#f58ab4', k: '#07323b', bg: '#9c2f63', run: likely, tag: 'Votes and the hot seat', how: 'Vote on who is most likely to do it, then prove you know the person in the hot seat.' },
   { id: 'minds', name: 'Great Minds', min: 2, c: '#ffffff', k: '#07323b', bg: '#1d6b3a', run: minds, tag: 'Match without talking', how: 'Type the answer you think everyone else will type. You only score if you match someone.' },
+  { id: 'hot', name: 'Hot Snag', min: 3, c: '#e13f28', k: '#fff', bg: '#8c2416', run: hot, tag: 'Pass it before it blows', how: 'If you have the snag, type an answer to pass it on. No repeats. Everyone else can call rubbish on a bad answer.' },
+  { id: 'close', name: 'Close Enough', min: 2, c: '#ffcf33', k: '#07323b', bg: '#174a94', run: closest, tag: 'Nearest number wins', how: 'Guess the number. You do not have to be right, just closer than everyone else.' },
+  { id: 'cricket', name: 'Backyard Cricket', min: 1, c: '#b9d532', k: '#07323b', bg: '#1d6b3a', run: cricket, tag: 'Baz bowls, you bat', how: 'Tap to swing as the ball reaches your bat. Better timing scores more runs. Leave the bouncers alone.' },
+  { id: 'flick', name: 'Thong Flick', min: 1, c: '#8bd8ea', k: '#07323b', bg: '#0c5a8a', run: flick, tag: 'Fling thongs at seagulls', how: 'Pull back on your phone to aim, then let go. Birds and cans score. Gnomes cost you 2.' },
   { id: 'bombs', name: 'Water Bombs', min: 2, c: '#2f7d36', k: '#fff', bg: '#1d6b3a', run: bombs, tag: 'Backyard battle', how: 'Left thumb runs, right thumb throws. Soak people for points and grab the power-ups.' },
   { id: 'esky', name: 'Esky Catch', min: 1, c: '#f28a1c', k: '#07323b', bg: '#a8500c', run: eskyGame, tag: 'Catch lunch', how: 'Slide your esky to catch lunch. Prawns are worth 2, stars are worth 5. Redbacks cost you 3.' },
   { id: 'pav', name: 'Sneak the Pav', min: 1, c: '#6b3fa0', k: '#fff', bg: '#55307f', run: pavGame, tag: "Don't wake Nan", how: 'Hold to sneak, let go when Nan stirs. If she sees you move, you slide back.' },

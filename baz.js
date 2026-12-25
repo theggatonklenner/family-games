@@ -1,5 +1,5 @@
 // Baz the bin chicken: the host. Voice, captions, music and sound effects.
-import { circ, el, rr, poly, line } from './art.js?v=2';
+import { circ, el, rr, poly, line } from './art.js?v=3';
 const $ = s => document.querySelector(s), INK = '#07323b';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 export const opt = Object.assign({ voice: true, music: true, short: false }, get('bx-opt', {}));

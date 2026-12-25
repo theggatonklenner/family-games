@@ -49,9 +49,9 @@ export function hostNet(code, { onMsg, onStatus }) {
 }
 
 export function joinNet(code, pid, { onMsg, onUp, onDown }) {
-  let send = null, closers = [], last = 0, dead = false, gen = 0, retry;
+  let sentAt = 0, send = null, closers = [], last = 0, dead = false, gen = 0, retry;
   const up = (g, s) => { if (g !== gen || send) return; send = s; last = Date.now(); onUp() };
-  const recv = (g, m) => { if (g !== gen || !m) return; last = Date.now(); if (m.t !== 'pong') onMsg(m) };
+  const recv = (g, m) => { if (g !== gen || !m) return; last = Date.now(); if (m.t !== 'pong') onMsg(m); else if (sentAt) { api.lat = Math.min(.4, (Date.now() - sentAt) / 2000); sentAt = 0 } };
   function connect() {
     closers.forEach(f => { try { f() } catch {} }); closers = [];
     clearTimeout(retry); send = null; const g = ++gen;
@@ -91,7 +91,7 @@ export function joinNet(code, pid, { onMsg, onUp, onDown }) {
   const beat = setInterval(() => {
     if (!send) return;
     if (Date.now() - last > 9000) return lost();
-    api.send({ t: 'ping' });
+    sentAt = Date.now(); api.send({ t: 'ping' });
   }, 2500);
   addEventListener('visibilitychange', () => {
     if (document.hidden || dead) return;
@@ -99,6 +99,7 @@ export function joinNet(code, pid, { onMsg, onUp, onDown }) {
     setTimeout(() => { if (last < at && !document.hidden) lost() }, 2000);
   });
   const api = {
+    lat: 0,
     send: m => { try { send?.({ ...m, pid }) } catch {} },
     stop: () => { dead = true; gen++; clearInterval(beat); clearTimeout(retry); closers.forEach(f => { try { f() } catch {} }) }
   };

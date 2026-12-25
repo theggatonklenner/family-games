@@ -60,3 +60,27 @@ export const ICON = {
   esky: c => { at(c, 0, 34, .95, 0, x => esky(x)); at(c, -40, -36, .55, -.3, mango); at(c, 40, -44, .6, .2, prawn) },
   pav: c => { at(c, 0, 0, 1.4, 0, pav) },
 };
+
+// Drawings made on phones
+const PEN = ['#07323b', '#e13f28', '#ffcf33', '#3f9b46', '#1f8fd6', '#a5632c', '#f58ab4', '#ffffff'];
+export const okArt = a => Array.isArray(a) ? a.slice(0, 600).filter(l => Array.isArray(l?.p) && l.p.length > 1 && l.p.length < 9000 && l.p.every(Number.isFinite)) : [];
+export function paint(c, art) {
+  const x = c.getContext('2d'), k = c.width / 1000; x.lineCap = x.lineJoin = 'round';
+  for (const l of art) { x.strokeStyle = PEN[l.c] || PEN[0]; x.lineWidth = ([9, 24, 70][l.w] || 9) * k; x.beginPath(); for (let i = 0; i + 1 < l.p.length; i += 2) x[i ? 'lineTo' : 'moveTo'](l.p[i] * k, l.p[i + 1] * k); if (l.p.length === 2) x.lineTo(l.p[0] * k + .1, l.p[1] * k); x.stroke() }
+}
+
+export const thongs = c => { for (const x of [-20, 20]) { rr(c, x - 15, -36, 30, 72, 15, '#e13f28'); line(c, [[x - 11, 4], [x, -16], [x + 11, 4]], '#fff', 5) } };
+export const thong = (c, col = '#e13f28') => { rr(c, -15, -36, 30, 72, 15, col); line(c, [[-11, 4], [0, -16], [11, 4]], '#fff', 5) };
+export const can = c => { rr(c, -22, -34, 44, 68, 7, '#dfe9ea'); rr(c, -22, -20, 44, 40, 0, '#3f9b46'); star4(c) }; const star4 = c => { circ(c, 0, 0, 11, '#ffcf33') };
+export const gull = (c, t = 0) => { const f = Math.sin(t * 9) * 26; poly(c, [[-6, -4], [16, -4], [4, -14 - f - 24], [-34, -10 - f]], '#dfe9ea'); el(c, 0, 0, 34, 15, '#fff'); circ(c, 32, -8, 11, '#fff'); poly(c, [[41, -10], [58, -5], [41, -2]], '#f28a1c'); circ(c, 35, -10, 2.6, INK); poly(c, [[-30, -4], [-54, -12], [-50, 6]], '#07323b') };
+export const gnome = c => { rr(c, -22, -4, 44, 46, 14, '#1f6fc9'); circ(c, 0, -10, 19, '#f3c7a5'); poly(c, [[-22, -16], [22, -16], [0, -66]], '#e13f28'); poly(c, [[-18, -6], [18, -6], [0, 28]], '#fff'); circ(c, -6, -13, 2.6, INK); circ(c, 6, -13, 2.6, INK) };
+export const bat = (c, w = 1) => { rr(c, -7, -66, 14, 34, 6, '#07323b'); rr(c, -13 * w, -34, 26 * w, 82, 8, '#e8c48f'); line(c, [[0, -30], [0, 44]], '#c9985a', 3) };
+export const stumps = c => { for (const x of [-16, 0, 16]) rr(c, x - 4, -46, 8, 92, 4, '#e8c48f'); rr(c, -20, -51, 40, 7, 3, '#fff') };
+Object.assign(ICON, {
+  tele: c => { for (const s of [-1, 1]) at(c, s * 54, 10, 1, s * -.2, k => { rr(k, -26, -30, 52, 60, 8, '#dfe9ea'); el(k, 0, -30, 26, 9, '#fff') }); c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.moveTo(-30, 12); c.quadraticCurveTo(0, 50, 30, 12); c.stroke(); bubble(c, 0, -40, .6, '#ffcf33', '?') },
+  shed: c => { rr(c, -58, -18, 116, 66, 4, '#dfe9ea'); poly(c, [[-72, -14], [0, -58], [72, -14]], '#e13f28'); rr(c, -20, 4, 40, 44, 3, INK); at(c, 0, 24, .36, 0, k => { circ(k, 0, -6, 30, '#ffcf33'); rr(k, -14, 20, 28, 22, 5, '#fff') }) },
+  hot: c => { at(c, 0, 14, 1.2, 0, k => snag(k, 1)); line(c, [[66, -10], [78, -30], [70, -44]], INK, 5); at(c, 70, -50, .36, 0, star) },
+  close: c => { circ(c, 0, 0, 52, '#fff'); circ(c, 0, 0, 38, '#e13f28'); circ(c, 0, 0, 24, '#fff'); circ(c, 0, 0, 11, '#e13f28'); line(c, [[14, -12], [66, -48]], INK, 7); poly(c, [[60, -54], [84, -66], [74, -36]], '#ffcf33') },
+  cricket: c => { at(c, 34, 6, 1, 0, stumps); at(c, -18, 6, 1.05, .5, bat); circ(c, -62, -28, 14, '#a92a18'); line(c, [[-68, -36], [-56, -20]], '#fff', 3) },
+  flick: c => { at(c, -34, 16, 1.1, -.6, k => thong(k)); at(c, 46, 12, 1, 0, can); for (const y of [-34, -22]) line(c, [[-10, y], [18, y + 6]], '#fff', 5) }
+});
