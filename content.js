@@ -53,7 +53,30 @@ export const TRIVIA = [
 ["What is the bird nicknamed the 'bin chicken'?","Ibis",["Seagull","Pelican","Cockatoo"]],
 ["What does 'she'll be right' mean?","It will be fine",["She is correct","Turn right","Call Mum"]],
 ["What is a 'servo'?","A petrol station",["A waiter","A robot","A church"]],
-["Which ocean is off Perth's beaches?","Indian Ocean",["Pacific Ocean","Southern Ocean","Arctic Ocean"]]
+["Which ocean is off Perth's beaches?","Indian Ocean",["Pacific Ocean","Southern Ocean","Arctic Ocean"]],
+["In which part of Australia is Uluru?","Northern Territory",["Queensland","South Australia","Western Australia"]],
+["Which is the biggest Australian state?","Western Australia",["Queensland","South Australia","New South Wales"]],
+["Which is the smallest mainland state?","Victoria",["Tasmania","New South Wales","South Australia"]],
+["What are lamingtons coated in?","Chocolate and coconut",["Vegemite and butter","Jam and cream","Caramel and nuts"]],
+["What goes on fairy bread?","Hundreds and thousands",["Icing sugar","Marshmallows","Coconut"]],
+["What sort of animal was Phar Lap?","A horse",["A dog","A camel","A kangaroo"]],
+["What was Ned Kelly's armour made from?","Plough parts",["Saucepans","Railway tracks","Ship anchors"]],
+["In 'Waltzing Matilda', what is a jumbuck?","A sheep",["A kangaroo","A blanket","A policeman"]],
+["How many stars are on the Australian flag?","6",["5","7","8"]],
+["Which state has the Twelve Apostles?","Victoria",["Tasmania","South Australia","Queensland"]],
+["What does a male platypus have on its back legs?","Venomous spurs",["Tiny wings","Suction cups","Extra eyes"]],
+["What breed is Bluey's family?","Heelers",["Kelpies","Poodles","Dingoes"]],
+["Which city does Bluey live in?","Brisbane",["Sydney","Perth","Darwin"]],
+["Which soap made Kylie Minogue famous?","Neighbours",["Home and Away","Blue Heelers","A Country Practice"]],
+["What day of the week is the Melbourne Cup run?","Tuesday",["Saturday","Friday","Monday"]],
+["What is a dunny?","A toilet",["A donkey","A tent","A fool"]],
+["What is a chook?","A chicken",["A chef","A cricket ball","A shed"]],
+["Counting in Korean, what number is 'dul'?","2",["4","6","9"]],
+["What kind of kick is a 'naeryeo chagi'?","Axe kick",["Front kick","Side kick","Jumping kick"]],
+["What kind of kick is a 'dollyo chagi'?","Roundhouse kick",["Front kick","Back kick","Axe kick"]],
+["What shape is the Olympic taekwondo fighting area?","Octagon",["Circle","Square","Triangle"]],
+["In taekwondo, who is the 'sabum'?","The instructor",["The referee","The loser","The newest student"]],
+["How many points is a basic kick to the head worth in Olympic taekwondo?","3",["1","2","6"]]
 ];
 
 // fact with ___, truth, other spellings, house lies
@@ -113,4 +136,51 @@ export const SKETCH = [
 "a dinosaur blowing out candles","a haunted esky","a pirate at the supermarket","a flying lawnmower","a spider knitting socks","a ghost doing the dishes","a cow playing guitar","a mango with muscles",
 "a bin chicken at a wedding","an elephant on a trampoline","a robot making toast","a penguin with sunglasses","a pineapple on holiday","a snail winning a race","the world's worst haircut","a tent in a storm",
 "a vampire at the dentist","a sheep being sheared by a sheep","a llama on the phone","a fish riding a bike","Santa's beard on fire","a cockatoo stealing chips","a koala breaking boards with its head","Santa doing a flying side kick","a turtle late for work","an echidna popping balloons"
+];
+
+// Burnt Snags: two people answer the same line, everyone else picks the funnier one
+export const SNAGS = [
+"The worst thing to hear Santa say as he comes down the chimney","A rejected name for a ninth reindeer","What the prawns say to each other on Christmas morning","The real reason the ham is missing",
+"A terrible thing to write in Nan's Christmas card","The worst present to unwrap in front of everyone","What the dog is really thinking during Christmas lunch","A new Olympic sport only Dads could win",
+"The worst name for a sunscreen","What a magpie would say if it could talk","A bad slogan for a public toilet","The least scary name for a crocodile",
+"The worst thing to find at the bottom of the esky","What Santa does on the 26th of December","A sign you have eaten too much pavlova","The worst advice to give a new lifeguard",
+"The secret ingredient in Uncle's famous potato salad","A bad thing to yell in a quiet library","What wombats talk about at night","The worst theme for a kids' birthday party",
+"A taekwondo move that would never work in real life","The worst thing to shout while breaking a board","What your instructor is really thinking","A new belt colour, and what you did to deserve it",
+"The worst time to do the splits","Something you should never say to a kookaburra","A terrible name for a beach","The next Big Thing on the side of an Australian highway",
+"The worst song to play at a wedding","What the elves complain about at work","A strange thing to bring on a plane","The worst thing to say on a first day at a new job",
+"What seagulls call humans","A rejected flavour of ice cream","A very disappointing superpower","The worst excuse for being late to Christmas lunch",
+"What is really inside a sausage roll","The title of the world's most boring movie","Something you do not want to hear from a pilot","The worst thing to put in a pinata",
+"A bad name for a hairdresser","What Nan is secretly famous for","The worst place to fall asleep","A new road sign Australia badly needs",
+"What fish think fishing is","Something you should not deep fry","The worst thing to say after 'trust me'","A text message you never want to get from Dad",
+"What the Christmas tree is thinking in January","The most Australian way to lose a fight","A terrible new Wiggles song title","What koalas are actually doing for 20 hours a day",
+"The real reason dinosaurs died out","A bad thing to name your boat","The worst superhero sidekick","What the neighbours think is going on in our house right now"
+];
+export const SNAG_FINAL = [
+"Finish the carol: 'On the first day of Christmas, my family gave to me...'","Write the title of a movie about this family","Invent a new Christmas tradition for this family","Write a one-line review of Christmas lunch",
+"What should be written on the time capsule from today?","Give this family a motto","The headline in tomorrow's paper about this Christmas","A new law everyone in this house must follow"
+];
+// Odd Prawn Out: everyone gets the instruction except one person
+export const PRAWN = {
+ hand: ["Put your hand up if you have ever pretended to like a present","Put your hand up if you have peed in a pool","Put your hand up if you have re-gifted something","Put your hand up if you have blamed the dog",
+  "Put your hand up if you have eaten food off the floor this week","Put your hand up if you have cried at a kids' movie","Put your hand up if you sing in the shower","Put your hand up if you have fallen asleep at work or school",
+  "Put your hand up if you have snooped for presents","Put your hand up if you have laughed at the wrong time","Put your hand up if you would eat a witchetty grub","Put your hand up if you have waved back at someone who wasn't waving at you","Put your hand up if you have told a lie today","Put your hand up if you have walked into a glass door"],
+ finger: ["Hold up fingers for how many times you've eaten today","Hold up fingers for how many mangoes you could eat in one go","Hold up fingers for how good a driver you think you are, out of 10","Hold up fingers for how many days in a row you've worn the same undies",
+  "Hold up fingers for how many hours you slept last night","Hold up fingers for how good a dancer you are, out of 10","Hold up fingers for how many cups of coffee or tea you have a day","Hold up fingers for how scared of spiders you are, out of 10",
+  "Hold up fingers for how many push-ups you could do right now","Hold up fingers for how much you like carols, out of 10","Hold up fingers for how many pets you would like to own","Hold up fingers for how many times you've been told off this week"],
+ point: ["Point at whoever takes the longest in the bathroom","Point at whoever would survive longest in the bush","Point at the worst singer in the room","Point at whoever is most likely to win a food fight",
+  "Point at whoever snores the loudest","Point at whoever you would call to help hide a broken vase","Point at the most competitive person here","Point at whoever is on their phone the most",
+  "Point at the best cook in the room","Point at whoever would talk to a stranger for an hour","Point at whoever is most likely to get lost","Point at the person who tells the longest stories"],
+ face: ["Pull the face you make when you bite into something too hot","Pull the face you make when the present is socks","Pull the face you make when a magpie looks at you","Pull the face you make when you step on Lego",
+  "Pull the face you make when someone sings off key","Pull the face you make when the pavlova collapses","Pull the face you make when your phone is on 1 percent","Pull the face you make when you jump in cold water",
+  "Pull the face you make when you smell something bad","Pull the face you make when you win at cards","Pull the face you make when you hear a noise at night","Pull the face you make when someone takes the last prawn"]
+};
+// Hot seat: [option A, option B]
+export const RATHER = [
+["fight one emu-sized duck","fight ten duck-sized emus"],["give up cheese forever","give up chocolate forever"],["live in a treehouse","live on a boat"],["always be ten minutes late","always be an hour early"],
+["only whisper","only shout"],["eat Vegemite with a spoon","eat a raw onion"],["be able to fly","be invisible"],["have no phone for a month","have no dessert for a year"],
+["camp in the rain","fly for 20 hours"],["be the funniest in the room","be the smartest in the room"],["wear thongs all winter","wear ugg boots all summer"],["sing in front of 1,000 people","hold a huntsman spider"],
+["go back to school for a year","work every weekend for a year"],["meet a dinosaur","meet an alien"],["never have to sleep","never have to eat"],["win a gold medal","win a million dollars"],
+["swim with sharks","sleep in a haunted house"],["have a pet kangaroo","have a pet penguin"],["cook every meal","do every dish"],["always say what they think","never speak again"],
+["dance every time they hear music","sing everything they say"],["holiday in the snow","holiday at the beach"],["lose their keys every day","lose their wallet once a year"],["be famous","be a secret genius"],
+["have Christmas every month","have a birthday every month"],["eat only prawns for a week","eat only pavlova for a week"],["do the splits","do a backflip"],["be stuck in a lift with Santa","be stuck in a lift with a seagull"]
 ];

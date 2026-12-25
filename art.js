@@ -47,7 +47,10 @@ export function nan(c, st, t) {  // st: 0 asleep, 1 stirring, 2 awake
   c.restore();
 }
 const bubble = (c, x, y, s, f, t) => at(c, x, y, s, 0, () => { rr(c, -44, -32, 88, 58, 18, f); poly(c, [[-22, 20], [2, 20], [-26, 46]], f); c.fillStyle = INK; c.font = '44px Shrikhand'; c.textAlign = 'center'; c.fillText(t, 0, 13) });
+export const snag = (c, burnt = 1) => { c.save(); c.rotate(-.35); rr(c, -62, -20, 124, 40, 20, burnt ? '#7a3a1e' : '#c9713f'); for (const x of [-34, -10, 14, 38]) line(c, [[x, -13], [x - 9, 13]], burnt ? '#2e1409' : '#8f4526', 7); c.restore() };
 export const ICON = {
+  snags: c => { at(c, -8, 22, 1.15, 0, k => { line(k, [[-70, 30], [70, 30]], '#07323b', 7); for (let x = -56; x < 70; x += 18) line(k, [[x, 22], [x, 38]], '#07323b', 4) }); at(c, -6, 20, 1.1, 0, k => snag(k)); at(c, 10, -20, .95, .1, k => snag(k, 0)); for (const [x, y] of [[-56, -34], [62, -46]]) poly(c, [[x - 10, y + 14], [x + 10, y + 14], [x, y - 16]], '#ffcf33') },
+  prawn: c => { for (const [x, y] of [[-62, 6], [62, 6], [-32, -34], [32, -34]]) at(c, x, y, .62, 0, k => { circ(k, 0, 0, 40, '#8bd8ea'); circ(k, -13, -4, 5, INK); circ(k, 13, -4, 5, INK); line(k, [[-12, 16], [12, 16]], INK, 5) }); at(c, 0, 26, 1, 0, prawn) },
   trivia: c => { bubble(c, -34, 0, 1.15, '#fff', '?'); bubble(c, 52, 14, .85, '#ffcf33', '!') },
   fib: c => { at(c, 0, 14, 1.15, 0, () => { circ(c, 0, 0, 40, '#f3c7a5'); rr(c, 8, -4, 72, 15, 7, '#eab088'); circ(c, 6, -14, 5, INK); circ(c, -18, -14, 5, INK); line(c, [[-14, 22], [10, 20]], INK, 5); hat(c, 0) }) },
   sketch: c => { at(c, 0, 0, 1.25, 0, () => { rr(c, -46, -44, 92, 88, 6, '#fff'); line(c, [[-32, 22], [-12, -14], [4, 14], [16, -2], [32, 22]], '#1f8fd6', 6); circ(c, 20, -22, 9, '#ffcf33'); at(c, 40, 24, 1, .7, () => { rr(c, -7, -50, 14, 60, 0, '#e13f28'); poly(c, [[-7, 10], [7, 10], [0, 26]], '#f3c7a5') }) }) },

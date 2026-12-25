@@ -1,165 +1,210 @@
-import { hostNet, LOCAL } from './net.js';
-import { ICON, HATS } from './art.js';
-import { GAMES } from './games.js';
+import { hostNet, LOCAL } from './net.js?v=2';
+import { ICON, HATS, face } from './art.js?v=2';
+import { sfx, music, speak, hush, quip, opt, saveOpt } from './baz.js?v=2';
+import { GAMES } from './games.js?v=2';
+export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 export const shuffle = a => { a = [...a]; for (let i = a.length; i-- > 1;) { const j = Math.random() * (i + 1) | 0;[a[i], a[j]] = [a[j], a[i]] } return a };
 const stage = $('#stage'), cv = $('#cv'), FAST = +(new URLSearchParams(location.search).get('fast') || 1);
 const COL = [['#e13f28', '#fff'], ['#ffcf33', '#07323b'], ['#1f6fc9', '#fff'], ['#ffffff', '#07323b'], ['#f58ab4', '#07323b'], ['#2f7d36', '#fff'], ['#f28a1c', '#07323b'], ['#6b3fa0', '#fff'], ['#8fe0c8', '#07323b'], ['#7a4a1e', '#fff'], ['#b9d532', '#07323b'], ['#222b2e', '#fff']];
-const MAX = COL.length;
+const MAX = COL.length, HOST = 'Tate';
 
-// ---------- save, so a TV refresh keeps the room ----------
+// ---------- room, kept over a TV refresh ----------
 const load = k => { try { return JSON.parse(sessionStorage.getItem(k)) } catch { return null } };
-const newCode = () => Array.from({ length: 4 }, () => 'BCDFGHJKLMNPRSTVWXZ'[Math.random() * 19 | 0]).join('');
 const saved = load('bx') || {};
-const code = saved.code || newCode();
+const code = saved.code || Array.from({ length: 4 }, () => 'BCDFGHJKLMNPRSTVWXZ'[Math.random() * 19 | 0]).join('');
 export const P = new Map((saved.players || []).map(p => [p.pid, { ...p, on: false, seen: 0, in: {} }]));
 const save = () => { try { sessionStorage.setItem('bx', JSON.stringify({ code, players: [...P.values()].map(({ pid, name, color, ink, hat, cup }) => ({ pid, name, color, ink, hat, cup })) })) } catch {} };
 export const online = () => [...P.values()].filter(p => p.on);
-const captain = () => online()[0];
-
-// ---------- sound ----------
-let ac, mute = false;
-const wake = () => { ac ||= new AudioContext(); ac.resume() };
-addEventListener('pointerdown', wake); addEventListener('keydown', wake);
-export function beep(f, d = .12, type = 'triangle', v = .15, when = 0, to) {
-  if (!ac || mute || ac.state !== 'running') return; const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
-  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d);
-}
-export const sfx = {
-  join: () => [523, 659, 784].forEach((f, i) => beep(f, .15, 'triangle', .15, i * .08)), in: () => beep(880, .08), tick: () => beep(1200, .04, 'square', .05),
-  good: () => [659, 880].forEach((f, i) => beep(f, .16, 'triangle', .16, i * .09)), bad: () => beep(220, .3, 'sawtooth', .1, 0, 90),
-  splash: () => beep(700, .22, 'sawtooth', .1, 0, 80), throw: () => beep(300, .12, 'sine', .14, 0, 700), get: () => beep(1000, .07, 'triangle', .1, 0, 1500),
-  win: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => beep(f, .22, 'triangle', .18, i * .13)), snore: () => beep(90, .7, 'sawtooth', .06, 0, 60), alarm: () => { beep(500, .1, 'square', .1); beep(750, .25, 'square', .1, .1) }
-};
+// The host is one phone: the first to join as Tate, remembered on this computer
+let vip = null; try { vip = localStorage.getItem('bx-vip') } catch {}
+const setVip = id => { vip = id; try { localStorage.setItem('bx-vip', id) } catch {}; P.forEach(p => { you(p); remote(p) }); line(); if (!game) lobbyViews() };
+const boss = () => { const p = P.get(vip); return p?.on ? p : null };
 
 // ---------- phones ----------
-let qn = 0, pending = null, game = null;       // game: the running one, null in the lobby
+let qn = 0, pending = null, game = null, paused = false;
 const net = hostNet(code, {
   onStatus: s => $('#st').textContent = s.direct || s.relay ? '' : 'Connecting to the internet',
   onMsg(pid, m) {
     let p = P.get(pid);
     if (m.t === 'join') {
-      const name = String(m.name || '').trim().slice(0, 12) || 'Mystery';
+      const name = String(m.name || '').trim().slice(0, 12) || 'Mystery', fresh = !p;
       if (!p) {
         if (P.size >= MAX) { const old = [...P.values()].find(x => !x.on && !game); if (!old) return net.send(pid, { t: 'full' }); P.delete(old.pid) }
         const used = [...P.values()].map(x => x.color), c = COL.find(x => !used.includes(x[0]));
         p = { pid, color: c[0], ink: c[1], hat: P.size % HATS, cup: 0, in: {} }; P.set(pid, p); sfx.join();
       }
-      const re = p.on || p.view; p.name = name; p.on = true; p.seen = Date.now(); save(); you(p); line();
-      if (!game) lobbyViews(); else view(p, p.view || { v: 'wait', title: 'Game on', msg: "You're in the next one." }, re);
-      if (!game && stage.dataset.s === 'lobby') cards();
+      const re = p.on || p.view; p.name = name; p.on = true; p.seen = Date.now();
+      if (name.toLowerCase() === HOST.toLowerCase() && !P.has(vip)) { vip = pid; try { localStorage.setItem('bx-vip', pid) } catch {} }
+      save(); you(p); remote(p); line();
+      if (!game) { lobbyViews(); cards(); if (fresh) speak(quip(pid === vip ? 'boss' : 'joined', name)) } else view(p, p.view || { v: 'wait', title: 'Game on', msg: "You're in the next one." }, re);
       return;
     }
     if (!p) return m.t !== 'ping' ? 0 : net.send(pid, { t: 'gone' });
-    p.seen = Date.now(); if (!p.on) { p.on = true; line(); if (!game) lobbyViews() }
+    p.seen = Date.now(); if (!p.on) { p.on = true; line(); if (!game) { lobbyViews(); cards() } }
     if (m.t === 'ping') net.send(pid, { t: 'pong' });
     if (m.t === 'in') Object.assign(p.in, num(m));
-    if (m.t === 'ans' || m.t === 'draft') pending?.take(p, m);
-    if (m.t === 'next' && pending?.next) pending.next();
-    if (m.t === 'pick' && !game && p === captain()) play(m.g);
+    if (m.t === 'ans' || m.t === 'draft') paused ? net.send(pid, { t: 'err', m: 'The game is paused.' }) : pending?.take(p, m);
+    if (m.t === 'like') pending?.like?.(p, m.a) || likes?.(p, m.a);
+    if (m.t === 'hat' && !game) { p.hat = (p.hat + 1) % HATS; you(p); save() }
+    if (pid === vip) {
+      if (m.t === 'next' && pending?.next) pending.next(m.a);
+      if (m.t === 'pick' && !game) play(m.g);
+      if (m.t === 'vip') command(m.c, m.a);
+    }
   }
 });
 const num = m => { const o = {}; for (const k of ['x', 'sx', 'sy', 'h', 'b']) if (Number.isFinite(m[k])) o[k] = Math.max(-1, Math.min(1, m[k])); return o };
-const you = p => net.send(p.pid, { t: 'you', name: p.name, color: p.color, ink: p.ink, cup: p.cup });
+const you = p => net.send(p.pid, { t: 'you', name: p.name, color: p.color, ink: p.ink, hat: p.hat, cup: p.cup, vip: p.pid === vip });
+const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game, paused, ...opt, ps: [...P.values()].filter(x => x !== p).map(x => ({ id: x.pid, n: x.name })) });
+const remotes = () => { const b = boss(); b && remote(b) };
 export const view = (p, v, again = false) => { p.view = v; net.send(p.pid, { t: 'view', v, again: !!again }) };
 export const hit = (p, c, ms) => net.send(p.pid, { t: 'hit', c, ms });
 setInterval(() => { let ch = 0; for (const p of P.values()) if (p.on && Date.now() - p.seen > 9000) { p.on = false; ch = 1 } if (ch) { line(); if (!game) { lobbyViews(); cards() } pending?.check?.() } }, 1500);
+function command(c, a) {
+  if (c === 'skip') skip(); if (c === 'quit') quit(); if (c === 'pause') pause(); if (c === 'time') pending?.more?.();
+  if (['voice', 'music', 'short'].includes(c)) { opt[c] = !opt[c]; saveOpt(); if (c === 'voice' && !opt.voice) speechSynthesis?.cancel(); labels() }
+  if (c === 'kick' && a !== vip) kick(a);
+  remotes();
+}
 
 // ---------- game engine ----------
 const QUIT = Symbol('quit');
-const guard = g => { if (g.dead) throw QUIT };
-export const sleep = ms => new Promise((ok, no) => { const g = game, t = setTimeout(end, ms / FAST); function end() { clearTimeout(t); g.wake = null; g.dead ? no(QUIT) : ok() } g.wake = end });
+/** Wait until test() is true or ms pass. Pausing stops the clock; skipping ends it. */
+const until = (test, ms) => new Promise((ok, no) => {
+  const g = game; let t = 0, was = Date.now();
+  const end = () => { clearInterval(iv); g.wake = null; g.dead ? no(QUIT) : ok() };
+  const iv = setInterval(() => { const n = Date.now(); if (!paused) t += (n - was) * FAST; was = n; if (g.dead || t >= ms || test()) end() }, 40); g.wake = () => { hush(); end() };
+});
+export const sleep = ms => until(() => false, ms);
+/** Baz says it, in a bubble unless it is already on screen, and we wait for him. */
+export const say = async (text, bubble = true) => { const s = speak(text, bubble); await until(s.done, s.est * 2.2); if (bubble) hush() };
+export const bg = (text, bubble = false) => { speak(text, bubble) };      // talk without waiting
 const clock = s => { const c = $('#clock'); c.hidden = s == null; if (s != null) { c.textContent = Math.ceil(s); c.classList.toggle('low', s <= 5) } };
+let likes = null;
 /** Ask some players something at once. viewOf(p) -> phone view. Resolves Map(player -> answer). */
-export function ask(ps, viewOf, secs, { check, done = 'Got it', msg = 'Eyes on the TV.', next } = {}) {
+export function ask(ps, viewOf, secs, { check, done = 'Got it', msg = 'Eyes on the TV.', next, after, like, tune = 'think', nag = true } = {}) {
   return new Promise((ok, no) => {
-    const g = game, q = ++qn, got = new Map(), draft = new Map(), t0 = Date.now(); let last = 99;
-    const end = () => { clearInterval(iv); pending = null; g.wake = null; clock(null); line(); if (g.dead) return no(QUIT); for (const [p, a] of draft) if (!got.has(p)) got.set(p, a); for (const p of ps) if (!got.has(p) || next) view(p, { v: 'wait', title: 'Look up', msg }); ok(got) };
-    const all = () => { if (ps.every(p => got.has(p) || !p.on)) end() };
+    const g = game, q = ++qn, got = new Map(), draft = new Map(); let last = 99, left = secs, was = Date.now(), nagged = !nag; if (tune) music(tune);
+    const end = a => { clearInterval(iv); pending = null; g.wake = null; clock(null); line(); if (tune) music(null); if (g.dead) return no(QUIT); for (const [p, d] of draft) if (!got.has(p)) got.set(p, d); if (!after) for (const p of ps) if (!got.has(p) || next) view(p, { v: 'wait', title: 'Look up', msg }); got.next = a; ok(got) };
+    const all = () => { if (!next && ps.every(p => got.has(p) || !p.on)) end() };
     pending = {
-      check: all, next: next && end,
+      check: all, next: next && end, more: () => { left += 20; sfx.power() }, like: (p, a) => (like?.(p, a), !!like),
       take(p, m) {
         if (m.q !== q || !ps.includes(p) || got.has(p)) return;
         if (m.t === 'draft') return void draft.set(p, m.a);
         const e = check?.(p, m.a); if (e) return net.send(p.pid, { t: 'err', m: e });
-        got.set(p, m.a); sfx.in(); view(p, { v: 'wait', title: done, msg }); line(new Set(got.keys())); all();
+        got.set(p, m.a); sfx.in(); view(p, after?.(p, m.a) || { v: 'wait', title: done, msg }); line(new Set(got.keys())); all();
       }
     };
     for (const p of ps) view(p, { ...viewOf(p), q });
-    const iv = setInterval(() => { const s = secs - (Date.now() - t0) / 1000 * FAST; clock(Math.max(0, s)); if (s <= 5 && Math.ceil(s) < last) { last = Math.ceil(s); sfx.tick() } if (s <= 0) end() }, 200);
-    g.wake = end;
+    const iv = setInterval(() => {
+      const n = Date.now(); if (!paused) left -= (n - was) / 1000 * FAST; was = n; clock(Math.max(0, left));
+      if (!nagged && left < secs * .3 && left > 6 && secs >= 40) { nagged = true; speak(quip('wait')); setTimeout(() => nagged === true && hush(), 4500) }
+      if (left <= 5 && Math.ceil(left) < last) { last = Math.ceil(left); sfx.tick() } if (left <= 0) end();
+    }, 100);
+    g.wake = end; all();
   });
 }
 /** Real-time canvas game. step(dt, t) returns true to finish early. */
 export function loop(secs, step, draw) {
   return new Promise((ok, no) => {
-    const g = game, c = cv.getContext('2d'); let t = 0, was = performance.now(); cv.hidden = false; $('#line').hidden = true; g.wake = () => { t = 1e9 };
+    const g = game, c = cv.getContext('2d'); let t = 0, was = performance.now(); cv.hidden = false; $('#top').hidden = true; g.wake = () => { t = 1e9 }; music('action');
     (function f(now) {
-      const dt = Math.min(.05, Math.max(0, (now - was) / 1000)) * FAST; was = now; t += dt;
+      const dt = paused ? 0 : Math.min(.05, Math.max(0, (now - was) / 1000)) * FAST; was = now; t += dt;
       const over = t >= secs || step(dt, t);
       c.setTransform(1, 0, 0, 1, 0, 0); draw(c, Math.min(t, secs)); clock(Math.max(0, secs - t));
-      if (g.dead || over) { g.wake = null; clock(null); cv.hidden = true; $('#line').hidden = false; return g.dead ? no(QUIT) : ok() }
+      if (g.dead || over) { g.wake = null; clock(null); cv.hidden = true; $('#top').hidden = false; music(null); return g.dead ? no(QUIT) : ok() }
       requestAnimationFrame(f);
     })(was);
   });
 }
-export const show = html => { stage.dataset.s = 'game'; stage.innerHTML = html };
-export const tag = p => `<span class="tag" style="--c:${p.color};--k:${p.ink}">${esc(p.name)}</span>`;
+const mugs = () => stage.querySelectorAll('canvas.mug').forEach(c => { const p = P.get(c.dataset.p), x = c.getContext('2d'); if (!p) return; x.setTransform(1, 0, 0, 1, 64, 82); x.clearRect(-64, -82, 128, 128); x.scale(.86, .86); face(x, p, { out: c.dataset.out }) });
+export const mug = (p, cls = '', out = '') => `<canvas class="mug ${cls}" width="128" height="128" data-p="${esc(p.pid)}" ${out ? 'data-out="1"' : ''}></canvas>`;
+export const show = html => { stage.dataset.s = 'game'; stage.innerHTML = html; mugs() };
+export const tag = p => `<span class="tag" style="--c:${p.color};--k:${p.ink}">${mug(p)}${esc(p.name)}</span>`;
 export const tell = (ps, title, msg = '') => ps.forEach(p => view(p, { v: 'wait', title: typeof title === 'function' ? title(p) : title, msg: typeof msg === 'function' ? msg(p) : msg }));
-const board = (rows, f) => `<div class="board ${rows.length > 7 ? 'tight' : ''}">${rows.map(r => `<div style="--c:${r.p.color};--k:${r.p.ink}"><span class="d">${r.place}</span><span>${esc(r.p.name)}</span>${f(r)}</div>`).join('')}</div>`;
+/** Full-screen title slam between rounds */
+export async function card(big, small = '', line) { sfx.whoosh(); const w = $('#wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); await sleep(280); show(`<div class="mid slam"><h1>${big}</h1>${small ? `<p>${small}</p>` : ''}</div>`); sfx.slam(); if (line) await say(line); else await sleep(1700) }
 export function rank(ps, val) { const s = [...ps].sort((a, b) => val(b) - val(a)); return s.map(p => ({ p, n: val(p), place: 1 + s.findIndex(x => val(x) === val(p)) })) }
-export async function standings(ps, title = 'Scores so far') { show(`<h2 class="q" style="margin:0 auto">${title}</h2>${board(rank(ps, p => p.pts), r => `<em></em><span>${r.n}</span>`)}`); await sleep(4500) }
+/** Scoreboard: starts in the old order, counts up, then everyone slides to their new spot */
+export async function standings(ps, line = quip('scores')) {
+  const old = rank(ps, p => p.was || 0), now = rank(ps, p => p.pts), H = ps.length > 8 ? 3.1 : ps.length > 6 ? 4 : 4.9;
+  show(`<div class="race" style="height:${H * ps.length}rem;--h:${H - .5}rem">${old.map((r, i) => `<div data-p="${esc(r.p.pid)}" style="--c:${r.p.color};--k:${r.p.ink};top:${i * H}rem">${mug(r.p)}<span>${esc(r.p.name)}</span><b>${r.n}</b></div>`).join('')}</div>`);
+  bg(line, true); await sleep(1300); const el = p => [...stage.querySelectorAll('.race>div')].find(d => d.dataset.p === p.pid);
+  for (let i = 1; i <= 20; i++) { for (const p of ps) el(p).lastChild.textContent = Math.round((p.was || 0) + (p.pts - (p.was || 0)) * i / 20); if (i % 3 === 0) sfx.tick(); await sleep(45) }
+  now.forEach((r, i) => el(r.p).style.top = i * H + 'rem'); sfx.whoosh(); ps.forEach(p => p.was = p.pts); await sleep(3000); hush();
+}
+let conf = []; const cc = $('#conf').getContext('2d');
+export const party = (n = 160) => { for (let i = 0; i < n; i++) conf.push({ x: Math.random() * 960, y: -20 - Math.random() * 300, v: 90 + Math.random() * 160, w: Math.random() * 6, c: COL[i % 8][0], s: 6 + Math.random() * 8 }); if (conf.length === n) requestAnimationFrame(fall) };
+let ft = 0; const fall = n => { const dt = Math.min(.05, (n - ft) / 1000); ft = n; cc.setTransform(1, 0, 0, 1, 0, 0); cc.clearRect(0, 0, 960, 540); conf = conf.filter(o => o.y < 560); for (const o of conf) { o.y += o.v * dt; o.w += dt * 5; cc.setTransform(Math.cos(o.w), Math.sin(o.w), -Math.sin(o.w) * .4, Math.cos(o.w) * .4, o.x + Math.sin(o.w) * 12, o.y); cc.fillStyle = o.c; cc.fillRect(-o.s / 2, -o.s / 2, o.s, o.s) } if (conf.length) requestAnimationFrame(fall) };
 
+const heard = new Set(); let again = null;
 async function play(id) {
   const G = GAMES.find(x => x.id === id), ps = online(); if (game || !G || ps.length < G.min) return;
-  const g = game = { dead: false }; ps.forEach(p => { p.pts = 0; p.in = {} });
-  $('#bskip').hidden = $('#bquit').hidden = false;
+  const g = game = { dead: false }; paused = false; again = null; ps.forEach(p => { p.pts = p.was = p.laughs = 0; p.in = {} }); document.body.style.setProperty('--pool', G.bg);
+  $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = false; $('#tm').hidden = true; remotes(); music(null); hush();
+  likes = (p, i) => {};
   try {
-    show(`<div class="mid"><h1>${G.name}</h1><p>${G.how}</p></div>`);
-    await ask(ps, () => ({ v: 'ready', title: G.name, how: G.how }), 30, { done: 'Ready', msg: 'Waiting for everyone.' });
-    await G.run(ps);
-    const r = rank(ps, p => p.pts), low = !r.some(x => x.n > 0);
-    r.forEach(x => { x.cup = low ? 0 : [0, 5, 3, 2][x.place] || 1; x.p.cup += x.cup; you(x.p) }); save(); line(); sfx.win();
-    const w = r.filter(x => x.place === 1);
-    show(`<h1 class="q" style="margin:0 auto;font-size:4.6rem">${low ? 'Nobody scored!' : w.length > 2 ? "It's a tie!" : w.map(x => esc(x.p.name)).join(' and ') + (w.length > 1 ? ' win!' : ' wins!')}</h1>${board(r, x => `<span>${x.n}</span><em>+${x.cup} cup</em>`)}<p class="sub">Press Next on ${esc(captain()?.name || 'a phone')}'s phone, or space on the computer.</p>`);
-    const cap = captain();
-    await ask(ps, p => { const x = r.find(y => y.p === p); return { v: 'next', title: x.place === 1 && !low ? 'You won!' : `You came ${['', '1st', '2nd', '3rd'][x.place] || x.place + 'th'}`, msg: `${x.n} points, +${x.cup} for the cup.`, btn: p === cap ? 'Next game' : '' } }, 90, { next: true });
-  } catch (e) { if (e !== QUIT) console.error(e) }
-  pending = null; clock(null); cv.hidden = true; $('#line').hidden = false; game = null; lobby();
+    show(`<div class="mid slam title"><canvas id="art" width="440" height="340"></canvas><h1>${G.name}</h1><p>${G.how}</p></div>`); { const c = $('#art').getContext('2d'); c.translate(220, 176); c.scale(2.2, 2.2); ICON[G.id](c) }
+    sfx.slam(); if (!heard.has(id)) { heard.add(id); bg(`${G.name}. ${G.how}`) } else bg(`${G.name}. You know how this works.`);
+    await ask(ps, () => ({ v: 'ready', title: G.name, how: G.how }), 40, { done: 'Ready', msg: 'Waiting for everyone.', tune: 'lobby', nag: false }); hush();
+    const awards = await G.run(ps) || []; const lol = rank(ps, p => p.laughs)[0]; if (lol?.n > 1) awards.push([lol.p, 'Biggest laughs']);
+    await finale(ps, awards);
+  } catch (e) { if (e !== QUIT) { console.error(e) } }
+  pending = null; clock(null); hush(); cv.hidden = true; $('#top').hidden = false; game = null; paused = false; $('#paused').hidden = true; document.body.style.removeProperty('--pool'); lobby();
+  if (again) play(id);
+}
+async function finale(ps, awards) {
+  const r = rank(ps, p => p.pts), low = !(r[0].n > 0); music(null);
+  await card('Final scores'); const pod = r.slice(0, 3), order = pod.length > 2 ? [1, 0, 2] : pod.length > 1 ? [1, 0] : [0];
+  const draw = n => show(`<div class="podium">${order.map(i => { const x = pod[i], on = pod.length - i <= n; return `<div class="${on ? 'on' : ''}" style="--c:${x.p.color};--k:${x.p.ink};--ht:${[21, 15, 10.5][x.place - 1] || 10.5}rem">${mug(x.p, 'big')}<b>${esc(x.p.name)}</b><i><span class="d">${x.place}</span>${x.n}</i></div>` }).join('')}</div>`);
+  for (let n = 1; n <= pod.length; n++) { sfx.drum(n === pod.length ? 1.7 : .7); await sleep(n === pod.length ? 1900 : 900); draw(n); sfx.slam() }
+  r.forEach(x => { x.cup = low ? 0 : [0, 5, 3, 2][x.place] || 1; x.p.cup += x.cup; you(x.p) }); save(); line();
+  const w = r.filter(x => x.place === 1); if (!low) { sfx.win(); party() } tell(ps, p => !low && w.some(x => x.p === p) ? 'You won!' : 'Good game');
+  await say(low ? quip('zero') : w.length > 1 ? quip('ties') : quip('win', w[0].p.name));
+  const b = boss();
+  show(`<div class="end"><div class="board ${r.length > 7 ? 'tight' : ''}">${r.map(x => `<div style="--c:${x.p.color};--k:${x.p.ink}"><span class="d">${x.place}</span><span>${esc(x.p.name)}</span><span>${x.n}</span><em>+${x.cup} cup</em></div>`).join('')}</div>${awards.length ? `<div class="aw">${awards.slice(0, 4).map(a => `<div>${mug(a[0], 'mid2')}<span><b>${esc(a[1])}</b>${esc(a[0].name)}</span></div>`).join('')}</div>` : ''}</div><p class="sub">${b ? `${esc(b.name)}, what's next? Check your phone.` : 'Press space on the computer for the next game.'}</p>`);
+  const got = await ask(ps, p => { const x = r.find(y => y.p === p); return { v: 'next', title: x.place === 1 && !low ? 'You won!' : `You came ${['', '1st', '2nd', '3rd'][x.place] || x.place + 'th'}`, msg: `${x.n} points, +${x.cup} for the cup.`, btn: p === b ? [['again', 'Play it again'], ['menu', 'Pick another game']] : [] } }, 120, { next: true, tune: 'lobby', nag: false });
+  if (got.next === 'again') again = 1;
 }
 
 // ---------- lobby ----------
 function line(done) {
-  const n = [...P.values()];
-  $('#line').innerHTML = n.map(p => `<button class="towel ${p.on ? '' : 'off'} ${done?.has(p) ? 'done' : ''}" data-pid="${esc(p.pid)}" title="Click to remove" style="--c:${p.color};--k:${p.ink}">${esc(p.name)}<small>${done?.has(p) ? 'In' : p.on ? p.cup + ' cup' : 'Away'}</small><i></i></button>`).join('');
+  $('#line').innerHTML = [...P.values()].map(p => `<button class="towel ${p.on ? '' : 'off'} ${done?.has(p) ? 'done' : ''}" data-pid="${esc(p.pid)}" title="Host and remove options" style="--c:${p.color};--k:${p.ink}${p.name.length > 9 && !p.name.includes(' ') ? ';font-size:1.2rem' : ''}">${p.pid === vip ? '<u>Host</u>' : ''}${esc(p.name)}<small>${done?.has(p) ? 'In' : p.on ? p.cup + ' cup' : 'Away'}</small><i></i></button>`).join('');
 }
-$('#line').onclick = e => { const b = e.target.closest('.towel'); if (!b || game) return; const id = b.dataset.pid; net.send(id, { t: 'gone' }); P.delete(id); save(); line(); lobbyViews(); cards() };
+const kick = id => { if (!P.has(id)) return; net.send(id, { t: 'gone' }); const p = P.get(id); p.on = false; if (!game) P.delete(id); save(); line(); pending?.check?.(); if (!game) { lobbyViews(); cards() } };
+$('#line').onclick = e => {
+  const b = e.target.closest('.towel'), t = $('#tm'); if (!b || game) return; const id = b.dataset.pid, r = b.getBoundingClientRect();
+  t.hidden = false; t.style.left = r.left + 'px'; t.style.top = r.bottom + 4 + 'px'; t.innerHTML = '<button>Make host</button><button>Remove</button>'; const [h, k] = t.children; h.onclick = () => { setVip(id); t.hidden = true }; k.onclick = () => { kick(id); t.hidden = true }; e.stopPropagation();
+};
+addEventListener('click', e => { if (!e.target.closest('#tm')) $('#tm').hidden = true });
 function lobbyViews() {
-  const n = online().length, cap = captain();
-  for (const p of online()) view(p, { v: 'menu', captain: p === cap, capName: cap.name, games: p === cap ? GAMES.map(g => ({ id: g.id, name: g.name, tag: g.tag, min: g.min, ok: n >= g.min })) : [] });
+  const n = online().length; for (const p of online()) view(p, { v: 'menu', boss: p.pid === vip, bossName: boss()?.name || HOST, games: p.pid === vip ? GAMES.map(g => ({ id: g.id, name: g.name, tag: g.tag, min: g.min, c: g.c, k: g.k, ok: n >= g.min })) : [] }); remotes();
 }
 function cards() {
   const n = online().length, box = $('.games'); if (!box) return;
   box.querySelectorAll('button').forEach((b, i) => { const g = GAMES[i]; b.disabled = n < g.min; b.querySelector('small').textContent = n < g.min ? `Needs ${g.min} player${g.min > 1 ? 's' : ''}` : g.tag });
 }
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); if (LOCAL) url.search = 'local';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=2';
 function lobby() {
-  $('#bskip').hidden = $('#bquit').hidden = true; stage.dataset.s = 'lobby';
+  $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();
   stage.innerHTML = `<div class="lobby"><section class="join"><h1>Backyard Christmas</h1><div class="qr">${q.createSvgTag({ scalable: true, margin: 0 })}<div><p>Scan to join, or use code</p><div class="code">${code}</div></div></div><p class="url">${esc(url.host + url.pathname)}</p></section>
   <section class="games">${GAMES.map(g => `<button data-g="${g.id}" style="--c:${g.c};--k:${g.k}"><canvas width="220" height="170"></canvas><b>${g.name}</b><small></small></button>`).join('')}</section></div>`;
   stage.querySelectorAll('.games button').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.translate(110, 88); c.scale(1.12, 1.12); ICON[b.dataset.g](c); b.onclick = () => play(b.dataset.g) });
-  cards(); line(); lobbyViews();
+  cards(); line(); lobbyViews(); labels();
 }
-const skip = () => game?.wake?.();
-const quit = () => { if (game) { game.dead = true; game.wake?.() } };
+const skip = () => game && !paused && game.wake?.();
+const quit = () => { if (game) { game.dead = true; paused = false; game.wake?.() } };
+const pause = () => { if (!game) return; paused = !paused; $('#paused').hidden = !paused; music.was = paused; if (paused) hush(); remotes() };
 const full = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
-const snd = () => { mute = !mute; $('#bmute').textContent = mute ? 'Sound off' : 'Sound on' };
-$('#bskip').onclick = skip; $('#bquit').onclick = quit; $('#bfull').onclick = full; $('#bmute').onclick = snd;
+const labels = () => { $('#bvoice').textContent = opt.voice ? 'Voice on' : 'Voice off'; $('#bmusic').textContent = opt.music ? 'Music on' : 'Music off' };
+$('#bskip').onclick = skip; $('#bquit').onclick = quit; $('#bpause').onclick = pause; $('#bfull').onclick = full; $('#bvoice').onclick = () => command('voice'); $('#bmusic').onclick = () => command('music');
 document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => b.blur()));
-addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && game) { e.preventDefault(); skip() } if (e.key === 'f') full(); if (e.key === 'm') snd() });
+addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && game) { e.preventDefault(); skip() } if (e.key === 'f') full(); if (e.key === 'p') pause() });
+let hi = false; addEventListener('pointerdown', () => { if (!hi && !game) { hi = true; setTimeout(() => speak(quip('hello')), 300) } });
 let moved = 0; addEventListener('pointermove', () => { moved = Date.now(); $('#nav').classList.remove('hide') });
 setInterval(() => $('#nav').classList.toggle('hide', !!game && Date.now() - moved > 3000), 500);
 const lock = () => navigator.wakeLock?.request('screen').catch(() => {}); lock(); document.addEventListener('visibilitychange', () => !document.hidden && lock());

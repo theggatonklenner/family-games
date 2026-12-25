@@ -1,6 +1,9 @@
-import { TRIVIA, FIBS, MINDS, LIKELY, SKETCH } from './content.js';
-import { ask, sleep, show, tell, tag, esc, shuffle, standings, loop, sfx, hit, view } from './tv.js';
-import { at, circ, el, rr, line, poly, present, prawn, mango, star, spider, esky, balloon, pav, face, nan } from './art.js';
+import { TRIVIA, FIBS, MINDS, LIKELY, SKETCH, SNAGS, SNAG_FINAL, PRAWN, RATHER } from './content.js?v=2';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, music, quip, opt, party, hit, view } from './tv.js?v=2';
+import { hush } from './baz.js?v=2';
+import { at, circ, el, rr, line, poly, present, prawn, mango, star, spider, esky, balloon, pav, face, nan } from './art.js?v=2';
+const thongs = c => { for (const x of [-20, 20]) { rr(c, x - 15, -36, 30, 72, 15, '#e13f28'); line(c, [[x - 11, 4], [x, -16], [x + 11, 4]], '#fff', 5) } };
+const gumboot = c => { circ(c, 0, 0, 46, '#fff'); at(c, 0, 2, .55, 0, k => esky(k, '#1f6fc9')); label(c, '+', 32, -18, 40, '#ffcf33') };
 
 const LET = [['#e13f28', '#fff'], ['#ffcf33', '#07323b'], ['#1f6fc9', '#fff'], ['#2f7d36', '#fff']];
 // Deal without repeats until a list runs out, even across refreshes
@@ -19,73 +22,111 @@ function near(a, b) {   // allow a typo in longer words
 }
 const text = (s, n = 45) => String(s).replace(/\s+/g, ' ').trim().slice(0, n);
 
+
+const BELT = [['White', '#ffffff'], ['Yellow', '#ffcf33'], ['Green', '#3f9b46'], ['Blue', '#1f6fc9'], ['Red', '#e13f28'], ['Black', '#111111']];
+const SAB = { vegemite: ['Vegemite smear', 'They have to wipe the Vegemite off first'], flip: ['Down Under', 'Their phone goes upside down'], tiny: ['Ant writing', 'Their answers go tiny'], swim: ['Rip current', 'Their answers float around'], gull: ['Seagull raid', 'A seagull steals their letters'] };
+const steal = s => [...s].map(c => /[a-z]/i.test(c) && Math.random() < .5 ? '_' : c).join('');
 async function trivia(ps) {
-  const qs = deal('trivia', TRIVIA, 10);
-  for (let i = 0; i < qs.length; i++) {
-    const [q, right, wrong] = qs[i], opts = shuffle([right, ...wrong]);
-    const grid = f => `<div class="grid">${opts.map((o, j) => `<div class="a ${f ? (o === right ? 'yes' : 'no') : ''}" style="--c:${LET[j][0]};--k:${LET[j][1]}">${esc(o)}${f ? `<span class="who">${f(j)}</span>` : ''}</div>`).join('')}</div>`;
-    const head = `<p class="sub">Question ${i + 1} of ${qs.length}</p><h2 class="q">${esc(q)}</h2>`;
-    show(head + grid()); const t0 = Date.now(), when = new Map();
-    const a = await ask(ps, () => ({ v: 'choice', prompt: q, opts: opts.map((o, j) => ({ id: j, label: o, c: LET[j][0], k: LET[j][1] })) }), 20, { check: p => { when.set(p, Date.now() - t0) } });
-    let any = 0; for (const [p, j] of a) if (opts[j] === right) { p.pts += 500 + Math.round(Math.max(0, 1 - when.get(p) / 20000) * 50) * 10; any = 1 }
-    show(head + grid(j => [...a].filter(x => +x[1] === j).map(x => tag(x[0])).join(''))); any ? sfx.good() : sfx.bad();
-    tell(ps, p => opts[a.get(p)] === right ? 'Correct' : a.has(p) ? 'Not this time' : 'Too slow', p => opts[a.get(p)] === right ? `${p.pts} points so far.` : `It was ${right}.`);
-    await sleep(4500); if (i % 4 === 3 && i < qs.length - 1) await standings(ps);
+  const S = opt.short, A = S ? 3 : 5, B = S ? 2 : 3, F = S ? 6 : 8, qs = deal('trivia', TRIVIA, A + B + F); let qi = 0;
+  const one = async (head, pts, sab = new Map()) => {
+    const [q, right, wrong] = qs[qi++], opts = shuffle([right, ...wrong]), when = new Map();
+    const grid = f => `<div class="grid ${f ? 'still' : ''}">${opts.map((o, j) => `<div class="a ${f ? (o === right ? 'yes' : 'no') : ''}" style="--c:${LET[j][0]};--k:${LET[j][1]};animation-delay:${j * .08}s">${esc(o)}${f ? `<span class="who">${f(j)}</span>` : ''}</div>`).join('')}</div>`;
+    const top = `<p class="sub">${head}</p><h2 class="q">${esc(q)}</h2>`; show(top + grid()); bg(q); const t0 = Date.now();
+    const a = await ask(ps, p => { const fx = sab.get(p) || []; return { v: 'choice', prompt: q, fx, opts: opts.map((o, j) => ({ id: j, label: fx.includes('gull') ? steal(o) : o, c: LET[j][0], k: LET[j][1] })) } }, 22, { check: p => { when.set(p, Date.now() - t0) }, done: 'Locked in', nag: false });
+    hush(); music(null); sfx.drum(.9); await sleep(1000);
+    const ok = ps.filter(p => opts[a.get(p)] === right).sort((x, y) => when.get(x) - when.get(y)); pts?.(ok, when);
+    show(top + grid(j => [...a].filter(x => +x[1] === j).map(x => tag(x[0])).join(''))); ok.length ? sfx.good() : sfx.bad(); ps.forEach(p => { p.right = (p.right || 0) + (ok.includes(p) ? 1 : 0) });
+    tell(ps, p => ok.includes(p) ? 'Correct' : a.has(p) ? 'Not this time' : 'Too slow', p => ok.includes(p) ? (ok[0] === p ? 'And you were the fastest.' : 'Nice one.') : `It was: ${right}`);
+    if (ok.length === 0 || (ok.length === ps.length && ps.length > 2)) await say(quip(ok.length ? 'allright' : 'nobody')); else if (Math.random() < .45) await say(quip('some')); else await sleep(2600);
+    return ok;
+  };
+  ps.forEach(p => { p.right = 0; p.nasty = 0 }); const speed = (ok, when) => ok.forEach(p => { p.pts += 500 + Math.round(Math.max(0, 1 - when.get(p) / 22000) * 50) * 10 });
+  await card('Round one', 'Quick kicks', "Round one. Right answers score. Fast right answers score more.");
+  for (let i = 0; i < A; i++) await one(`Question ${i + 1} of ${A}`, speed);
+  await standings(ps);
+  if (ps.length > 1) {
+    await card('Round two', 'Dirty tricks', 'Round two. Before each question you get a dirty trick. Pick who cops it.');
+    for (let i = 0; i < B; i++) {
+      const mine = new Map(ps.map(p => [p, shuffle(Object.keys(SAB))[0]])), sab = new Map();
+      show(`<div class="mid"><h1>Who cops it?</h1><p>Everyone has a trick on their phone. Pick your victim.</p></div>`);
+      const t = await ask(ps, p => ({ v: 'choice', prompt: `${SAB[mine.get(p)][0]}: ${SAB[mine.get(p)][1].toLowerCase()}. Who gets it?`, opts: ps.map((x, j) => ({ id: j, label: x.name, c: x.color, k: x.ink, off: x === p ? "That's you" : '' })) }), 18, { check: (p, j) => !ps[j] || ps[j] === p ? 'Pick someone else.' : '', done: 'Nasty', tune: 'tense', nag: false });
+      for (const [p, j] of t) sab.set(ps[j], [...(sab.get(ps[j]) || []), mine.get(p)]);
+      show(`<div class="mid"><div class="grid ${t.size > 6 ? 'many' : ''}" style="width:84rem">${[...t].map(([p, j], x) => `<div class="a" style="animation-delay:${x * .2}s">${tag(p)} ${SAB[mine.get(p)][0]} ${tag(ps[j])}</div>`).join('') || '<div class="a">Nobody did anything. How sweet.</div>'}</div></div>`); sfx.laugh(); await sleep(2600 + t.size * 250);
+      await one(`Double points. ${i + 1} of ${B}`, (ok, w) => { speed(ok, w); speed(ok, w) }, sab);
+    }
+    await standings(ps);
   }
+  await card('Grading day', 'First to black belt wins 3,000 points', 'Grading day! Every right answer earns you a belt. The fastest right answer earns two. First to black belt gets three thousand points.');
+  const r = rank(ps, p => p.pts); ps.forEach(p => { p.belt = 0 }); if (ps.length > 1) r.forEach(x => { x.p.belt = x.place === 1 ? 1 : 0 });
+  const lad = async t => { const H = Math.min(4.6, 31 / ps.length), old = document.querySelector('.ladder'); if (!old) show(`<h2 class="vs">${t}</h2><div class="belts">${BELT.map(b => `<span>${b[0]}</span>`).join('')}</div><div class="ladder" style="--h:${H}rem">${ps.map(p => `<div><span>${esc(p.name)}</span><div class="tr" style="--s:${p.lb ?? p.belt}">${BELT.map((b, i) => `<i style="--b:${b[1]}" class="${i <= p.belt ? 'on' : ''}"></i>`).join('')}${mug(p)}</div></div>`).join('')}</div>`); await sleep(350); document.querySelectorAll('.ladder .tr').forEach((e, i) => e.style.setProperty('--s', ps[i].belt)); sfx.power(); ps.forEach(p => p.lb = p.belt) };
+  ps.forEach(p => p.lb = undefined); await lad('The leader starts on yellow belt'); await sleep(2600); let won = null;
+  for (let i = 0; i < F && !won; i++) {
+    const ok = await one(`Grading question ${i + 1}`); ok.forEach((p, x) => { p.belt = Math.min(5, p.belt + (x === 0 && ps.length > 1 ? 2 : 1)); p.pts += 200 });
+    won = ok.find(p => p.belt === 5); await lad(won ? `${esc(won.name)} is a black belt!` : i === F - 1 ? 'Time is up' : 'Climb, climb, climb'); if (won) { sfx.win(); party(80); won.pts += 3000; await say(`${won.name} gets the black belt! Three thousand points!`) } else await sleep(2600);
+  }
+  const best = rank(ps, p => p.right)[0]; return [...(best.n ? [[best.p, `${best.n} right answers`]] : []), ...(won ? [[won, 'Black belt']] : [])];
 }
 
-// Shared by Fib and Sketch: vote on a list of made-up answers plus the true one, then reveal
-async function bluff(ps, opts, truth, frame, prompt, { skip, artist } = {}) {
-  opts = shuffle(opts); const row = (o, x = '', c = '') => `<div class="a ${c}">${esc(o.text)}${x}</div>`;
-  show(frame(opts.map(o => row(o)).join('')));
-  const voters = ps.filter(p => p !== skip);
-  if (skip) tell([skip], 'Keep a straight face', 'They are guessing your drawing.');
-  const v = await ask(voters, p => ({ v: 'choice', prompt, opts: opts.map((o, i) => ({ id: i, label: o.text, off: o.by.includes(p) ? 'You wrote this' : '' })) }), 30, { check: (p, i) => !opts[i] || opts[i].by.includes(p) ? 'Pick another one.' : '' });
-  const pick = i => [...v].filter(x => +x[1] === i).map(x => x[0]), shown = new Set();
-  const draw = () => show(frame(opts.map((o, i) => shown.has(i) ? row(o, `<span class="who">${pick(i).map(tag).join('')}</span><span class="note">${o === truth ? 'The truth' : o.by.length ? `Made up by ${o.by.map(p => esc(p.name)).join(' and ')}` : 'Made up by the computer'}</span>`, o === truth ? 'yes' : 'no') : row(o)).join('')));
-  for (const i of shuffle(opts.map((_, i) => i).filter(i => opts[i] !== truth && pick(i).length))) {
-    shown.add(i); draw(); sfx.bad(); opts[i].by.forEach(p => { p.pts += 500 * pick(i).length }); await sleep(2800);
-  }
-  const ti = opts.indexOf(truth); shown.add(ti); draw(); pick(ti).length ? sfx.good() : sfx.bad();
-  pick(ti).forEach(p => { p.pts += 1000 }); if (artist) artist.pts += 500 * pick(ti).length;
-  tell(ps, p => pick(ti).includes(p) ? 'You got it' : 'Look up', p => `${p.pts} points so far.`); await sleep(5000);
+// Shared by Fibs and Fridge Art: vote on made-up answers plus the true one, laugh at them, then reveal
+async function bluff(ps, opts, truth, frame, prompt, { skip, artist, x = 1, read = true } = {}) {
+  opts = shuffle(opts); const row = (o, e = '', c = '') => `<div class="a ${c}">${esc(o.text)}${e}</div>`; opts.forEach(o => { o.laughs = 0 });
+  show(frame(opts.map(o => row(o)).join(''))); const voters = ps.filter(p => p !== skip), liked = new Set();
+  const lv = p => ({ v: 'likes', opts: opts.map((o, i) => ({ id: i, label: o.text, off: o.by.includes(p) })).filter(o => !o.off) }); if (skip) view(skip, lv(skip));
+  if (read && opt.voice) bg(`${prompt} ${opts.map(o => o.text).join('. ... ')}`);
+  const v = await ask(voters, p => ({ v: 'choice', prompt, opts: opts.map((o, i) => ({ id: i, label: o.text, off: o.by.includes(p) ? 'You wrote this' : '' })) }), 35, {
+    check: (p, i) => !opts[i] || opts[i].by.includes(p) ? 'Pick another one.' : '', after: lv, nag: false,
+    like: (p, i) => { const o = opts[i], k = p.pid + i; if (!o || o.by.includes(p) || liked.has(k)) return; liked.add(k); o.laughs++; o.by.forEach(b => { b.laughs++ }); sfx.laugh() }
+  }); hush();
+  const pick = i => [...v].filter(a => +a[1] === i).map(a => a[0]), shown = new Map();
+  const draw = () => show(frame(opts.map((o, i) => { const s = shown.get(i); return s ? row(o, `<span class="who">${pick(i).map(tag).join('')}</span>${s > 1 ? `<span class="note">${o === truth ? 'The truth' : o.by.length ? `Made up by ${o.by.map(p => esc(p.name)).join(' and ')}` : 'Made up by Baz'}${o.laughs ? `, ${o.laughs} laugh${o.laughs > 1 ? 's' : ''}` : ''}</span>` : ''}`, s > 1 ? (o === truth ? 'yes' : 'no') : '') : row(o) }).join('')).replace('class="grid', 'class="still grid'));
+  const lies = shuffle(opts.map((_, i) => i).filter(i => opts[i] !== truth && pick(i).length)); tell(ps, 'Look up', 'Here comes the truth.');
+  for (const i of lies) { shown.set(i, 1); draw(); sfx.drum(.7); await sleep(1300); shown.set(i, 2); draw(); sfx.bad(); opts[i].by.forEach(p => { p.pts += 500 * x * pick(i).length; p.fooled = (p.fooled || 0) + pick(i).length }); pick(i).forEach(p => { p.dupe = (p.dupe || 0) + 1 }); await sleep(2000) }
+  const ti = opts.indexOf(truth); shown.set(ti, 1); draw(); sfx.drum(1); await sleep(1200); opts.forEach((o, i) => shown.set(i, 2)); draw(); pick(ti).length ? sfx.good() : sfx.bad();
+  pick(ti).forEach(p => { p.pts += 1000 * x }); if (artist) artist.pts += 500 * pick(ti).length;
+  tell(ps, p => pick(ti).includes(p) ? 'You found it' : 'Look up', p => `${p.pts} points so far.`);
+  if (Math.random() < .5) await say(quip(lies.length ? 'fooled' : 'unfooled')); else await sleep(3000);
 }
 function merge(got, clean) { const o = []; for (const [p, s] of got) { const t = clean(s), m = o.find(x => norm(x.text) === norm(t)); m ? m.by.push(p) : o.push({ text: t, by: [p] }) } return o }
+const liars = ps => { const a = rank(ps, p => p.fooled || 0)[0], b = rank(ps, p => p.dupe || 0)[0]; return [...(a.n ? [[a.p, `Best liar, fooled ${a.n}`]] : []), ...(b.n > 1 ? [[b.p, 'Believes anything']] : [])] };
 
 async function fib(ps) {
-  const qs = deal('fib', FIBS, 5);
-  for (let i = 0; i < qs.length; i++) {
-    const [q, truth, alts, house] = qs[i], ok = [truth, ...alts].map(norm), gap = q.replace('___', '______');
-    show(`<p class="sub">Fact ${i + 1} of ${qs.length}. Make up a fake answer that sounds true.</p><h2 class="q">${esc(gap)}</h2>`);
+  const N = opt.short ? 3 : 6, qs = deal('fib', FIBS, N); ps.forEach(p => { p.fooled = p.dupe = 0 });
+  for (let i = 0; i < N; i++) {
+    const last = i === N - 1, [q, truth, alts, house] = qs[i], ok = [truth, ...alts].map(norm), gap = q.replace('___', '______'); if (last) await card('Final fib', 'Double points', quip('double'));
+    show(`<p class="sub">Fact ${i + 1} of ${N}</p><h2 class="q">${esc(gap)}</h2><p class="sub">Type a lie that sounds true</p>`); bg(q);
     const got = await ask(ps, () => ({ v: 'text', prompt: gap, max: 40, ph: 'Your best lie' }), 60, { done: 'Sneaky', check: (p, s) => !norm(s) ? 'Type an answer.' : ok.some(x => near(x, norm(s))) ? 'Too close to the truth! Try a different one.' : '' });
     const T = { text: truth, by: [] }, opts = [T, ...merge(got, s => text(s).replace(/\.$/, ''))];
     for (const h of shuffle(house)) if (opts.length < 4 && !opts.some(o => norm(o.text) === norm(h))) opts.push({ text: h, by: [] });
-    await bluff(ps, opts, T, g => `<h2 class="q" style="font-size:2.9rem">${esc(gap)}</h2><div class="grid ${opts.length > 8 ? 'many' : ''}">${g}</div>`, 'Which one is true?');
-    if (i % 2 && i < qs.length - 1) await standings(ps);
+    await bluff(ps, opts, T, g => `<h2 class="q" style="font-size:2.9rem">${esc(gap)}</h2><div class="grid ${opts.length > 8 ? 'many' : ''}">${g}</div>`, 'Which one is true?', { x: last ? 2 : 1 });
+    if (i % 2 && !last) await standings(ps);
   }
+  return liars(ps);
 }
 
-const PEN = ['#07323b', '#e13f28', '#ffcf33', '#3f9b46', '#1f8fd6', '#a5632c'];
+const PEN = ['#07323b', '#e13f28', '#ffcf33', '#3f9b46', '#1f8fd6', '#a5632c', '#f58ab4', '#ffffff'];
 const okArt = a => Array.isArray(a) ? a.slice(0, 600).filter(l => Array.isArray(l?.p) && l.p.length > 1 && l.p.length < 9000 && l.p.every(Number.isFinite)) : [];
 function paint(c, art) {
   const x = c.getContext('2d'), k = c.width / 1000; x.lineCap = x.lineJoin = 'round';
-  for (const l of art) { x.strokeStyle = PEN[l.c] || PEN[0]; x.lineWidth = (l.w ? 22 : 9) * k; x.beginPath(); for (let i = 0; i + 1 < l.p.length; i += 2) x[i ? 'lineTo' : 'moveTo'](l.p[i] * k, l.p[i + 1] * k); if (l.p.length === 2) x.lineTo(l.p[0] * k + .1, l.p[1] * k); x.stroke() }
+  for (const l of art) { x.strokeStyle = PEN[l.c] || PEN[0]; x.lineWidth = ([9, 24, 70][l.w] || 9) * k; x.beginPath(); for (let i = 0; i + 1 < l.p.length; i += 2) x[i ? 'lineTo' : 'moveTo'](l.p[i] * k, l.p[i + 1] * k); if (l.p.length === 2) x.lineTo(l.p[0] * k + .1, l.p[1] * k); x.stroke() }
 }
 async function sketch(ps) {
+  ps.forEach(p => { p.fooled = p.dupe = 0 });
   const pr = deal('sketch', SKETCH, ps.length * 2), mine = new Map(ps.map((p, i) => [p, pr[i]]));
   show(`<div class="mid"><h1>Draw what's on your phone</h1><p>Everyone has something different. Don't let anyone see.</p></div>`);
-  const art = await ask(ps, p => ({ v: 'draw', prompt: mine.get(p) }), 90, { done: 'Hung on the fridge' });
+  const art = await ask(ps, p => ({ v: 'draw', prompt: mine.get(p) }), 100, { done: 'Hung on the fridge', msg: 'Waiting for the other artists.' });
   const list = shuffle([...art]).map(([p, a]) => [p, okArt(a)]).filter(x => x[1].length);
+  await card('The gallery is open', '', 'Welcome to the fridge. I use that word gallery loosely.');
   for (let i = 0; i < list.length; i++) {
     const [p, a] = list[i], truth = mine.get(p), others = ps.filter(x => x !== p);
     const pic = side => { show(`<div class="gallery"><canvas width="900" height="900"></canvas><div>${side}</div></div>`); paint(document.querySelector('.gallery canvas'), a) };
     pic(`<h2 style="font-size:4rem">${esc(p.name)} drew this.</h2><p style="font-size:2.1rem;margin-top:1.5rem;line-height:1.4">Everyone else, type a title that could fool people.</p>`);
-    tell([p], 'Your drawing is up', 'Say nothing.');
+    tell([p], 'Your drawing is up', 'Say nothing.'); bg(`${p.name} drew this. ${['I have questions.', 'Bold use of the pen.', 'Was it done on a boat?', 'I would hang that in my nest.', 'Moving. I mean I want to move away from it.', 'My cousin does this with his feet.'][i % 6]}`);
     const got = await ask(others, () => ({ v: 'text', prompt: `What did ${p.name} draw?`, max: 45, ph: 'a kangaroo in a hat' }), 45, { check: (_, s) => !norm(s) ? 'Type a title.' : near(norm(s), norm(truth)) ? "That's the real title! Try a different one to fool the others." : '' });
     const T = { text: truth, by: [] }, opts = [T, ...merge(got, s => text(s).toLowerCase())], spare = pr[ps.length + ps.indexOf(p)];
     if (opts.length < 4) opts.push({ text: spare, by: [] });
-    await bluffPic(ps, opts, T, a, p);
+    await bluffPic(ps, opts, T, a, p); if (i % 3 === 2 && i < list.length - 1) await standings(ps);
   }
+  return liars(ps);
 }
 async function bluffPic(ps, opts, T, a, p) {
   // same as bluff, but the picture has to be repainted whenever the stage changes
@@ -95,28 +136,100 @@ async function bluffPic(ps, opts, T, a, p) {
 }
 
 async function minds(ps) {
-  const qs = deal('minds', MINDS, 6);
-  for (let i = 0; i < qs.length; i++) {
-    const head = `<p class="sub">Round ${i + 1} of ${qs.length}. Match the others, no talking.</p><h2 class="q">${esc(qs[i])}</h2>`;
-    show(head); const got = await ask(ps, () => ({ v: 'text', prompt: qs[i], max: 30 }), 35, { check: (_, s) => norm(s) ? '' : 'Type an answer.' });
-    const gr = []; for (const [p, s] of got) { const g = gr.find(x => near(x.k, norm(s))); g ? g.ps.push(p) : gr.push({ k: norm(s), t: text(s, 30), ps: [p] }) }
-    gr.sort((a, b) => b.ps.length - a.ps.length); let any = 0;
-    for (const g of gr) if (g.ps.length > 1) { any = 1; g.ps.forEach(p => { p.pts += 100 * g.ps.length }) }
-    show(`<h2 class="q" style="font-size:3rem;margin:0 auto">${esc(qs[i])}</h2><div class="grid" style="margin:auto 0">${gr.map(g => `<div class="a ${g.ps.length > 1 ? '' : 'no'}" ${gr.length > 8 ? 'style="font-size:1.6rem;min-height:4.4rem;padding:.6rem 1.2rem"' : ''}>${esc(g.t)}<span class="who">${g.ps.map(tag).join('')}</span></div>`).join('') || '<p>No answers.</p>'}</div>`);
-    any ? sfx.good() : sfx.bad(); tell(ps, p => (gr.find(g => g.ps.includes(p))?.ps.length || 0) > 1 ? 'Great minds' : 'On your own', p => `${p.pts} points so far.`); await sleep(6000);
+  const N = opt.short ? 4 : 7, qs = deal('minds', MINDS, N); ps.forEach(p => { p.solo = 0 });
+  for (let i = 0; i < N; i++) {
+    const last = i === N - 1, x = last ? 2 : 1; if (last) await card('Last thought', 'Double points', quip('double'));
+    show(`<p class="sub">Round ${i + 1} of ${N}. Match the others, no talking.</p><h2 class="q">${esc(qs[i])}</h2>`); bg(qs[i]); const got = await ask(ps, () => ({ v: 'text', prompt: qs[i], max: 30, ph: 'What will everyone say?' }), 40, { check: (_, s) => norm(s) ? '' : 'Type an answer.', done: 'Locked in' }); hush();
+    const gr = []; for (const [p, s] of got) { const g = gr.find(x => near(x.k, norm(s))); g ? g.ps.push(p) : gr.push({ k: norm(s), t: text(s, 30), ps: [p] }) } gr.sort((a, b) => a.ps.length - b.ps.length);
+    const draw = n => show(`<h2 class="vs">${esc(qs[i])}</h2><div class="grid still ${gr.length > 8 ? 'many' : ''}" style="margin:auto 0">${gr.map((g, j) => `<div class="a ${j < n && g.ps.length < 2 ? 'no' : j < n && g.ps.length > 1 ? 'yes' : ''}">${esc(g.t)}<span class="who">${j < n ? g.ps.map(tag).join('') : ''}</span>${j < n && g.ps.length > 1 ? `<span class="note">+${100 * x * g.ps.length} each</span>` : ''}</div>`).join('') || '<div class="a">Silence. Beautiful silence.</div>'}</div>`);
+    draw(0); await sleep(900); for (let n = 1; n <= gr.length; n++) { draw(n); gr[n - 1].ps.length > 1 ? sfx.good() : sfx.tick(); await sleep(gr[n - 1].ps.length > 1 ? 900 : 380) }
+    let any = 0; for (const g of gr) g.ps.length > 1 ? (any = 1, g.ps.forEach(p => { p.pts += 100 * x * g.ps.length })) : g.ps[0].solo++;
+    tell(ps, p => (gr.find(g => g.ps.includes(p))?.ps.length || 0) > 1 ? 'Great minds' : 'On your own', p => `${p.pts} points so far.`); await say(quip(any ? 'match' : 'alone')); await sleep(900); if (i % 3 === 2 && !last) await standings(ps);
   }
+  const s = rank(ps, p => p.solo)[0]; return s.n > 1 ? [[s.p, 'Thinks differently']] : [];
 }
 
 async function likely(ps) {
-  const qs = deal('likely', LIKELY, 7);
-  for (let i = 0; i < qs.length; i++) {
-    show(`<p class="sub">Vote on your phone. ${i + 1} of ${qs.length}</p><h2 class="q">Who is most likely to ${esc(qs[i])}?</h2>`);
-    const v = await ask(ps, () => ({ v: 'choice', prompt: `Most likely to ${qs[i]}`, opts: ps.map((p, j) => ({ id: j, label: p.name, c: p.color, k: p.ink })) }), 25);
-    const n = ps.map((p, j) => ({ p, n: [...v.values()].filter(x => +x === j).length })), top = Math.max(...n.map(x => x.n));
-    if (top) for (const [p, j] of v) if (n[j]?.n === top) p.pts += 100;
-    show(`<h2 class="q" style="font-size:3rem">Most likely to ${esc(qs[i])}</h2><div class="bars">${n.filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 6).map(x => `<div style="--c:${x.p.color};--k:${x.p.ink};--w:${x.n / top * 100}%"><span>${esc(x.p.name)}</span><span>${x.n}</span></div>`).join('')}</div><p class="sub">100 points if you voted with the crowd.</p>`);
-    sfx.good(); tell(ps, p => top && n[v.get(p)]?.n === top ? 'With the crowd' : 'Against the crowd', p => `${p.pts} points so far.`); await sleep(5500);
+  const N = opt.short ? 4 : 8, qs = deal('likely', LIKELY, N / 2), ra = deal('rather', RATHER, N / 2), seats = shuffle(ps); ps.forEach(p => { p.votes = 0; p.known = 0 });
+  await card('Family secrets', '', "First, vote on each other. Then one person takes the hot seat, and we find out who really knows them.");
+  for (let i = 0; i < N; i++) {
+    if (i % 2 === 0) {
+      const q = qs[i / 2]; show(`<p class="sub">Vote on your phone</p><h2 class="q">Who is most likely to ${esc(q)}?</h2>`); bg(`Who is most likely to ${q}?`);
+      const v = await ask(ps, () => ({ v: 'choice', prompt: `Most likely to ${q}`, opts: ps.map((p, j) => ({ id: j, label: p.name, c: p.color, k: p.ink })) }), 25, { nag: false, done: 'Voted' }); hush();
+      const n = ps.map((p, j) => ({ p, n: [...v.values()].filter(x => +x === j).length })), top = Math.max(...n.map(x => x.n)); sfx.drum(1); await sleep(1100); n.forEach(x => { x.p.votes += x.n });
+      if (top) for (const [p, j] of v) if (n[j]?.n === top) p.pts += 300; const w = n.filter(x => x.n === top && top);
+      show(`<h2 class="vs">Most likely to ${esc(q)}</h2><div class="bars">${n.filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 7).map(x => `<div style="--c:${x.p.color};--k:${x.p.ink};--w:${x.n / top * 100}%"><span>${mug(x.p)} ${esc(x.p.name)}</span><span>${x.n}</span></div>`).join('')}</div><p class="sub">300 points if you voted with the crowd</p>`);
+      sfx.good(); tell(ps, p => top && n[v.get(p)]?.n === top ? 'With the crowd' : 'Against the crowd', p => `${p.pts} points so far.`); await say(w.length === 1 ? `${w[0].p.name}. The family has spoken.` : 'The family is divided. As usual.', false); await sleep(1500);
+    } else {
+      const hot = seats[(i >> 1) % seats.length], [a, b] = ra[i >> 1], rest = ps.filter(p => p !== hot);
+      show(`<div class="mid slam">${mug(hot, 'big')}<h1>${esc(hot.name)} is in the hot seat</h1></div>`); sfx.slam(); await sleep(1600);
+      const top = `<h2 class="vs">Would ${esc(hot.name)} rather...</h2>`, pic = (st, v, t) => show(`${top}<div class="duel ${st ? 'still' : ''}">${[a, b].map((o, j) => `<div class="${st > 1 ? (j === t ? 'w' : 'l') : ''}"><span>${esc(o)}</span>${st ? `<span class="who" style="justify-content:center">${v[j].map(tag).join('')}</span>` : ''}</div>`).join('')}</div>`); pic(0); bg(`Would ${hot.name} rather ${a}, or ${b}? ${hot.name}, be honest.`);
+      const v = await ask(ps, p => ({ v: 'choice', prompt: p === hot ? 'Be honest. Would you rather...' : `Would ${hot.name} rather...`, opts: [a, b].map((o, j) => ({ id: j, label: o, c: j ? '#ffcf33' : '#fff' })) }), 25, { nag: false, done: 'Locked in', tune: 'tense' }); hush();
+      const t = v.has(hot) ? +v.get(hot) : -1, g = [0, 1].map(j => rest.filter(p => v.has(p) && +v.get(p) === j)); pic(1, g); sfx.drum(1.3); await sleep(1600);
+      if (t < 0) { show(`<div class="mid"><h1>${esc(hot.name)} would not say</h1></div>`); await say('No answer. Very suspicious.'); continue }
+      g[t].forEach(p => { p.pts += 500; p.known++ }); hot.pts += 200 * g[t].length; pic(2, g, t); sfx.good(); tell(ps, p => p === hot ? 'Now they know' : g[t].includes(p) ? 'You know them well' : 'Do you even live here?', p => `${p.pts} points so far.`);
+      await say(g[t].length === rest.length ? `Everyone knows you, ${hot.name}. You're an open book.` : g[t].length ? `${hot.name} would rather ${[a, b][t]}. Now we know.` : `Nobody got it. Who are you, ${hot.name}?`);
+    }
+    if (i % 4 === 3 && i < N - 1) await standings(ps);
   }
+  const f = rank(ps, p => p.votes)[0], k = rank(ps, p => p.known)[0]; return [...(f.n ? [[f.p, 'Most accused']] : []), ...(k.n ? [[k.p, 'Knows everyone']] : [])];
+}
+
+async function snags(ps) {
+  const N = opt.short ? Math.min(ps.length, 4) : ps.length, ord = shuffle(ps), pr = deal('snags', SNAGS, ps.length), given = pr.map(() => []); ps.forEach(p => { p.sweeps = 0 });
+  await card('Fire up the barbie', '', "I give you a line. You write something funny. Then two answers go head to head.");
+  for (const round of [0, 1]) {
+    show(`<div class="mid"><h1>Get cooking</h1><p>Answer ${round + 1} of 2 is on your phone. Funny beats correct.</p></div>`);
+    const at = p => (ord.indexOf(p) + round) % ord.length, got = await ask(ps, p => ({ v: 'text', prompt: pr[at(p)], max: 60, ph: 'Make them laugh' }), 75, { done: 'On the grill', check: (_, s) => String(s).trim() ? '' : 'Type something.' });
+    for (const p of ps) given[at(p)].push([p, text(got.get(p) || '', 60)]);
+  }
+  const list = shuffle(given.map((g, i) => i)).slice(0, N);
+  for (let i = 0; i < list.length; i++) {
+    const q = pr[list[i]], two = shuffle(given[list[i]]).map(([p, s]) => ({ p, s: s || '(too busy eating to answer)', no: !s })), voters = ps.filter(p => !two.some(t => t.p === p));
+    show(`<h2 class="q">${esc(q)}</h2>`); await say(q, false); await sleep(400);
+    const draw = (st, v) => show(`<h2 class="vs">${esc(q)}</h2><div class="duel ${st ? 'still' : ''}">${two.map((t, j) => { const w = v?.[j] || []; return `<div class="${st > 1 ? (w.length > (v[1 - j]?.length || 0) ? 'w' : w.length < v[1 - j].length ? 'l' : '') : ''}"><span>${esc(t.s)}</span>${st > 1 ? `<em>${Math.round(100 * w.length / Math.max(1, v[0].length + v[1].length))}%</em>` : ''}${st ? `<span class="who" style="justify-content:center">${w.map(tag).join('')}</span>` : ''}${st > 1 ? `<span class="by">${tag(t.p)}</span>` : ''}</div>` }).join('')}</div>`);
+    draw(0); sfx.whoosh(); bg(`${two[0].s}. ... or ... ${two[1].s}`); tell(two.map(t => t.p), 'Look innocent', 'They are voting on your answer.');
+    const a = await ask(voters, () => ({ v: 'choice', prompt: q, opts: two.map((t, j) => ({ id: j, label: t.s, c: j ? '#ffcf33' : '#fff' })) }), 22, { done: 'Voted', tune: 'tense', nag: false }); hush();
+    const v = [0, 1].map(j => [...a].filter(x => +x[1] === j).map(x => x[0])), tot = v[0].length + v[1].length; draw(1, v); sfx.drum(1); await sleep(1300);
+    two.forEach((t, j) => { if (!t.no) t.p.pts += tot ? Math.round(1000 * v[j].length / tot) : 0 }); draw(2, v); const sw = tot > 1 && v.findIndex(x => x.length === tot);
+    if (sw !== false && sw >= 0) { sfx.win(); two[sw].p.pts += 500; two[sw].p.sweeps++; party(60); await say(quip('sweep')) } else { sfx.good(); await say(v[0].length === v[1].length ? quip('tie') : Math.abs(v[0].length - v[1].length) === 1 && tot > 2 ? quip('close') : 'Give it up for ' + two[v[0].length > v[1].length ? 0 : 1].p.name + '.') }
+    if (i === Math.ceil(list.length / 2) - 1 && list.length > 3) await standings(ps);
+  }
+  await standings(ps); const [q] = deal('final', SNAG_FINAL, 1); await card('Last snag', 'Everyone gets the same line', quip('double'));
+  show(`<h2 class="q">${esc(q)}</h2>`); bg(q);
+  const got = await ask(ps, () => ({ v: 'text', prompt: q, max: 60, ph: 'Make it count' }), 75, { done: 'On the grill', check: (_, s) => String(s).trim() ? '' : 'Type something.' }), o = shuffle([...got].map(([p, s]) => ({ p, s: text(s, 60) }))); if (o.length < 2) return;
+  const fr = (f, c = '') => show(`<h2 class="vs">${esc(q)}</h2><div class="grid ${c} ${o.length > 8 ? 'many' : ''}" style="margin:auto 0">${o.map((x, j) => `<div class="a ${f ? f(j) : ''}" style="animation-delay:${j * .15}s">${esc(x.s)}${f ? `<span class="who">${tag(x.p)}</span><span class="note">${n[j]} vote${n[j] === 1 ? '' : 's'}, +${n[j] * 500}</span>` : ''}</div>`).join('')}</div>`); let n;
+  fr(); bg(o.map(x => x.s).join('. ... '));
+  const a = await ask(ps, p => ({ v: 'choice', prompt: 'Which one is best?', opts: o.map((x, j) => ({ id: j, label: x.s, off: x.p === p ? 'Yours' : '' })) }), 40, { check: (p, j) => !o[j] || o[j].p === p ? 'Pick another one.' : '', done: 'Voted', tune: 'tense', nag: false }); hush();
+  n = o.map((_, j) => [...a.values()].filter(x => +x === j).length); o.forEach((x, j) => { x.p.pts += n[j] * 500 }); sfx.drum(1.6); await sleep(1800); const top = Math.max(...n); fr(j => n[j] === top ? 'yes' : 'no', 'still'); sfx.good(); await sleep(6000);
+  const s = rank(ps, p => p.sweeps)[0]; return s.n ? [[s.p, `${s.n} clean sweep${s.n > 1 ? 's' : ''}`]] : [];
+}
+
+async function prawnGame(ps) {
+  const R = opt.short ? 2 : 4, kinds = shuffle(['hand', 'finger', 'point', 'face']); let prev = null; ps.forEach(p => { p.nose = 0 });
+  const hint = { hand: 'Some people are about to put a hand up. Decide fast: up or down.', finger: 'Everyone is about to hold up some fingers. Pick a number that looks normal.', point: 'Everyone is about to point at someone. Pick a person.', face: 'Everyone is about to pull a face. Copy what you see.' };
+  const act = { hand: 'Hands up, or not!', finger: 'Show your fingers!', point: 'Point!', face: 'Pull the face!' };
+  await card('One odd prawn', '', 'Everyone gets a secret instruction, except one person. That person has to fake it. Watch their hands, not their phones.');
+  for (let i = 0; i < R; i++) {
+    const kind = kinds[i], odd = shuffle(ps.filter(p => p !== prev))[0], ins = deal('prawn-' + kind, PRAWN[kind], 3); prev = odd; let caught = false;
+    await card(`Round ${i + 1}`, { hand: 'Hands up', finger: 'Fingers', point: 'Point the finger', face: 'Pull a face' }[kind]);
+    for (let k = 0; k < 3 && !caught; k++) {
+      show(`<div class="mid"><h1>Read your phone</h1><p>Keep it secret. Do not react.</p></div>`);
+      await ask(ps, p => ({ v: 'secret', odd: p === odd, title: p === odd ? "You're the odd prawn" : ins[k], msg: p === odd ? hint[kind] : 'Do it when Baz honks. Not before.' }), 20, { done: 'Get ready', msg: 'Wait for the honk.', tune: 'tense', nag: false });
+      await say(`Ready? When I honk, ${kind === 'hand' ? 'hands up or stay still' : kind === 'finger' ? 'hold up your fingers' : kind === 'point' ? 'point' : 'pull that face'}. And hold it.`);
+      for (const n of [3, 2, 1]) { show(`<div class="huge">${n}</div>`); sfx.slam(); await sleep(800) } sfx.honk(); show(`<div class="mid slam"><h1 style="font-size:10rem">${act[kind]}</h1><p>Hold it. Look around.</p></div>`); tell(ps, act[kind], 'Hold it.'); await sleep(5500);
+      show(`<p class="sub">Everyone else was told:</p><h2 class="q">${esc(ins[k])}</h2><p class="sub">Someone is faking. Argue about it, then vote.</p>`); bg(`The instruction was: ${ins[k]}. So who looked wrong?`);
+      const v = await ask(ps, p => ({ v: 'choice', prompt: 'Who is the odd prawn?', opts: ps.map((x, j) => ({ id: j, label: x.name, c: x.color, k: x.ink, off: x === p ? "That's you" : '' })) }), 60, { check: (p, j) => !ps[j] || ps[j] === p ? 'Pick someone else.' : '', done: 'Accused', tune: 'tense', nag: false }); hush();
+      const good = [...v].filter(([p, j]) => p !== odd && ps[j] === odd).map(x => x[0]), n = ps.map((_, j) => [...v.values()].filter(x => +x === j).length), top = Math.max(1, ...n);
+      show(`<h2 class="vs">The accusations</h2><div class="bars">${ps.map((p, j) => ({ p, n: n[j] })).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 8).map(x => `<div style="--c:${x.p.color};--k:${x.p.ink};--w:${x.n / top * 100}%"><span>${mug(x.p)} ${esc(x.p.name)}</span><span>${x.n}</span></div>`).join('')}</div>`); sfx.drum(1.6); await sleep(2300);
+      good.forEach(p => { p.pts += 250; p.nose++ }); caught = good.length > (ps.length - 1) / 2;
+      if (caught) { good.forEach(p => { p.pts += 250 * (3 - k) }); show(`<div class="mid slam">${mug(odd, 'big', 1)}<h1>${esc(odd.name)} was the odd prawn!</h1><p>Everyone who voted right scores.</p></div>`); sfx.win(); party(70); tell(ps, p => p === odd ? 'Busted' : good.includes(p) ? 'Good eye' : 'You were fooled'); await say(quip('caught')) }
+      else { odd.pts += 400; if (k < 2) { sfx.bad(); show(`<div class="mid slam"><h1>Not caught</h1><p>The odd prawn is still out there. ${2 - k} ${k ? 'try' : 'tries'} left.</p></div>`); tell(ps, 'Not caught', 'Nobody knows who was right.'); await say(quip('away')) } }
+    }
+    if (!caught) { odd.pts += 600; show(`<div class="mid slam">${mug(odd, 'big')}<h1>It was ${esc(odd.name)}!</h1><p>Got away with it three times.</p></div>`); sfx.slam(); await say(quip('escaped')) }
+    if (i < R - 1) await standings(ps);
+  }
+  const b = rank(ps, p => p.nose)[0]; return b.n ? [[b.p, 'Best detective']] : [];
 }
 
 // ---------- action games, drawn at 1920 x 1080 ----------
@@ -125,60 +238,64 @@ const chips = (c, ps) => ps.forEach((p, i) => { const w = Math.min(190, 1560 / p
 const pops = () => { const l = []; return { add: (x, y, s, f) => l.push({ x, y, s, f, t: 0 }), draw(c, dt = .016) { for (const o of l) { o.t += dt; c.globalAlpha = Math.max(0, 1 - o.t); label(c, o.s, o.x, o.y - o.t * 90, 46, o.f); c.globalAlpha = 1 } while (l[0]?.t > 1) l.shift() } } };
 
 async function eskyGame(ps) {
-  const S = new Map(ps.map((p, i) => [p, { x: (i + 1) / (ps.length + 1), stun: 0 }])); ps.forEach(p => { p.in = {}; view(p, { v: 'slide' }) });
-  const K = [[present, 1, .42], [mango, 1, .3], [prawn, 2, .16], [star, 5, .04]], items = [], pop = pops(), half = ps.length > 7 ? 66 : 84, Y = 960; let next = .8, clk = 0;
-  await loop(60, (dt, t) => {
-    clk = t;
+  const S = new Map(ps.map((p, i) => [p, { x: (i + 1) / (ps.length + 1), stun: 0, big: 0, got: 0, bit: 0 }])); ps.forEach(p => { p.in = {}; view(p, { v: 'slide' }) }); let dbl = false; await card('Lunch is falling', '', 'Lunch is falling out of the sky. I am as surprised as you are.');
+  const K = [[present, 1, .42], [mango, 1, .3], [prawn, 2, .16], [star, 5, .04], [gumboot, 0, .035]], items = [], pop = pops(), half = ps.length > 7 ? 66 : 84, Y = 960; let next = .8, clk = 0;
+  await loop(70, (dt, t) => {
+    clk = t; if (t > 50 && !dbl) { dbl = true; sfx.alarm(); bg('Double points! Go go go!') }
     if ((next -= dt) < 0) {
-      next = Math.max(.16, (.75 - t * .008) / Math.max(1, ps.length / 3)); const bad = Math.random() < .2 + t * .002; let r = Math.random() * .92, k = K[0]; for (const q of K) if ((r -= q[2]) < 0) { k = q; break }
+      next = Math.max(.16, (.75 - t * .008) / Math.max(1, ps.length / 3)); const bad = Math.random() < .2 + t * .002; let r = Math.random() * .955, k = K[0]; for (const q of K) if ((r -= q[2]) < 0) { k = q; break }
       items.push({ x: 120 + Math.random() * 1680, y: -60, v: 330 + t * 5 + Math.random() * 160, d: bad ? spider : k[0], n: bad ? -3 : k[1], r: Math.random() * 6, w: bad ? 0 : Math.random() * 3 - 1.5 });
     }
-    for (const [p, s] of S) { s.stun = Math.max(0, s.stun - dt); if (!s.stun && p.in.x != null) s.x += (p.in.x - s.x) * Math.min(1, dt * 16) }
+    for (const [p, s] of S) { s.stun = Math.max(0, s.stun - dt); s.big = Math.max(0, s.big - dt); if (!s.stun && p.in.x != null) s.x += (p.in.x - s.x) * Math.min(1, dt * 16) }
     for (let i = items.length; i--;) {
       const o = items[i], y0 = o.y; o.y += o.v * dt; o.r += o.w * dt;
-      if (y0 < Y - 40 && o.y >= Y - 40) { let b = null, bd = half + 16; for (const [p, s] of S) { const d = Math.abs(110 + s.x * 1700 - o.x); if (!s.stun && d < bd) { bd = d; b = [p, s] } }
-        if (b) { b[0].pts = Math.max(0, b[0].pts + o.n); pop.add(o.x, Y - 90, o.n > 0 ? '+' + o.n : 'Spider!', o.n > 0 ? '#ffcf33' : '#fff'); if (o.n < 0) { b[1].stun = 1; hit(b[0], '#e13f28', 250); sfx.bad() } else sfx.get(); items.splice(i, 1); continue } }
+      if (y0 < Y - 40 && o.y >= Y - 40) { let b = null, bd = half + 16; for (const [p, s] of S) { const d = Math.abs(110 + s.x * 1700 - o.x); if (!s.stun && d < bd * 1 + (s.big ? 60 : 0) && d < half + 16 + (s.big ? 60 : 0)) { bd = d; b = [p, s] } }
+        if (b) { const v = o.n > 0 && dbl ? o.n * 2 : o.n; b[0].pts = Math.max(0, b[0].pts + v); if (o.d === gumboot) { b[1].big = 8; sfx.power(); pop.add(o.x, Y - 90, 'Mega esky!', '#fff'); items.splice(i, 1); continue } o.n > 0 ? b[1].got++ : b[1].bit++; pop.add(o.x, Y - 90, o.n > 0 ? '+' + v : 'Spider!', o.n > 0 ? '#ffcf33' : '#fff'); if (o.n < 0) { b[1].stun = 1; hit(b[0], '#e13f28', 250); sfx.bad() } else sfx.get(); items.splice(i, 1); continue } }
       if (o.y > 1140) items.splice(i, 1);
     }
   }, c => {
-    c.fillStyle = '#8bd8ea'; c.fillRect(0, 0, 1920, 1080); circ(c, 1500, 330, 120, '#ffcf33');
+    c.fillStyle = dbl ? '#f28a1c' : '#8bd8ea'; c.fillRect(0, 0, 1920, 1080); at(c, 1500, 330, 1, clk * .1, k => { for (let i = 0; i < 12; i++) { k.rotate(Math.PI / 6); poly(k, [[-16, -140], [16, -140], [0, -190]], '#ffcf33') } circ(k, 0, 0, 120, '#ffcf33') }); for (const [x, y, v] of [[200, 260, 14], [900, 180, 22], [1500, 480, 10]]) { const q = (x + clk * v * 3) % 2200 - 140; c.fillStyle = '#ffffffcc'; for (const [a, b, r] of [[-60, 10, 44], [0, -10, 62], [62, 12, 42]]) circ(c, q + a, y + b, r, '#ffffffcc') } if (dbl) label(c, 'Double points', 960, 200, 84, '#fff');
     c.fillStyle = '#b9743a'; for (let i = 0; i < 24; i++) c.fillRect(i * 81, 640, 74, 300); c.fillStyle = '#8f5526'; c.fillRect(0, 700, 1920, 16); c.fillRect(0, 850, 1920, 16);
     c.fillStyle = '#3f9b46'; c.fillRect(0, 920, 1920, 160);
     for (const o of items) at(c, o.x, o.y, o.d === star ? 1.1 : .95, o.r, o.d);
-    [...S].forEach(([p, s]) => { const x = 110 + s.x * 1700; at(c, x, Y, half / 66, s.stun ? Math.sin(clk * 40) * .08 : 0, k => esky(k, p.color)); label(c, p.name, x, 1052, 32) });
+    [...S].forEach(([p, s]) => { const x = 110 + s.x * 1700; at(c, x, Y, half / 66 * (s.big ? 1.6 : 1), s.stun ? Math.sin(clk * 40) * .08 : 0, k => esky(k, p.color)); label(c, p.name, x, 1052, 32) });
     chips(c, ps); pop.draw(c);
   });
+  const e = [...S].map(([p, s]) => ({ p, ...s })), a = e.sort((x, y) => y.bit - x.bit)[0]; return a.bit > 1 ? [[a.p, `Bitten ${a.bit} times`]] : [];
 }
 
 async function bombs(ps) {
-  const S = new Map(ps.map((p, i) => { const a = i / ps.length * Math.PI * 2; return [p, { x: 960 + Math.cos(a) * 640, y: 580 + Math.sin(a) * 330, a: a + Math.PI, wet: 0, safe: 1, ammo: 3, re: 0, vx: 0, vy: 0 }] }));
+  const S = new Map(ps.map((p, i) => { const a = i / ps.length * Math.PI * 2; return [p, { x: 960 + Math.cos(a) * 640, y: 580 + Math.sin(a) * 330, a: a + Math.PI, wet: 0, safe: 1, ammo: 3, re: 0, vx: 0, vy: 0, pw: 0, pt: 0, soaked: 0 }] })); let dbl = false, drop = 6; const box = [];
+  await card('Water fight', '', 'No running near the pool. I am kidding. Run.');
   ps.forEach(p => { p.in = {}; view(p, { v: 'stick' }) });
   const B = [{ x: 960, y: 580, r: 46 }, { x: 470, y: 400, r: 78 }, { x: 1450, y: 400, r: 78 }, { x: 470, y: 800, r: 78 }, { x: 1450, y: 800, r: 78 }], sh = [], spl = [], pop = pops(); let clk = 0;
   const L = 60, R = 1860, T = 150, D = 1030;
-  await loop(75, (dt, t) => {
-    clk = t;
+  await loop(90, (dt, t) => {
+    clk = t; if (t > 68 && !dbl) { dbl = true; sfx.alarm(); bg('Double points! Soak everyone!') }
+    if ((drop -= dt) < 0) { drop = 7; if (box.length < 3) box.push({ x: 200 + Math.random() * 1520, y: 220 + Math.random() * 740, k: ['hose', 'boots', 'giant'][Math.random() * 3 | 0] }) }
     for (const [p, s] of S) {
-      s.wet = Math.max(0, s.wet - dt); s.safe = Math.max(0, s.safe - dt); if (s.ammo < 3 && (s.re += dt) > .9) { s.re = 0; s.ammo++ }
+      s.wet = Math.max(0, s.wet - dt); if ((s.pt -= dt) < 0) s.pw = 0; for (let i = box.length; i--;) if (Math.hypot(box[i].x - s.x, box[i].y - s.y) < 78) { s.pw = box[i].k; s.pt = 8; sfx.power(); pop.add(s.x, s.y - 80, { hose: 'Hose!', boots: 'Speedy thongs!', giant: 'Giant bombs!' }[s.pw], '#ffcf33'); hit(p, '#ffcf33', 80); box.splice(i, 1) } s.safe = Math.max(0, s.safe - dt); if (s.ammo < 3 && (s.re += dt) > (s.pw === 'hose' ? .16 : .9)) { s.re = 0; s.ammo++ }
       const ix = s.wet || !p.on ? 0 : p.in.sx || 0, iy = s.wet || !p.on ? 0 : p.in.sy || 0; if (Math.hypot(ix, iy) > .2) s.a = Math.atan2(iy, ix);
-      const e = Math.min(1, dt * 12); s.vx += (ix * 430 - s.vx) * e; s.vy += (iy * 430 - s.vy) * e; s.x += s.vx * dt; s.y += s.vy * dt;
+      const e = Math.min(1, dt * 12); const sp = s.pw === 'boots' ? 700 : 430; s.vx += (ix * sp - s.vx) * e; s.vy += (iy * sp - s.vy) * e; s.x += s.vx * dt; s.y += s.vy * dt;
       for (const b of B) { const dx = s.x - b.x, dy = s.y - b.y, d = Math.hypot(dx, dy) || 1, m = b.r + 38; if (d < m) { s.x = b.x + dx / d * m; s.y = b.y + dy / d * m } }
       s.x = Math.max(L, Math.min(R, s.x)); s.y = Math.max(T, Math.min(D, s.y));
       if (p.in.b) { p.in.b = 0; if (s.ammo && !s.wet) { s.ammo--; let a = s.a, best = .38;      // gentle aim help
           for (const [q, o] of S) if (q !== p && !o.wet) { const g = Math.atan2(o.y - s.y, o.x - s.x), d = Math.abs(Math.atan2(Math.sin(g - s.a), Math.cos(g - s.a))); if (d < best && Math.hypot(o.x - s.x, o.y - s.y) < 800) { best = d; a = g } }
-          sh.push({ p, x: s.x + Math.cos(a) * 45, y: s.y + Math.sin(a) * 45, vx: Math.cos(a) * 950, vy: Math.sin(a) * 950, l: .95 }); sfx.throw() } }
+          sh.push({ p, x: s.x + Math.cos(a) * 45, y: s.y + Math.sin(a) * 45, vx: Math.cos(a) * 950, vy: Math.sin(a) * 950, l: .95, r: s.pw === 'giant' ? 2.3 : 1 }); sfx.throw() } }
     }
     for (let i = sh.length; i--;) {
       const o = sh[i]; o.x += o.vx * dt; o.y += o.vy * dt; o.l -= dt; let end = o.l < 0 || o.x < 20 || o.x > 1900 || o.y < 110 || o.y > 1070 || B.some(b => Math.hypot(o.x - b.x, o.y - b.y) < b.r);
-      if (!end) for (const [q, s] of S) if (q !== o.p && Math.hypot(o.x - s.x, o.y - s.y) < 58) { end = true; if (!s.safe) { o.p.pts++; s.wet = 1.1; s.safe = 2.4; pop.add(s.x, s.y - 80, 'Splat!', '#fff'); hit(q, '#1f8fd6', 300); hit(o.p, '#ffcf33', 60) } break }
-      if (end) { spl.push({ x: o.x, y: o.y, t: 0 }); sfx.splash(); sh.splice(i, 1) }
+      if (!end) for (const [q, s] of S) if (q !== o.p && Math.hypot(o.x - s.x, o.y - s.y) < 34 + 24 * o.r) { end = true; if (!s.safe) { o.p.pts += dbl ? 2 : 1; s.soaked++; s.wet = 1.1; s.safe = 2.4; pop.add(s.x, s.y - 80, 'Splat!', '#fff'); hit(q, '#1f8fd6', 300); hit(o.p, '#ffcf33', 60) } break }
+      if (end) { spl.push({ x: o.x, y: o.y, t: 0, r: o.r }); sfx.splash(); sh.splice(i, 1) }
     }
     for (const s of spl) s.t += dt; while (spl[0]?.t > 6) spl.shift();
   }, c => {
     c.fillStyle = '#4aa851'; c.fillRect(0, 0, 1920, 1080); c.fillStyle = '#43994a'; for (let i = 0; i < 10; i++) c.fillRect(i * 192, 110, 96, 970);
     c.fillStyle = '#b9743a'; c.fillRect(0, 0, 1920, 110);
-    for (const s of spl) { c.globalAlpha = Math.max(0, .5 - s.t / 12); for (let i = 0; i < 7; i++) { const a = i * .9 + s.x, d = Math.min(1, s.t * 6) * 44; circ(c, s.x + Math.cos(a) * d, s.y + Math.sin(a) * d, 15, '#2b7fae') } circ(c, s.x, s.y, 30, '#2b7fae'); c.globalAlpha = 1 }
+    for (const b of box) at(c, b.x, b.y + Math.sin(clk * 4) * 6, 1, 0, k => { circ(k, 0, 0, 46, '#ffcf33'); circ(k, 0, 0, 39, '#07323b'); if (b.k === 'giant') at(k, 0, -2, .75, 0, balloon); if (b.k === 'boots') at(k, 0, 0, .7, 0, thongs); if (b.k === 'hose') { k.strokeStyle = '#7dbb42'; k.lineWidth = 7; for (const r of [9, 18, 27]) { k.beginPath(); k.arc(0, 0, r, 0, 7); k.stroke() } } });
+    for (const s of spl) { c.globalAlpha = Math.max(0, .5 - s.t / 12); for (let i = 0; i < 7; i++) { const a = i * .9 + s.x, d = Math.min(1, s.t * 6) * 44 * s.r; circ(c, s.x + Math.cos(a) * d, s.y + Math.sin(a) * d, 15, '#2b7fae') } circ(c, s.x, s.y, 30 * s.r, '#2b7fae'); c.globalAlpha = 1 }
     for (const b of B.slice(1)) { circ(c, b.x, b.y, b.r + 6, '#fff'); circ(c, b.x, b.y, b.r - 6, '#2bb3cf'); at(c, b.x, b.y, .8, clk * .3 + b.x, k => { c.strokeStyle = '#fff'; c.lineWidth = 24; c.beginPath(); c.arc(0, 0, 32, 0, 7); c.stroke(); c.strokeStyle = '#e13f28'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(0, 0, 32, i * 1.571, i * 1.571 + .78); c.stroke() } }) }
-    for (const o of sh) at(c, o.x, o.y, .62, Math.atan2(o.vy, o.vx) + 1.57, k => balloon(k, o.p.color === '#2f7d36' ? '#8fe0c8' : o.p.color));
+    for (const o of sh) at(c, o.x, o.y, .62 * o.r, Math.atan2(o.vy, o.vx) + 1.57, k => balloon(k, o.p.color === '#2f7d36' ? '#8fe0c8' : o.p.color));
     for (const [p, s] of [...S].sort((a, b) => a[1].y - b[1].y)) {
       el(c, s.x, s.y + 42, 40, 13, '#00000030'); if (s.safe && !s.wet && Math.sin(clk * 25) > 0) c.globalAlpha = .55;
       at(c, s.x + Math.cos(s.a) * 58, s.y + Math.sin(s.a) * 58, 1, s.a, k => poly(k, [[0, -13], [20, 0], [0, 13]], '#fff'));
@@ -186,24 +303,30 @@ async function bombs(ps) {
       label(c, p.name, s.x, s.y + 88, 28); for (let i = 0; i < 3; i++) circ(c, s.x - 20 + i * 20, s.y + 106, 7, i < s.ammo ? '#8bd8ea' : '#07323b88');
     }
     at(c, 960, 580, 1, clk * .5, k => { for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; line(k, [[0, 0], [Math.cos(a) * 190, Math.sin(a) * 190]], '#dfe9ea', 7) } for (const r of [80, 130, 182]) { const q = []; for (let i = 0; i < 5; i++) q.push([Math.cos(i * Math.PI / 2) * r, Math.sin(i * Math.PI / 2) * r]); line(k, q, '#ffffffcc', 3) } }); circ(c, 960, 580, 22, '#dfe9ea');
-    chips(c, ps); pop.draw(c);
+    if (dbl && Math.sin(clk * 6) > -.6) label(c, 'Double points', 960, 190, 70, '#ffcf33'); chips(c, ps); pop.draw(c);
   });
+  const w = [...S].sort((a, b) => b[1].soaked - a[1].soaked)[0]; return w[1].soaked ? [[w[0], `Soaked ${w[1].soaked} times`]] : [];
 }
 
 async function pavGame(ps) {
+  const N = opt.short ? 1 : 3, bust = new Map(ps.map(p => [p, 0]));
+  for (let i = 0; i < N; i++) { await card(N > 1 ? `Pavlova ${i + 1} of ${N}` : 'One pavlova', ['', 'Nan has had a coffee', 'Nan is onto you. Double points'][i], ['Nan is asleep. The pavlova is not going to eat itself.', 'Nan has had a coffee. Good luck.', 'Last pavlova. Double points. Nan is onto you.'][i]); await sneak(ps, i, bust); if (i < N - 1) await standings(ps) }
+  const b = [...bust].sort((a, b) => b[1] - a[1])[0]; return b[1] > 1 ? [[b[0], `Busted ${b[1]} times`]] : [];
+}
+async function sneak(ps, lv, bust) {
   const S = new Map(ps.map(p => [p, { d: 0, back: 0, done: 0 }])); ps.forEach(p => { p.in = {}; view(p, { v: 'hold' }) });
   let st = 0, left = 3, clk = 0, place = 0, sn = 0; const pop = pops(), X0 = 130, X1 = 1330, H = 900 / Math.max(4, ps.length), yy = i => 160 + H * (i + .5) + (ps.length < 4 ? (4 - ps.length) * H / 2 : 0);
   const prize = [1000, 700, 500];
-  await loop(100, (dt, t) => {
+  await loop(80, (dt, t) => {
     clk = t;
-    if ((left -= dt) < 0) { st = (st + 1) % 3; left = st === 0 ? 1.6 + Math.random() * 3.2 : st === 1 ? .55 + Math.random() * .7 : 1.3 + Math.random() * 1.4; if (st === 2) sfx.alarm(); if (st === 2) S.forEach(s => { s.grace = .3 }) }
+    if ((left -= dt) < 0) { st = st === 1 && Math.random() < .12 + lv * .12 ? 0 : (st + 1) % 3; left = st === 0 ? 1.3 + Math.random() * (3.2 - lv * .6) : st === 1 ? .6 - lv * .08 + Math.random() * .6 : 1.3 + Math.random() * 1.4; if (st === 2) sfx.alarm(); if (st === 2) S.forEach(s => { s.grace = .3 }) }
     if (st === 0 && (sn -= dt) < 0) { sn = 1.7; sfx.snore() }
     let i = -1; for (const [p, s] of S) {
       i++; if (s.done) continue; const go = p.on && p.in.h === 1;
       if (s.back > 0) { s.back -= dt; s.d = Math.max(0, s.d - dt * .9); continue }
-      if (st === 2) { s.grace -= dt; if (go && s.grace < 0 && s.d > 0) { s.back = 1.2; hit(p, '#e13f28', 400); sfx.bad(); pop.add(X0 + s.d * (X1 - X0), yy(i) - 30, 'Busted!', '#fff') } continue }
-      if (go) s.d += dt * .062;
-      if (s.d >= 1) { s.d = 1; s.done = ++place; p.pts = prize[place - 1] || 300; sfx.win(); pop.add(X1, yy(i) - 40, ['1st', '2nd', '3rd'][place - 1] || 'Safe', '#ffcf33'); view(p, { v: 'wait', title: 'You got the pav!', msg: 'Act natural.' }) }
+      if (st === 2) { s.grace -= dt; if (go && s.grace < 0 && s.d > 0) { s.back = 1.2; bust.set(p, bust.get(p) + 1); hit(p, '#e13f28', 400); sfx.bad(); pop.add(X0 + s.d * (X1 - X0), yy(i) - 30, 'Busted!', '#fff') } continue }
+      if (go) s.d += dt * .078;
+      if (s.d >= 1) { s.d = 1; s.done = ++place; p.pts += (prize[place - 1] || 300) * (lv === 2 ? 2 : 1); sfx.win(); pop.add(X1, yy(i) - 40, ['1st', '2nd', '3rd'][place - 1] || 'Safe', '#ffcf33'); view(p, { v: 'wait', title: 'You got the pav!', msg: 'Act natural.' }) }
     }
     return [...S].every(([p, s]) => s.done || !p.on) || place >= 3 && ps.length > 4;
   }, c => {
@@ -215,16 +338,18 @@ async function pavGame(ps) {
     [...S].forEach(([p, s], i) => { const y = yy(i), x = X0 + s.d * (X1 - X0), mv = p.in.h === 1 && st !== 2 && !s.done; if (i) { c.fillStyle = '#ffffff40'; c.fillRect(0, y - H / 2, 1380, 3) } el(c, x, y + 36, 38, 9, '#00000035'); at(c, x, y + (mv ? Math.abs(Math.sin(clk * 12)) * -9 : 0), Math.min(1, H / 125), mv ? Math.sin(clk * 12) * .1 : 0, k => face(k, p, { out: s.back > 0 })); if (x < 1100) { c.textAlign = 'left'; c.font = '800 30px Figtree'; c.fillStyle = '#07323b'; c.fillText(p.name, x + 62, y + 11) } });
     label(c, st === 2 ? "Don't move!" : st === 1 ? "She's stirring" : 'Sneak to the pavlova', 700, 98, 64); pop.draw(c);
   });
-  for (const [p, s] of S) if (!s.done) p.pts = Math.round(s.d * 25) * 10;
+  for (const [p, s] of S) if (!s.done) p.pts += Math.round(s.d * 25) * 10;
 }
 
 export const GAMES = [
-  { id: 'trivia', name: 'Aussie Kicks Quiz', min: 1, c: '#1f6fc9', k: '#fff', run: trivia, tag: 'Australia and taekwondo trivia', how: 'Ten questions about Australia and taekwondo. Faster right answers score more.' },
-  { id: 'fib', name: 'Fair Dinkum Fibs', min: 2, c: '#ffcf33', k: '#07323b', run: fib, tag: 'Bluff with strange true facts', how: 'Finish a strange but true fact with a lie. Then find the real answer. Score when people fall for yours.' },
-  { id: 'sketch', name: 'Fridge Art', min: 3, c: '#e13f28', k: '#fff', run: sketch, tag: 'Draw, then fool everyone', how: 'Draw something silly on your phone. Everyone invents a fake title for it, then guesses the real one.' },
-  { id: 'minds', name: 'Great Minds', min: 2, c: '#ffffff', k: '#07323b', run: minds, tag: 'Match answers without talking', how: 'Type the answer you think everyone else will type. You only score if you match someone.' },
-  { id: 'likely', name: 'Who, Me?', min: 3, c: '#f58ab4', k: '#07323b', run: likely, tag: 'Vote on your family', how: 'Vote for who is most likely to do it. Score when you vote with the crowd.' },
-  { id: 'bombs', name: 'Water Bombs', min: 2, c: '#2f7d36', k: '#fff', run: bombs, tag: 'Backyard battle, 75 seconds', how: 'Run with your left thumb, throw with your right. One point for every person you soak. The pools and clothesline pole block throws.' },
-  { id: 'esky', name: 'Esky Catch', min: 1, c: '#f28a1c', k: '#07323b', run: eskyGame, tag: 'Catch lunch, dodge redbacks', how: 'Slide your esky to catch falling food and presents. Prawns are worth 2, stars are worth 5. Redbacks cost you 3.' },
-  { id: 'pav', name: 'Sneak the Pav', min: 1, c: '#6b3fa0', k: '#fff', run: pavGame, tag: "Don't wake Nan", how: 'Hold the button to sneak to the pavlova. Let go when Nan stirs. If she sees you move, you slide back.' },
+  { id: 'snags', name: 'Burnt Snags', min: 3, c: '#a63312', k: '#fff', bg: '#a63312', run: snags, tag: 'Funniest answer wins', how: 'Two people answer the same silly line. Everyone else votes for the funnier one.' },
+  { id: 'trivia', name: 'Aussie Kicks', min: 1, c: '#1f6fc9', k: '#fff', bg: '#174a94', run: trivia, tag: 'Trivia with dirty tricks', how: 'Australian and taekwondo trivia, dirty tricks, and a race to black belt.' },
+  { id: 'fib', name: 'Fair Dinkum Fibs', min: 2, c: '#ffcf33', k: '#07323b', bg: '#55307f', run: fib, tag: 'Lie about strange facts', how: 'Finish a strange but true fact with a lie. Then spot the real answer. Score when people fall for yours.' },
+  { id: 'prawn', name: 'Odd Prawn Out', min: 3, c: '#8bd8ea', k: '#07323b', bg: '#0c5a8a', run: prawnGame, tag: 'Catch the faker', how: 'Everyone gets a secret instruction except one faker. Do it, look around, and work out who had no idea.' },
+  { id: 'sketch', name: 'Fridge Art', min: 3, c: '#e13f28', k: '#fff', bg: '#0a7480', run: sketch, tag: 'Bad drawings, fake titles', how: 'Draw something silly on your phone. Everyone makes up a fake title for it, then guesses the real one.' },
+  { id: 'likely', name: 'Who, Me?', min: 3, c: '#f58ab4', k: '#07323b', bg: '#9c2f63', run: likely, tag: 'Votes and the hot seat', how: 'Vote on who is most likely to do it, then prove you know the person in the hot seat.' },
+  { id: 'minds', name: 'Great Minds', min: 2, c: '#ffffff', k: '#07323b', bg: '#1d6b3a', run: minds, tag: 'Match without talking', how: 'Type the answer you think everyone else will type. You only score if you match someone.' },
+  { id: 'bombs', name: 'Water Bombs', min: 2, c: '#2f7d36', k: '#fff', bg: '#1d6b3a', run: bombs, tag: 'Backyard battle', how: 'Left thumb runs, right thumb throws. Soak people for points and grab the power-ups.' },
+  { id: 'esky', name: 'Esky Catch', min: 1, c: '#f28a1c', k: '#07323b', bg: '#a8500c', run: eskyGame, tag: 'Catch lunch', how: 'Slide your esky to catch lunch. Prawns are worth 2, stars are worth 5. Redbacks cost you 3.' },
+  { id: 'pav', name: 'Sneak the Pav', min: 1, c: '#6b3fa0', k: '#fff', bg: '#55307f', run: pavGame, tag: "Don't wake Nan", how: 'Hold to sneak, let go when Nan stirs. If she sees you move, you slide back.' },
 ];
