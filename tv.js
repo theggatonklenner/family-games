@@ -1,8 +1,8 @@
-import { hostNet, LOCAL } from './net.js?v=12';
-import { ICON, HATS, face } from './art.js?v=12';
-import { scene, lights } from './scene.js?v=12';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=12';
-import { GAMES, KINDS } from './list.js?v=12';
+import { hostNet, LOCAL } from './net.js?v=13';
+import { ICON, HATS, face } from './art.js?v=13';
+import { scene, lights } from './scene.js?v=13';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=13';
+import { GAMES, KINDS } from './list.js?v=13';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -146,16 +146,16 @@ export const show = html => { stage.dataset.s = 'game'; stage.innerHTML = html; 
 export const tag = p => `<span class="tag" style="--c:${p.color};--k:${p.ink}">${mug(p)}${esc(p.name)}</span>`;
 export const tell = (ps, title, msg = '') => ps.forEach(p => view(p, { v: 'wait', title: typeof title === 'function' ? title(p) : title, msg: typeof msg === 'function' ? msg(p) : msg }));
 /** Full-screen title slam between rounds */
-export async function card(big, small = '', line) { sfx.whoosh(); const w = $('#wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); await sleep(280); show(`<div class="mid slam"><h1>${big}</h1>${small ? `<p>${small}</p>` : ''}</div>`); sfx.slam(); if (line) await say(line); else await sleep(1700) }
+export async function card(big, small = '', line) { sfx.whoosh(); const w = $('#wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); await sleep(280); show(`<div class="mid slam"><h1>${big}</h1>${small ? `<p>${small}</p>` : ''}</div>`); sfx.slam(); if (line) await say(line); else await sleep(1300) }
 export function rank(ps, val) { const s = [...ps].sort((a, b) => val(b) - val(a)); return s.map(p => ({ p, n: val(p), place: 1 + s.findIndex(x => val(x) === val(p)) })) }
 /** Scoreboard: starts in the old order, counts up, then everyone slides to their new spot */
 export async function standings(ps, line) {
   { const r = rank(ps, p => p.pts); line ||= ps.length < 3 || r[0].n === r.at(-1).n ? quip('scores') : Math.random() < .5 ? quip('first', r[0].p.name) : quip('last', r.at(-1).p.name) }
   const old = rank(ps, p => p.was || 0), now = rank(ps, p => p.pts), H = ps.length > 8 ? 3.1 : ps.length > 6 ? 4 : 4.9;
   show(`<div class="race" style="height:${H * ps.length}rem;--h:${H - .5}rem">${old.map((r, i) => `<div data-p="${esc(r.p.pid)}" style="--c:${r.p.color};--k:${r.p.ink};transform:translateY(${i * H}rem)">${mug(r.p)}<span>${esc(r.p.name)}</span><b>${r.n}</b></div>`).join('')}</div>`);
-  bg(line, true); await sleep(1300); const el = p => [...stage.querySelectorAll('.race>div')].find(d => d.dataset.p === p.pid);
+  bg(line, true); await sleep(900); const el = p => [...stage.querySelectorAll('.race>div')].find(d => d.dataset.p === p.pid);
   for (let i = 1; i <= 20; i++) { for (const p of ps) el(p).lastChild.textContent = Math.round((p.was || 0) + (p.pts - (p.was || 0)) * i / 20); if (i % 3 === 0) sfx.tick(); await sleep(45) }
-  now.forEach((r, i) => el(r.p).style.transform = `translateY(${i * H}rem)`); sfx.whoosh(); ps.forEach(p => p.was = p.pts); await sleep(3000); hush();
+  now.forEach((r, i) => el(r.p).style.transform = `translateY(${i * H}rem)`); sfx.whoosh(); ps.forEach(p => p.was = p.pts); await sleep(2200); hush();
 }
 let conf = []; const cc = $('#conf').getContext('2d');
 export const party = (n = 160) => { const l = $('#lights'); l.classList.remove('chase'); void l.offsetWidth; l.classList.add('chase'); for (let i = 0; i < n; i++) conf.push({ x: Math.random() * 960, y: -20 - Math.random() * 300, v: 90 + Math.random() * 160, w: Math.random() * 6, c: COL[i % 8][0], s: 6 + Math.random() * 8 }); if (conf.length === n) requestAnimationFrame(fall) };
@@ -231,7 +231,7 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(ORDER[(ORDER.indexOf(feat) + 3 + (Math.random() * 9 | 0)) % ORDER.length]) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=12';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=13';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();

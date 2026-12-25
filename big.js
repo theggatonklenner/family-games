@@ -1,9 +1,9 @@
 // The headliners: four full-length games. Each has a reason to play one more round.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=12';
-import { baz, hush } from './baz.js?v=12';
-import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=12';
-import { label, pops, guy } from './games.js?v=12';
-import { TRIVIA } from './content.js?v=12';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=13';
+import { baz, hush } from './baz.js?v=13';
+import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=13';
+import { label, pops, guy } from './games.js?v=13';
+import { TRIVIA } from './content.js?v=13';
 
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pad = (ps, btns, msg) => ps.forEach(p => { p.in = {}; view(p, { v: 'plat', btns, msg }) });
@@ -187,7 +187,7 @@ const HOUSES = [["Nan's", '#8fe0c8'], ["Uncle Pete's", '#e8622c'], ['The Nguyens
 const TRICKS = [['none', 'No trick', 'Save them for later.'], ['ute', 'Bring the ute', 'Double whatever you get this house.'], ['brick', 'Fake wall', 'Hide. If anyone else turns up, you slip out with 2 and they still have to fight.'], ['grinch', 'Sticky fingers', 'Steal 2 from whoever is winning, wherever they are.'], ['meat', 'Bag of mince', 'The dog loves you. It bites everyone else at your house instead.']];
 const plural = n => `${n} present${n === 1 ? '' : 's'}`;
 /** Short head-to-head fights. Returns the winner. */
-async function duel(F) {
+export async function duel(F) {
   const keepPts = new Map(F.map(p => [p, [p.pts, p.up]])); F.forEach(p => { p.up = {} }); let w = null; const kind = pick(['fight', 'mash', 'clock', 'quiz', 'fight', 'mash']); const back = () => { for (const [p, [a, u]] of keepPts) { p.pts = a; p.up = u } };
   try {
     if (kind === 'fight') { await card('Backyard blue', F.map(p => esc(p.name)).join(' v '), 'Two hearts each. Last one standing.'); w = await arena(F, { hearts: 2, rise: 10, score: 0 }) }

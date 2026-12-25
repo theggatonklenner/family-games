@@ -1,6 +1,6 @@
 // Baz the bin chicken: the host. Voice, captions, music and sound effects.
-import { SONGS } from './songs.js?v=12';
-import { circ, el, rr, poly, line } from './art.js?v=12';
+import { SONGS } from './songs.js?v=13';
+import { circ, el, rr, poly, line } from './art.js?v=13';
 const $ = s => document.querySelector(s), INK = '#07323b';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 export const opt = Object.assign({ voice: true, music: true, short: false, vol: 1 }, get('bx-opt', {}));
@@ -57,7 +57,7 @@ if ('speechSynthesis' in window) speechSynthesis.getVoices();
 export const hush = () => { utter++; talking = 0; $('#say').hidden = true;  try { speechSynthesis.cancel() } catch {} };
 /** Starts talking. Returns { done() , est } so the game can wait without getting stuck. */
 export function speak(text, bubble = true) {
-  hush(); const id = ++utter, est = 900 + text.length * 62; let fin = false; talking = 1; 
+  hush(); const id = ++utter, est = opt.voice ? 900 + text.length * 62 : 800 + text.length * 40; let fin = false; talking = 1; 
   const b = $('#say'); b.hidden = !bubble; b.textContent = text; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
   const end = () => { if (id !== utter) return; fin = true; talking = 0; };
   let spoke = false;
