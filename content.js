@@ -247,3 +247,18 @@ export const CATS = [
 ["Olympic sports",["Taekwondo","Judo","Table tennis","Badminton","Handball","Water polo"],["Netball","Darts","Snooker","Sumo","Chess","Kickboxing"]],
 ["Korean numbers",["Hana","Dul","Set","Net","Daseot","Yeol"],["Ichi","Uno","Trois","San","Zwei","Quatro"]]
 ];
+
+// Barbie Roast: [first line, the word to rhyme with]
+export const ROAST = [["I've known {n} for years, and I'll say it with love","love"],["{n} walked in and the dog ran away","away"],["They say {n} can cook, but I've seen the food","food"],["{n} has a face you could never forget","forget"],["If brains were a barbecue, {n} would be cold","cold"],["{n} thinks they can dance, I've seen better from trees","trees"],
+["{n} sings in the shower, the neighbours have cried","cried"],["Give {n} a map and they'd still end up lost","lost"],["{n} told me a joke and I aged seven years","years"],["When {n} does a kick, you should all stand well back","back"],["{n} says they'll be ready in five minutes flat","flat"],["I asked {n} for help and they fell off the chair","chair"],
+["{n} at the beach is a sight to behold","behold"],["You can tell it's {n} by the noise and the smell","smell"],["{n} drives a car like it's stolen and lit","lit"],["{n} wrapped my present in tape and regret","regret"],["{n} went to the gym and they sat on a mat","mat"],["{n} has a wardrobe from nineteen oh four","four"],
+["{n} plays every game like their life's on the line","line"],["I looked up 'lazy' and found {n} in bed","bed"],["{n} can't keep a secret, they've told the whole street","street"],["{n} eats like a seagull that's found a hot chip","chip"],["The bravest of spiders is scared of {n}'s feet","feet"],["{n} is so slow they got passed by a snail","snail"]];
+
+// Scribble Dash
+export const WORDS = ["kangaroo","barbecue","surfboard","pavlova","crocodile","cricket bat","Santa","reindeer","sunburn","magpie","thongs","tent","shark","snowman","pirate","octopus","helicopter","sandwich","toilet","guitar","volcano","dinosaur","spider web","lawnmower","birthday cake","skateboard","koala","black belt","flying kick","nunchucks",
+"Christmas tree","chimney","candy cane","swimming pool","prawn","meat pie","lighthouse","campfire","umbrella","traffic light","haircut","headphones","ice cream","seagull","jellyfish","trampoline","roller coaster","sausage roll","shopping trolley","washing line","wheelie bin","ghost","robot","mermaid","vampire","astronaut",
+"treasure map","butterfly","giraffe","elephant","penguin","snail","banana","watermelon","pineapple","pizza","toothbrush","alarm clock","fire truck","tractor","parachute","telescope","fishing rod","sleeping bag","hammock","waterslide","trophy","punching bag","splits","headbutt","sneeze","snoring","tug of war","hide and seek"];
+
+// The Ring-In: two words that are nearly the same
+export const PAIRS = [["Beach","Pool"],["Christmas","Birthday"],["Dog","Wolf"],["Pizza","Meat pie"],["Magpie","Seagull"],["Santa","Grandpa"],["Taekwondo","Boxing"],["Cricket","Baseball"],["Prawn","Lobster"],["Tent","Caravan"],["Koala","Teddy bear"],["Vegemite","Peanut butter"],["Ice cream","Yoghurt"],["Thongs","Sandals"],["Barbecue","Campfire"],["Shark","Crocodile"],
+["Wedding","Funeral"],["Doctor","Dentist"],["Snowman","Scarecrow"],["Guitar","Violin"],["Bus","Train"],["Coffee","Tea"],["Pirate","Viking"],["Vampire","Zombie"],["Moon","Sun"],["Gym","Dojang"],["Supermarket","Market"],["Rollercoaster","Waterslide"],["Spider","Ant"],["Superman","Batman"],["Movie","Play"],["Elf","Dwarf"],["School","Prison"],["Surfing","Skateboarding"],["Pavlova","Cheesecake"],["Horse","Donkey"],["Lifeguard","Police officer"],["Sunburn","Mosquito bite"]];

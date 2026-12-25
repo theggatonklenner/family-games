@@ -131,3 +131,14 @@ Object.assign(ICON, {
   boards: c => { for (let i = 0; i < 4; i++) rr(c, -52, 14 + i * 10, 104, 8, 2, i % 2 ? '#c98d55' : '#e8c48f'); at(c, -14, -28, 1, 0, k => { poly(k, [[-10, 30], [30, 30], [18, 48]], '#ffcf33'); rr(k, -12, -34, 26, 56, 12, '#f3c7a5'); rr(k, -16, -52, 34, 30, 6, '#fff') }) },
   sabum: c => { c.save(); c.translate(0, 52); c.scale(.7, .7); fighter(c, MINI('#07323b', 3), 'win', .3); c.restore() }
 });
+Object.assign(ICON, {
+  boss: c => { at(c, 14, 14, .82, 0, k => { k.scale(-1, 1); croc(k, .8); rr(k, 42, -18, 40, 8, 2, '#e13f28') }); c.save(); c.translate(-62, 50); c.scale(.5, .5); fighter(c, MINI('#ffcf33', 0), 'kick'); c.restore() },
+  dash: c => { rr(c, -56, -42, 92, 78, 6, '#fff'); line(c, [[-42, 18], [-26, -14], [-8, 16], [8, -10], [22, 14]], '#e13f28', 6); at(c, 40, 10, 1.05, .6, k => { rr(k, -8, -52, 16, 62, 0, '#ffcf33'); poly(k, [[-8, 10], [8, 10], [0, 28]], '#f3c7a5') }) },
+  ringin: c => { for (const x of [-52, 0, 52]) at(c, x, 6, .62, 0, k => { circ(k, 0, 0, 42, x ? '#8bd8ea' : '#e13f28'); rr(k, -42, -14, 84, 22, 8, INK); circ(k, -15, -3, 6, '#fff'); circ(k, 15, -3, 6, '#fff'); line(k, [[-12, 22], [12, 22]], INK, 5) }) },
+  roast: c => { at(c, 0, 8, 1, -.5, k => { rr(k, -9, -4, 18, 54, 8, INK); circ(k, 0, -20, 24, '#dfe9ea'); line(k, [[-20, -26], [20, -26]], '#8b98a8', 4); line(k, [[-22, -14], [22, -14]], '#8b98a8', 4) }); for (const [x, y, s] of [[46, 26, 1], [66, 4, .7], [36, -30, .6]]) at(c, x, y, s, 0, k => { poly(k, [[-16, 16], [16, 16], [10, -8], [2, 0], [0, -26], [-10, -4]], '#ffcf33') }) }
+});
+Object.assign(ICON, {
+  king: c => { el(c, 0, 26, 70, 26, '#1f6fc9'); c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.ellipse(0, 26, 54, 19, 0, 0, T); c.stroke(); c.save(); c.translate(-18, 26); c.scale(.48, .48); fighter(c, MINI('#ffcf33', 3), 'head'); c.restore(); c.save(); c.translate(58, 6); c.rotate(.7); c.scale(-.42, .42); fighter(c, MINI('#e13f28', 0), 'hurt'); c.restore() },
+  drill: c => { rr(c, -66, 22, 132, 20, 10, INK); for (const [x, f] of [[-40, '#e13f28'], [-8, '#ffcf33'], [26, '#3fae5a']]) circ(c, x, 32, 13, f); at(c, 26, -20, 1, .3, k => { rr(k, -7, 8, 14, 38, 6, '#c98d55'); el(k, 0, -8, 26, 32, '#e13f28'); el(k, 0, -8, 13, 17, '#fff') }); c.save(); c.translate(-34, 18); c.scale(.42, .42); fighter(c, MINI('#1f6fc9', 1), 'kick'); c.restore() },
+  pattern: c => { for (const [x, p, f] of [[-48, 'block', '#1f6fc9'], [4, 'punch', '#1f6fc9'], [56, 'kick', '#1f6fc9']]) { c.save(); c.translate(x, 48); c.scale(.42, .42); fighter(c, MINI(f, 4), p); c.restore() } }
+});

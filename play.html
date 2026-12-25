@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0a7480">
 <title>Backyard Christmas</title>
-<link rel="stylesheet" href="base.css?v=7">
+<link rel="stylesheet" href="base.css?v=8">
 <style>
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;font-size:18px;
@@ -57,7 +57,7 @@ canvas{background:#fff;border-radius:14px;touch-action:none;align-self:center}
 .pads{grid-template-columns:1fr 1fr}.pads .opt{text-align:center;font:30px Shrikhand}.pads small{font:600 17px Figtree}
 .fgt{flex:1;display:grid;grid-template-columns:1fr 1.25fr;gap:14px;min-height:0}.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btns button{background:var(--c);color:var(--k,#07323b);border-radius:24px;font:800 19px/1.1 Figtree;box-shadow:inset 0 -9px 0 #0000002e;touch-action:none}.btns .on{box-shadow:none;transform:translateY(4px);filter:brightness(1.15)}
 @media(orientation:landscape){.fgt+p{display:none}main{padding-top:10px}}
-.kind{font-weight:800;font-size:20px;margin-top:8px}.dh{display:flex;gap:12px;align-items:center}.dh canvas{width:92px;height:92px;flex:none}#tee{width:min(78vw,44vh);height:min(78vw,44vh);background:none}#tee~.tools .t{flex:1;padding:0 6px}#sq{display:flex;gap:8px;justify-content:center}#sq i{width:38px;height:38px;border-radius:50%}
+.kind{font-weight:800;font-size:20px;margin-top:8px}.dh{display:flex;gap:12px;align-items:center}.dh canvas{width:92px;height:92px;flex:none}#tee{width:min(78vw,44vh);height:min(78vw,44vh);background:none}#tee~.tools .t{flex:1;padding:0 6px}#sq{display:flex;gap:8px;justify-content:center}#sq.sm{flex-wrap:wrap}#sq.sm i{width:24px;height:24px}#sq i{width:38px;height:38px;border-radius:50%}
 body{background:#0b1626}
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:-2;background:none;border-radius:0}
 #lights{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 58px);z-index:-1;pointer-events:none}#lights svg{width:100%;display:block}
@@ -87,9 +87,9 @@ canvas{border-radius:18px}
 <div id="sheet" hidden></div><div id="flash"></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,LOCAL} from './net.js?v=7';
-import {scene,lights} from './scene.js?v=7';
-import {face,paint,shirt,TEES} from './art.js?v=7';
+import {joinNet,LOCAL} from './net.js?v=8';
+import {scene,lights} from './scene.js?v=8';
+import {face,paint,shirt,TEES} from './art.js?v=8';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -135,7 +135,7 @@ function onMsg(x){
   if(x.t==='remote'){rem=x;$('#hb').hidden=!x.game;document.body.classList.toggle('hosting',x.game);$('#hb').firstChild.textContent=x.paused?'Resume':'Pause';if(!$('#sheet').hidden)sheet()}
   if(x.t==='full'){net.stop();net=null;joinForm('The game is full, sorry.')}
   if(x.t==='gone'){net.stop();net=null;view=null;joinForm('You were taken out of the game. Join again any time.')}
-  if(x.t==='err'){const e=$('#err');if(e){e.textContent=x.m;const b=$('.go');if(b)b.disabled=false}}
+  if(x.t==='err'){const e=$('#err');if(e){e.textContent=x.m;const b=$('.go');if(b)b.disabled=false;if(view?.clear&&$('#a')){$('#a').value='';$('#a').focus()}}}
   if(x.t==='hit'){navigator.vibrate?.(x.ms||150);const f=$('#flash');f.style.background=x.c||'';f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
   if(x.t==='view'){
     if(x.v.sky)sky(x.v.sky);const same=view&&x.v.q===view.q&&x.v.v===view.v; view=x.v;
@@ -184,6 +184,7 @@ const V={
   stop(v){let t0=0,iv;m.innerHTML=`<div class="mid"><h1 id="n">0.00</h1><p id="h">Press start, count to five in your head, press stop.</p></div><button id="hold" style="flex:1.4">Start</button>`;const b=$('#hold');b.onpointerdown=e=>{e.preventDefault();if(!t0){t0=performance.now();b.textContent='Stop!';b.style.background='var(--red)';iv=setInterval(()=>{const s=(performance.now()-t0)/1000;$('#n').textContent=s<1.5?s.toFixed(2):'?'},40)}else{const s=(performance.now()-t0)/1000;if(s<.4)return;clearInterval(iv);b.onpointerdown=null;$('#n').textContent=s.toFixed(2);ans(+s.toFixed(3),v.q)}};cleanup=()=>clearInterval(iv)},
   sums(v){let n=0,a,end=Date.now()+v.secs*1000;const r=k=>Math.random()*k|0;const nx=()=>{const p=r(3),x=2+r(p===2?8:18),y=2+r(p===2?8:18),A=Math.max(x,y),B=Math.min(x,y);a=p===0?x+y:p===1?A-B:x*y;const o=new Set([a]);while(o.size<4)o.add(Math.max(0,a+r(11)-5));m.innerHTML=`<div class="mid"><h1 style="font-family:Figtree;font-weight:800">${p===0?`${x} + ${y}`:p===1?`${A} \u2212 ${B}`:`${x} \u00d7 ${y}`}</h1><p>${n} right</p></div><div class="four" style="grid-template-columns:1fr 1fr">${[...o].sort(()=>Math.random()-.5).map(k=>`<button class="opt sum" data-k="${k}" style="text-align:center;font-size:28px">${k}</button>`).join('')}</div>`;m.querySelectorAll('.sum').forEach(b=>b.onclick=()=>{if(+b.dataset.k===a)n++;else n=Math.max(0,n-1);nx()})};nx();const t=setTimeout(()=>ans(n,v.q),v.secs*1000);cleanup=()=>clearTimeout(t)},
   seq(v){let s='';const C=['#e13f28','#ffcf33','#1f6fc9','#2f7d36'];const d=()=>{$('#sq').innerHTML=Array.from({length:v.n},(_,i)=>`<i style="background:${s[i]?C[s[i]]:'#ffffff30'}"></i>`).join('')};m.innerHTML=`<h2>Tap the colours in order</h2><div id="sq"></div><div class="four" style="grid-template-columns:1fr 1fr">${C.map((c,i)=>`<button class="opt sq" style="--c:${c}" aria-label="Colour ${i+1}"></button>`).join('')}</div>`;d();m.querySelectorAll('.sq').forEach((b,i)=>b.onclick=()=>{if(s.length>=v.n)return;s+=i;d();if(s.length===v.n)ans(s,v.q)})},
+  moves(v){let s=[];const d=()=>{$('#sq').innerHTML=Array.from({length:v.n},(_,i)=>`<i style="background:${s[i]!==undefined?v.opts[s[i]].c:'#ffffff30'}"></i>`).join('')};m.innerHTML=`<div id="sq" class="sm"></div><div class="four pads">${v.opts.map(o=>`<button class="opt sq" style="--c:${esc(o.c)};--k:${esc(o.k)}">${esc(o.l)}<small>${esc(o.s)}</small></button>`).join('')}</div>`;d();m.querySelectorAll('.sq').forEach((b,i)=>b.onpointerdown=e=>{e.preventDefault();if(s.length>=v.n)return;s.push(i);d();if(s.length===v.n)ans(s.join(''),v.q)})},
   multi(v){const on=new Set();m.innerHTML=`<h2>${esc(v.prompt)}</h2><p>Tap everything that fits.</p><div class="four">${v.opts.map((o,i)=>`<button class="opt mu" data-k="${i}">${esc(o)}</button>`).join('')}</div><button class="go">Swim!</button>`;m.querySelectorAll('.mu').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;on.has(k)?on.delete(k):on.add(k);b.style.setProperty('--c',on.has(k)?'#3f9b46':'#fffdf7');b.style.setProperty('--k',on.has(k)?'#fff':'#07323b')});$('.go').onclick=()=>ans([...on],v.q)},
   pads(v){m.innerHTML=`<div class="four pads">${v.opts.map((o,i)=>`<button class="opt pd" style="--c:${esc(o.c)};--k:${esc(o.k)}">${esc(o.l)}<small>${esc(o.s)}</small></button>`).join('')}</div>`;m.querySelectorAll('.pd').forEach((b,i)=>b.onpointerdown=e=>{e.preventDefault();inp({mv:i,b:1,lag:net.lat||0})})},
   fight(){m.innerHTML=`<div class="fgt"><div class="pad"><i id="knob"></i></div><div class="btns"><button data-b="j" style="--c:#8fe0c8">Jump</button><button data-b="g" style="--c:#1f6fc9;--k:#fff">Block</button><button data-b="k" style="--c:#ffcf33">Kick</button><button data-b="hk" style="--c:#e13f28;--k:#fff">Head kick</button></div></div><p style="text-align:center">Jump then kick for a flying kick. Turn your phone sideways if you like.</p>`;
@@ -196,7 +197,7 @@ const V={
     const mv=e=>{const r=p.getBoundingClientRect();x=Math.max(0,Math.min(1,((e.clientX-r.left)/r.width-.1)/.8));k.style.left=e.clientX-r.left+'px';k.style.top=e.clientY-r.top+'px'};
     p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);mv(e)};p.onpointermove=e=>{if(e.pressure||e.buttons||e.pointerType==='touch')mv(e)};
     const t=setInterval(()=>{if(Math.abs(x-sent)>.002||++last>20){last=0;sent=x;inp({x:+x.toFixed(3)})}},33);cleanup=()=>clearInterval(t)},
-  stick(){m.innerHTML=`<div class="row"><div class="pad"><i id="knob"></i></div><button id="bomb">Throw</button></div><p style="text-align:center">Left thumb runs. Right thumb throws the way you're facing.</p>`;
+  stick(v){m.innerHTML=`<div class="row"><div class="pad"><i id="knob"></i></div><button id="bomb">${esc(v.btn||'Throw')}</button></div><p style="text-align:center">${esc(v.msg||"Left thumb runs. Right thumb throws the way you're facing.")}</p>`;
     const p=$('.pad'),k=$('#knob'),b=$('#bomb');let o=null,s=[0,0],sent='',n=0;
     const mv=e=>{let dx=(e.clientX-o[0])/60,dy=(e.clientY-o[1])/60;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}s=l<.15?[0,0]:[dx,dy];const r=p.getBoundingClientRect();k.style.left=o[0]-r.left+dx*50+'px';k.style.top=o[1]-r.top+dy*50+'px'};
     p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);o=[e.clientX,e.clientY];mv(e)};p.onpointermove=e=>o&&mv(e);
@@ -211,15 +212,15 @@ const V={
     const C=['#07323b','#e13f28','#ffcf33','#3f9b46','#1f8fd6','#a5632c','#f58ab4','#ffffff'];
     m.innerHTML=`<div class="dh">${v.pic?'<canvas id="pic" width="240" height="240"></canvas>':''}<h2>${esc(v.label||'Draw:')} ${esc(v.prompt)}</h2></div><canvas class="board"></canvas><div class="tools">${C.map((c,i)=>`<button class="sw ${i?'':'on'}" style="--c:${c}" aria-label="Colour ${i+1}"></button>`).join('')}</div><div class="tools"><button class="t" id="un">Undo</button><button class="t" id="sz">Thin</button><button class="go" style="padding:12px">Done</button></div>`;
     if(v.pic)paint($('#pic'),v.pic);const c=m.querySelector('.board'),x=c.getContext('2d');const s=Math.min(m.clientWidth-32,m.clientHeight-250);const S=Math.max(220,s);c.style.width=c.style.height=S+'px';c.width=c.height=S*2;
-    let st=[],cur=null,col=0,w=1;
+    let st=[],cur=null,col=0,w=1,ls=0;
     const line=l=>{x.strokeStyle=C[l.c];x.lineWidth=[9,24,70][l.w]*c.width/1000;x.lineCap=x.lineJoin='round';x.beginPath();for(let i=0;i<l.p.length;i+=2)x[i?'lineTo':'moveTo'](l.p[i]*c.width/1000,l.p[i+1]*c.width/1000);if(l.p.length===2)x.lineTo(l.p[0]*c.width/1000+.1,l.p[1]*c.width/1000);x.stroke()};
     const all=()=>{x.clearRect(0,0,c.width,c.height);st.forEach(line)};
     const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top].map(q=>Math.max(0,Math.min(1000,Math.round(q/r.width*1000))))};
     w=0;c.onpointerdown=e=>{if(cur)return;c.setPointerCapture(e.pointerId);cur={c:col,w,p:pt(e)};st.push(cur);line(cur)};
-    c.onpointermove=e=>{if(!cur)return;const ev=e.getCoalescedEvents?.();for(const g of ev?.length?ev:[e]){const[a,b]=pt(g),n=cur.p.length;if(Math.hypot(a-cur.p[n-2],b-cur.p[n-1])>7)cur.p.push(a,b)}line(cur)};
+    c.onpointermove=e=>{if(!cur)return;const ev=e.getCoalescedEvents?.();for(const g of ev?.length?ev:[e]){const[a,b]=pt(g),n=cur.p.length;if(Math.hypot(a-cur.p[n-2],b-cur.p[n-1])>7)cur.p.push(a,b)}line(cur);if(v.live&&Date.now()-ls>200){ls=Date.now();net.send({t:'draft',a:st,q:v.q})}};
     c.onpointerup=c.onpointercancel=()=>{cur=null;net.send({t:'draft',a:st,q:v.q})};
     m.querySelectorAll('.sw').forEach((b,i)=>b.onclick=()=>{m.querySelector('.sw.on').classList.remove('on');b.classList.add('on');col=i});
-    $('#un').onclick=()=>{st.pop();all()};$('#sz').onclick=e=>{w=(w+1)%3;e.target.textContent=['Thin','Thick','Paint'][w]};
+    $('#un').onclick=()=>{st.pop();all();net.send({t:'draft',a:st,q:v.q})};$('#sz').onclick=e=>{w=(w+1)%3;e.target.textContent=['Thin','Thick','Paint'][w]};
     $('.go').onclick=()=>{if(st.length)ans(st,v.q)}}
 };
 // Rejoin on refresh; a fresh scan with a known name goes straight in

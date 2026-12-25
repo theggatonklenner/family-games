@@ -1,8 +1,8 @@
-import { hostNet, LOCAL } from './net.js?v=7';
-import { ICON, HATS, face } from './art.js?v=7';
-import { scene, lights } from './scene.js?v=7';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=7';
-import { GAMES, KINDS } from './games.js?v=7';
+import { hostNet, LOCAL } from './net.js?v=8';
+import { ICON, HATS, face } from './art.js?v=8';
+import { scene, lights } from './scene.js?v=8';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=8';
+import { GAMES, KINDS } from './games.js?v=8';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -89,7 +89,7 @@ export const bg = (text, bubble = false) => { speak(text, bubble) };      // tal
 const clock = s => { const c = $('#clock'); c.hidden = s == null; if (s != null) { c.textContent = Math.ceil(s); c.classList.toggle('low', s <= 5) } };
 let likes = null; export const setLikes = f => { likes = f };
 /** Ask some players something at once. viewOf(p) -> phone view. Resolves Map(player -> answer). */
-export function ask(ps, viewOf, secs, { check, done = 'Got it', msg = 'Eyes on the TV.', next, after, like, tune = 'think', nag = true, ctl = {}, hide } = {}) {
+export function ask(ps, viewOf, secs, { check, done = 'Got it', msg = 'Eyes on the TV.', next, after, like, tune = 'think', nag = true, ctl = {}, hide, draft: onDraft } = {}) {
   return new Promise((ok, no) => {
     const g = game, q = ++qn, got = new Map(), draft = new Map(); let last = 99, left = secs, was = Date.now(), nagged = !nag; if (tune) music(tune);
     const end = a => { clearInterval(iv); pending = null; g.wake = null; clock(null); line(); if (tune) music(null); if (g.dead) return no(QUIT); for (const [p, d] of draft) if (!got.has(p)) got.set(p, d); if (!after) for (const p of ps) if (!got.has(p) || next) view(p, { v: 'wait', title: 'Look up', msg }); got.next = a; ok(got) };
@@ -98,7 +98,7 @@ export function ask(ps, viewOf, secs, { check, done = 'Got it', msg = 'Eyes on t
       check: all, next: next && end, more: () => { left += 20; sfx.power() }, like: (p, a) => (like?.(p, a), !!like),
       take(p, m) {
         if (m.q !== q || !ps.includes(p) || got.has(p)) return;
-        if (m.t === 'draft') return void draft.set(p, m.a);
+        if (m.t === 'draft') { onDraft?.(p, m.a); return void draft.set(p, m.a) }
         const e = check?.(p, m.a); if (e) return net.send(p.pid, { t: 'err', m: e });
         got.set(p, m.a); sfx.in(); view(p, after?.(p, m.a) || { v: 'wait', title: done, msg }); line(new Set(got.keys())); all();
       }
@@ -201,7 +201,7 @@ function cards() {
   const n = online().length, box = $('.games'); if (!box) return;
   box.querySelectorAll('button').forEach(b => { const g = GAMES.find(x => x.id === b.dataset.g); b.disabled = n < g.min; b.querySelector('small').textContent = n < g.min ? `Needs ${g.min}` : '' });
 }
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=7';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=8';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();
