@@ -1,8 +1,8 @@
 // Backyard Dodgeball: two teams, a line you can't cross, and getting out just moves you behind the enemy.
-import { say, bg, card, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=26';
-import { at, circ, el, rr, line, poly, face } from './art.js?v=26';
-import { label, pops } from './games.js?v=26';
-import { lawn, count, steer, sep, egg } from './games2.js?v=26';
+import { say, bg, card, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=27';
+import { at, circ, el, rr, line, poly, face } from './art.js?v=27';
+import { label, pops } from './games.js?v=27';
+import { lawn, count, steer, sep, egg } from './games2.js?v=27';
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), and = L => L.length < 2 ? L[0] || '' : L.slice(0, -1).join(', ') + ' and ' + L.at(-1);
 const L0 = 210, R0 = 1710, T0 = 185, B0 = 995, MID = 960, ATT = 250, CO = ['#e13f28', '#1f6fc9'], NM = ['Snags', 'Prawns'];
 async function dodge(ps) {

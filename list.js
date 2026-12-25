@@ -1,15 +1,15 @@
-import { GAMES as A } from './games.js?v=26';
-import { MORE } from './games2.js?v=26';
-import { BIG } from './big.js?v=26';
-import { BOARD } from './board.js?v=26';
-import { PENGUIN } from './penguin.js?v=26';
-import { DODGE } from './dodge.js?v=26';
-import { STAR } from './star.js?v=26';
-import { FIVE } from './more.js?v=26';
-import { BUILD } from './build.js?v=26';
-import { BUILD2 } from './build2.js?v=26';
-import { QUIZ } from './quiz.js?v=26';
-import { PARTY } from './party.js?v=26';
+import { GAMES as A } from './games.js?v=27';
+import { MORE } from './games2.js?v=27';
+import { BIG } from './big.js?v=27';
+import { BOARD } from './board.js?v=27';
+import { PENGUIN } from './penguin.js?v=27';
+import { DODGE } from './dodge.js?v=27';
+import { STAR } from './star.js?v=27';
+import { FIVE } from './more.js?v=27';
+import { BUILD } from './build.js?v=27';
+import { BUILD2 } from './build2.js?v=27';
+import { QUIZ } from './quiz.js?v=27';
+import { PARTY } from './party.js?v=27';
 // Benched: each was a weaker version of something else in the list. Take an id out to bring it back.
 const BENCH = ['brawl', 'esky', 'close', 'share', 'flick'];
 const KIND = { tkd: 'fight', act: 'mini' }, MINI = [...A, ...MORE].filter(g => !BENCH.includes(g.id)).map(g => ({ ...g, kind: KIND[g.kind] || g.kind }));

@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0b1626"><link rel="manifest" href="play.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backyard"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Backyard Christmas</title>
-<link rel="stylesheet" href="base.css?v=26">
+<link rel="stylesheet" href="base.css?v=27">
 <style>
 *{touch-action:pan-x pan-y}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -137,6 +137,9 @@ body[data-v=head] header,body[data-v=head] #hb{display:none!important}body[data-
 body[data-v=next] #m .mid{flex:1 0 auto;align-content:center;min-height:0;gap:6px;padding:0}body[data-v=next] #m{gap:12px}@media(max-height:760px){body[data-v=next] #m:has([data-n]) .big{display:none}}body[data-v=next] #m .big{width:112px!important;height:auto!important}body[data-v=next] #m .mid h1{font-size:34px}
 .rate{display:grid;gap:10px}.rate p{text-align:center;font-size:17px}.rb{min-height:56px;border-radius:16px;background:#0b1626d9;color:#fff;font-size:18px;font-weight:700}.rb.on{background:#fff;color:#07323b}
 .aw1{font:44px/1.05 Shrikhand;text-align:center;background:#fffdf7;color:#07323b;border-radius:24px;padding:32px 16px}.ab{border-radius:24px;background:var(--raise);color:#fff;font:32px Shrikhand}.ab.y{background:#3f9b46}.ab.on{filter:brightness(1.3)}
+/* An installed iPhone app reports itself shorter than the screen by the height of the clock bar. --gap is what is missing. */
+:root{--gap:0px}@media(display-mode:standalone){html{height:100vh}}body,#sheet,#det,#flash,#pz,#lost,#pf{bottom:calc(-1*var(--gap))!important}body,#scene{height:calc(100% + var(--gap))!important}
+body:has(#hb:not([hidden])){padding-bottom:0}body:has(#hb:not([hidden])) .yard .big{width:min(52vw,28vh,240px)!important}#hb{padding-bottom:max(12px,env(safe-area-inset-bottom))!important;flex:none}
 #pz{position:fixed;inset:0;z-index:7;background:#0b1626;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}#pz canvas{width:200px;height:200px;background:none}#pz h1{font-size:52px}#pz p{color:var(--soft);font-size:18px;font-weight:500;margin-bottom:12px}
 #lost{inset:0;background:#0b1626f5;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 24px calc(24px + env(safe-area-inset-bottom));font-weight:500}#lost canvas{width:180px;height:180px;background:none}#lost p{color:var(--soft);font-size:17px;max-width:300px;margin-bottom:12px}#lost .q{background:var(--raise);color:#fff}
 #pf{position:fixed;inset:0;z-index:5;background:#0b1626;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}.ph{position:sticky;top:calc(-12px - env(safe-area-inset-top));margin:0 -16px;padding:env(safe-area-inset-top) 16px 8px;background:#0b1626;display:grid;z-index:2}#pf canvas{background:none;pointer-events:none}#pv{width:150px;height:150px;justify-self:center}#pn{text-align:center;background:var(--raise);color:#fff;font-size:22px}#pf .lab{margin-top:12px}
@@ -152,9 +155,9 @@ body[data-v=next] #m .mid{flex:1 0 auto;align-content:center;min-height:0;gap:6p
 <div id="sheet" hidden></div><div id="toast" hidden></div><div id="det" hidden></div><div id="flash"></div><div id="pf" hidden></div><div id="pz" hidden></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,LOCAL,VER} from './net.js?v=26';
-import {scene,lights} from './scene.js?v=26';
-import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=26';
+import {joinNet,LOCAL,VER} from './net.js?v=27';
+import {scene,lights} from './scene.js?v=27';
+import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=27';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -227,6 +230,7 @@ function onMsg(x){
   }
 }
 // Installing: Android gives us a button, iPhone needs the Share menu
+if(navigator.standalone===true){const fit=()=>{const g=innerWidth<innerHeight?screen.height-innerHeight:0;document.documentElement.style.setProperty('--gap',(g>0&&g<=80?g:0)+'px')};fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,300));addEventListener('pageshow',fit)}
 let ask1=null;const appd=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 const GATE=!LOCAL||/[?&]gate/.test(location.search),droid=/Android/.test(navigator.userAgent),phone=ios||droid;let gated=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask1=e;if(gated)gate(gated);const b=$('#ins');if(b)b.innerHTML=insHtml()});addEventListener('appinstalled',()=>{ask1=null;if(gated)gate(gated,1)});
