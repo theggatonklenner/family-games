@@ -225,3 +225,4 @@ body:has([data-s=lobby]) #scene{filter:brightness(.72)}
 /* When Baz talks, everyone shuffles over so he never covers a face */
 #line{transition:left .3s var(--ease),transform .3s var(--ease)}#top:has(#say:not([hidden])) #say{max-width:41rem;font-size:1.75rem;line-height:1.25;bottom:1.8rem}
 #top:has(#say:not([hidden])) #line{left:56rem;right:1.4rem;justify-content:flex-start;transform:scale(var(--sq,1));transform-origin:left bottom}
+.rival{position:fixed;inset:0;z-index:80;background:#0b1626f7;display:grid;place-items:center}.rival .act{justify-content:center}

@@ -1,10 +1,10 @@
 // More build-it-yourself: the arena, the marble board and the forts.
-import { ask, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=29';
-import { at, circ, el, rr, line, poly, face, thong, present } from './art.js?v=29';
-import { label, pops } from './games.js?v=29';
-import { count, outlast } from './games2.js?v=29';
-import { arena, puff, yard } from './big.js?v=29';
-import { build, three } from './build.js?v=29';
+import { ask, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=30';
+import { at, circ, el, rr, line, poly, face, thong, present } from './art.js?v=30';
+import { label, pops } from './games.js?v=30';
+import { count, outlast } from './games2.js?v=30';
+import { arena, puff, yard } from './big.js?v=30';
+import { build, three } from './build.js?v=30';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), scrap = (items, o, r) => { for (let i = items.length; i--;) if (Math.hypot(items[i].x - o.x, items[i].y - o.y) < r) items.splice(i, 1); sfx.whoosh() }, council = (c, s, r) => { circ(c, s.x, s.y, r, '#ffcf3344'); label(c, 'Council', s.x, s.y + 10, 34, '#ffcf33') };
 
 // ==================== BUILD THE DOJANG ====================

@@ -1,8 +1,8 @@
-import { hostNet, LOCAL, VER } from './net.js?v=29';
-import { ICON, HATS, FACES, face } from './art.js?v=29';
-import { scene, lights } from './scene.js?v=29';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=29';
-import { GAMES, KINDS } from './list.js?v=29';
+import { hostNet, LOCAL, VER } from './net.js?v=30';
+import { ICON, HATS, FACES, face } from './art.js?v=30';
+import { scene, lights } from './scene.js?v=30';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=30';
+import { GAMES, KINDS } from './list.js?v=30';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -37,15 +37,20 @@ function twins() {
   }
 }
 let qn = 0, pending = null, game = null, paused = false;
+const over2 = html => { const e = document.createElement('div'); e.className = 'rival'; e.innerHTML = html; document.body.append(e); return e };
 const net = hostNet(code, {
+  onRival(take) { const e = over2(`<div class="mid"><h1>Already on another screen</h1><p>Room ${code} is open somewhere else. You can bring it here, or start a different room on this one.</p><div class="act"><button class="p">Move it here</button><button>Start a new room</button></div></div>`), [a, b] = e.querySelectorAll('button'); a.onclick = () => { e.remove(); take(); for (const p of online()) net.send(p.pid, { t: 'reload' }) }; b.onclick = () => { for (const k of [sessionStorage, localStorage]) try { k.setItem('bx', JSON.stringify({ code: newCode(), at: Date.now(), players: [] })) } catch {} moving = true; location.reload() } },
+  onTaken() { const ps = [...P.values()].map(({ pid, name, color, ink, hat, cup, fc }) => ({ pid, name, color, ink, hat, cup, fc })); moving = true; setTimeout(() => location.replace('moved.html'), 700); return ps },
+  onState(ps) { for (const p of ps || []) if (p?.pid && !P.has(p.pid) && P.size < MAX) P.set(p.pid, { ...p, on: false, seen: 0, in: {} }); crowd = ''; save(); line() },
   onStatus: s => $('#st').textContent = s.direct || s.relay ? '' : 'Connecting to the internet',
   onMsg(pid, m) {
     let p = P.get(pid);
     if (m.t === 'join') {
+      if (m.soft && !p && online().some(x => same(x.name, String(m.name || '')))) return net.send(pid, { t: 'moved' });
       const name = String(m.name || '').trim().slice(0, 12) || 'Mystery', fresh = !p;
       // same person on a new browser or the app: hand them their old seat, score and all
-      const old = !p && [...P.values()].find(x => gone1(x) && same(x.name, name));
-      if (old) { swap(old, pid); p = old }
+      const old = !p && [...P.values()].find(x => same(x.name, name));
+      if (old) { net.send(old.pid, { t: 'moved' }); net.drop(old.pid); swap(old, pid); p = old }
       if (!p) {
         if (P.size >= MAX) { const old = [...P.values()].find(x => !x.on && !game); if (!old) return net.send(pid, { t: 'full' }); P.delete(old.pid) }
         const used = [...P.values()].map(x => x.color), c = COL.find(x => !used.includes(x[0]));
@@ -57,7 +62,7 @@ const net = hostNet(code, {
       if (!game) { lobbyViews(); cards(); if (fresh) speak(quip(pid === vip ? 'boss' : 'joined', name)) } else view(p, p.view && p.view.v !== 'menu' ? p.view : { v: 'wait', title: 'Game on', msg: "You're in the next one." }, re);
       return;
     }
-    if (!p) return m.t !== 'ping' ? 0 : net.send(pid, { t: 'gone' });
+    if (!p) return m.t !== 'ping' ? 0 : net.send(pid, { t: 'who' });      // we do not know this phone: ask it to say hello again
     p.seen = Date.now(); if (m.t === 'hid') { p.hid = !!m.on; return } p.hid = false; if (!p.on) { p.on = true; line(); if (!game) { lobbyViews(); cards() } else if (p.view) view(p, p.view, true) }
     if (m.t === 'ping') { net.send(pid, { t: 'pong' }); if (!!m.pz !== paused) net.send(pid, { t: 'paused', on: paused }); if (m.vn !== undefined && p.view && m.vn !== p.vn) view(p, p.view, true) }   // the phone missed a screen: send it again
     if (m.t === 'in') Object.assign(p.in, num(m));
@@ -303,7 +308,7 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(pool(Math.max(4, online().length)).find(g => g !== feat)) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=29';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=30';
 /** Every game at once, with the number in the middle. Shown on opening, and again whenever the room has been idle for a bit. */
 let wallAt = Date.now(); function wall(ms = 6500) {
   if (game || stage.dataset.s !== 'lobby' || $('.wall')) return; wallAt = Date.now(); const W = document.createElement('div'), n = GAMES.length, cols = 12; W.className = 'wall'; const L = shuffle(GAMES); W.innerHTML = `<div class="wg">${L.map((g, i) => `<i style="--c:${g.c};--d:${(Math.hypot(i % cols - 5.5, (i / cols | 0) - 2.5) * 70 | 0)}ms"><canvas width="200" height="136"></canvas></i>`).join('')}</div><div class="wn"><b>0</b><span>games</span></div>`; stage.append(W);
@@ -338,7 +343,7 @@ addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' 
 let hi = false; addEventListener('pointerdown', () => { if (!hi && !game) { hi = true; setTimeout(() => speak(quip('hello')), 300) } });
 let moved = 0; addEventListener('pointermove', () => { moved = Date.now(); $('#nav').classList.remove('hide') });
 setInterval(() => $('#nav').classList.toggle('hide', !!game && Date.now() - moved > 3000), 500);
-const lock = () => navigator.wakeLock?.request('screen').catch(() => {}); lock(); document.addEventListener('visibilitychange', () => !document.hidden && lock());
-addEventListener('beforeunload', e => { if (game) e.preventDefault() });
+let wl = null; const lock = async () => { if (wl || document.hidden) return; try { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null }) } catch {} }; lock(); document.addEventListener('visibilitychange', lock); addEventListener('pointerdown', lock); setInterval(lock, 30000);
+addEventListener('beforeunload', e => { if (game && !moving) e.preventDefault() });
 if (LOCAL) { window.__play = play; window.__night = startNight }
 save(); document.fonts.load('40px Shrikhand').finally(lobby);

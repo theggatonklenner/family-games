@@ -1,6 +1,6 @@
 // Baz the bin chicken: the host. Voice, captions, music and sound effects.
-import { SONGS } from './songs.js?v=29';
-import { circ, el, rr, poly, line } from './art.js?v=29';
+import { SONGS } from './songs.js?v=30';
+import { circ, el, rr, poly, line } from './art.js?v=30';
 const $ = s => document.querySelector(s), INK = '#07323b';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 export const opt = Object.assign({ voice: true, music: true, short: false, vol: 1 }, get('bx-opt', {}));
@@ -61,19 +61,22 @@ let mouth = 0, utter = 0;
 const VOX = new Set(); fetch(new URL('voice/list.json', import.meta.url)).then(r => r.json()).then(l => l.forEach(h => VOX.add(h))).catch(() => {});
 const key = s => { const k = s.toLowerCase().replace(/[^a-z0-9$]/g, ''); let h = 2166136261; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619) >>> 0; return k && h.toString(16).padStart(8, '0') };
 const split = t => (t.replace(/_+/g, 'blank').match(/[^.?!]+[.?!]*["')]*/g) || []).map(s => s.trim()).filter(s => /[a-z0-9]/i.test(s));
-const clip = new Audio(), ahead = new Audio(); clip.preload = ahead.preload = 'auto';
+// Played through the sound effects channel, because TV browsers only allow one <audio> at a time and the music has it
+const BUF = new Map(), load = k => { if (!BUF.has(k)) { if (BUF.size > 60) BUF.delete(BUF.keys().next().value); const p = fetch(new URL(`voice/${k}.mp3`, import.meta.url)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(b => new Promise((ok, no) => { const q = ac.decodeAudioData(b, ok, no); q?.catch?.(no) })); p.catch(() => BUF.delete(k)); BUF.set(k, p) } return BUF.get(k) }; let src = null;
+const cut = () => { try { src && (src.onended = null, src.stop()) } catch {} src = null };
+const talker = () => 'speechSynthesis' in window && speechSynthesis.getVoices().length > 0;
 const voice = () => { const v = speechSynthesis.getVoices().filter(x => /^en/i.test(x.lang)), rate = x => (/natural|premium|enhanced|neural/i.test(x.name) ? 50 : 0) + (/en[-_]AU/i.test(x.lang) ? 12 : /en[-_]GB/i.test(x.lang) ? 14 : 0) + (/william|ryan|thomas|daniel|george|lee|oliver|arthur|uk english male/i.test(x.name) ? 25 : 0) + (/google/i.test(x.name) ? 12 : 0) - (/compact|espeak|albert|bad news|bells|boing|bubbles|cellos|fred|jester|junior|organ|trinoids|whisper|wobble|zarvox|superstar|grandpa|rocko|eddy|flo|reed|sandy|shelley/i.test(x.name) ? 80 : 0); return v.sort((a, b) => rate(b) - rate(a))[0] };
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
-export const hush = () => { utter++; talking = 0; $('#say').hidden = true;  try { speechSynthesis.cancel() } catch {} clip.pause() };
+export const hush = () => { utter++; talking = 0; $('#say').hidden = true;  try { speechSynthesis.cancel() } catch {} cut() };
 /** Starts talking. Returns { done() , est } so the game can wait without getting stuck. */
 export function speak(text, bubble = true) {
   hush(); const id = ++utter, est = opt.voice ? 900 + text.length * 62 : 800 + text.length * 40; let fin = false; talking = 1; 
   const b = $('#say'); b.hidden = !bubble; b.textContent = text; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
   const end = () => { if (id !== utter) return; fin = true; talking = 0; };
-  let spoke = false; const act = navigator.userActivation?.hasBeenActive !== false, S = split(text), K = S.map(key);
-  if (opt.voice && act && K.length && K.every(k => VOX.has(k))) {
-    const url = k => new URL(`voice/${k}.mp3`, import.meta.url).href; let n = 0; const next = () => { if (id !== utter) return; if (n >= K.length) return end(); clip.src = url(K[n++]); if (K[n]) ahead.src = url(K[n]); clip.volume = Math.min(1, .95 * Math.max(.6, opt.vol ?? 1)); clip.play().then(() => { spoke = true }).catch(e => { if (id === utter && e.name !== 'AbortError') end() }) }; clip.onended = next; clip.onerror = next; next();
-  } else if (opt.voice && 'speechSynthesis' in window && speechSynthesis.getVoices().length && act) {
+  let spoke = false; const act = navigator.userActivation?.hasBeenActive !== false, S = split(text), K = S.map(key), have = K.filter(k => VOX.has(k));
+  if (opt.voice && live() && have.length && (have.length === K.length || !talker())) {
+    let n = 0; const next = async () => { if (id !== utter) return; if (n >= have.length) return end(); const k = have[n++]; if (have[n]) load(have[n]).catch(() => {}); try { const b = await load(k), a = ac; if (id !== utter) return; cut(); src = a.createBufferSource(); src.buffer = b; const g = a.createGain(); g.gain.value = 1.15 * Math.max(.6, opt.vol ?? 1); src.connect(g); g.connect(a.destination); src.onended = next; src.start(); spoke = true } catch { next() } }; next();
+  } else if (opt.voice && talker() && act) {
     const u = new SpeechSynthesisUtterance(text.replace(/_+/g, 'blank')), v = voice(); if (v) { u.voice = v; u.lang = v.lang } u.rate = 1.04; u.pitch = 1; u.volume = Math.min(1, opt.vol ?? 1); u.onstart = () => { spoke = true }; u.onend = u.onerror = end; speak.u = u; speechSynthesis.speak(u);
   }
   setTimeout(() => { if (!spoke) end() }, est); setTimeout(end, est * 2.2);
