@@ -909,3 +909,4 @@ export const GAMES = [
   { id: 'esky', kind: 'act', name: 'Esky Catch', min: 1, c: '#f28a1c', k: '#07323b', sky: 'ember', songs: 'party', run: eskyGame, tag: 'Catch lunch', how: 'Slide your esky to catch lunch. Prawns are worth 2, stars are worth 5. Redbacks cost you 3.' },
   { id: 'pav', kind: 'act', name: 'Sneak the Pav', min: 1, c: '#6b3fa0', k: '#fff', sky: 'plum', songs: 'sneaky', run: pavGame, tag: "Don't wake Nan", how: 'Hold to sneak, let go when Nan stirs. If she sees you move, you slide back.' },
 ];
+export { LET, deal, norm, near, text, label, chips, pops, guy, hall, versus };
