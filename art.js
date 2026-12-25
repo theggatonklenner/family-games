@@ -84,3 +84,50 @@ Object.assign(ICON, {
   cricket: c => { at(c, 34, 6, 1, 0, stumps); at(c, -18, 6, 1.05, .5, bat); circ(c, -62, -28, 14, '#a92a18'); line(c, [[-68, -36], [-56, -20]], '#fff', 3) },
   flick: c => { at(c, -34, 16, 1.1, -.6, k => thong(k)); at(c, 46, 12, 1, 0, can); for (const y of [-34, -22]) line(c, [[-10, y], [18, y + 6]], '#fff', 5) }
 });
+// A T-shirt with a drawing and a slogan on it, 600 x 600
+export const TEES = ['#ffffff', '#07323b', '#e13f28', '#ffcf33', '#1f6fc9', '#3f9b46', '#f58ab4', '#8fe0c8'];
+export function shirt(cv, art, slogan, tee = 0) {
+  const c = cv.getContext('2d'), k = cv.width / 600, col = TEES[tee] || TEES[0], dark = [1, 2, 4, 5].includes(+tee); c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 600, 600);
+  c.fillStyle = col; c.strokeStyle = '#00000030'; c.lineWidth = 6; c.lineJoin = 'round'; c.beginPath(); c.moveTo(208, 34); c.quadraticCurveTo(300, 96, 392, 34); c.lineTo(500, 74); c.lineTo(592, 236); c.lineTo(496, 284); c.lineTo(470, 240); c.lineTo(474, 584); c.lineTo(126, 584); c.lineTo(130, 240); c.lineTo(104, 284); c.lineTo(8, 236); c.lineTo(100, 74); c.closePath(); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(208, 34); c.quadraticCurveTo(300, 124, 392, 34); c.stroke();
+  const t = document.createElement('canvas'); t.width = t.height = 560; paint(t, art || []); c.save(); c.beginPath(); c.roundRect(170, 112, 260, 260, 16); c.clip(); c.fillStyle = '#fff'; c.fillRect(170, 112, 260, 260); c.drawImage(t, 170, 112, 260, 260); c.restore();
+  const w = String(slogan || '').split(' '); let s = 50, ls; for (; s > 15; s -= 2) { c.font = `800 ${s}px Figtree`; ls = ['']; for (const x of w) { const y = (ls.at(-1) + ' ' + x).trim(); if (c.measureText(y).width > 312 && ls.at(-1)) ls.push(x); else ls[ls.length - 1] = y } if (ls.length * s * 1.08 <= 176 && ls.every(l => c.measureText(l).width <= 318)) break }
+  c.fillStyle = dark ? '#fff' : INK; c.textAlign = 'center'; c.textBaseline = 'middle'; ls.forEach((l, i) => c.fillText(l, 300, 480 + (i - (ls.length - 1) / 2) * s * 1.08)); c.setTransform(1, 0, 0, 1, 0, 0);
+}
+export const croc = (c, open = 0) => {
+  c.save(); const g = '#4b8f3f'; el(c, 0, 20, 78, 20, g); poly(c, [[-70, 12], [-128, 26], [-66, 32]], g); for (let i = 0; i < 6; i++) poly(c, [[-54 + i * 18, 4], [-36 + i * 18, 4], [-45 + i * 18, -10]], '#2f6a2a');
+  c.save(); c.translate(52, 12); c.rotate(-open * .5); rr(c, 0, -12, 84, 17, 8, g); for (let i = 0; i < 5; i++) poly(c, [[14 + i * 14, 4], [24 + i * 14, 4], [19 + i * 14, 13]], '#fff'); circ(c, 8, -14, 11, g); circ(c, 9, -16, 7, '#fff'); circ(c, 11, -16, 3.4, INK); circ(c, 78, -12, 4, '#2f6a2a'); c.restore(); rr(c, 52, 18, 82, 14, 7, '#3d7a33'); c.restore();
+};
+Object.assign(ICON, {
+  shirts: c => { const t = document.createElement('canvas'); c.save(); c.scale(.26, .26); c.translate(-300, -300); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(208, 34); c.quadraticCurveTo(300, 110, 392, 34); c.lineTo(500, 74); c.lineTo(592, 236); c.lineTo(496, 284); c.lineTo(470, 240); c.lineTo(474, 584); c.lineTo(126, 584); c.lineTo(130, 240); c.lineTo(104, 284); c.lineTo(8, 236); c.lineTo(100, 74); c.fill(); c.restore(); at(c, 0, 4, .55, 0, prawn) },
+  slides: c => { at(c, -26, 0, 1, -.12, k => { rr(k, -38, -38, 76, 80, 5, '#fff'); rr(k, -31, -31, 62, 52, 2, '#8bd8ea'); circ(k, 12, -14, 9, '#ffcf33'); poly(k, [[-31, 21], [-8, -6], [14, 21]], '#3f9b46') }); at(c, 36, 8, 1, .12, k => { rr(k, -38, -38, 76, 80, 5, '#fff'); rr(k, -31, -31, 62, 52, 2, '#ffcf33'); at(k, 0, -4, .5, 0, spider) }) },
+  croc: c => at(c, -6, 0, .95, 0, k => croc(k, 1)),
+  champs: c => { rr(c, -12, 14, 24, 26, 0, '#ffcf33'); rr(c, -32, 36, 64, 14, 4, '#ffcf33'); c.fillStyle = '#ffcf33'; c.beginPath(); c.moveTo(-36, -48); c.lineTo(36, -48); c.quadraticCurveTo(34, 20, 0, 22); c.quadraticCurveTo(-34, 20, -36, -48); c.fill(); c.strokeStyle = '#ffcf33'; c.lineWidth = 8; for (const s of [-1, 1]) { c.beginPath(); c.arc(s * 38, -24, 16, 0, T); c.stroke() } at(c, 0, -20, .34, 0, k => { k.rotate(0); poly(k, [[0, -48], [14, -14], [48, -14], [20, 8], [30, 44], [0, 22], [-30, 44], [-20, 8], [-48, -14], [-14, -14]], '#e13f28') }) },
+  fence: c => { for (let i = -2; i < 3; i++) poly(c, [[i * 26 - 11, 48], [i * 26 - 11, -14], [i * 26, -28], [i * 26 + 11, -14], [i * 26 + 11, 48]], '#fff'); rr(c, -70, 2, 140, 9, 0, '#dfe9ea'); at(c, 0, -42, .5, 0, k => face(k, { color: '#ffcf33', ink: INK, hat: 1 })) },
+  story: c => { at(c, 0, 0, 1.1, 0, k => { poly(k, [[0, -32], [-56, -40], [-56, 34], [0, 44]], '#fff'); poly(k, [[0, -32], [56, -40], [56, 34], [0, 44]], '#fffdf7'); line(k, [[0, -32], [0, 44]], '#c9bfa8', 4); for (const y of [-18, -2, 14]) { line(k, [[-44, y - 4], [-12, y + 1]], '#c9bfa8', 4); line(k, [[12, y + 1], [44, y - 4]], '#c9bfa8', 4) } at(k, 28, -4, .42, .1, q => { circ(q, 0, 0, 44, '#e13f28'); q.fillStyle = '#fff'; q.font = '66px Shrikhand'; q.textAlign = 'center'; q.fillText('?', 0, 23) }) }) }
+});
+// ---------- taekwondo fighters: feet at 0,0, facing right ----------
+export const POSE = {
+  idle: t => ({ f: [[-24, 0], [26, 0]], h: [[34, -108 + Math.sin(t * 6) * 3], [22, -92 + Math.sin(t * 6) * 3]], y: Math.sin(t * 6) * 3 }),
+  walk: t => ({ f: [[Math.sin(t * 13) * 34, -Math.max(0, Math.cos(t * 13)) * 12], [-Math.sin(t * 13) * 34, -Math.max(0, -Math.cos(t * 13)) * 12]], h: [[34, -108], [20, -92]], y: Math.abs(Math.sin(t * 13)) * -4 }),
+  kick: () => ({ f: [[-12, 0], [96, -92]], h: [[14, -118], [-22, -84]], r: -.22 }), head: () => ({ f: [[-8, 0], [84, -160]], h: [[8, -112], [-34, -92]], r: -.42 }),
+  fly: () => ({ f: [[-34, -34], [98, -76]], h: [[36, -124], [-34, -112]], r: -.12 }), jump: () => ({ f: [[-20, -16], [22, -26]], h: [[32, -124], [-24, -120]] }),
+  block: () => ({ f: [[-28, 0], [24, 0]], h: [[36, -138], [38, -102]], r: -.04 }), punch: () => ({ f: [[-30, 0], [30, 0]], h: [[88, -114], [-16, -88]], r: .08 }),
+  hurt: () => ({ f: [[-6, 0], [40, -12]], h: [[-34, -128], [-38, -82]], r: -.4, out: 1 }), bow: () => ({ f: [[-9, 0], [9, 0]], h: [[20, -52], [14, -50]], r: .85 }), win: t => ({ f: [[-20, 0], [20, 0]], h: [[34, -196 + Math.sin(t * 10) * 6], [-34, -196 - Math.sin(t * 10) * 6]], y: -Math.abs(Math.sin(t * 6)) * 12 }),
+  chop: () => ({ f: [[-34, 0], [34, 0]], h: [[46, -34], [-30, -96]], r: .5 }), ready: () => ({ f: [[-34, 0], [34, 0]], h: [[30, -168], [-20, -92]], r: -.08 })
+};
+export function fighter(c, p, pose, t = 0, belt = '#111') {
+  const q = (POSE[pose] || POSE.idle)(t), hip = [0, -62 + (q.y || 0)], limb = (a, b, w, col, bend) => { const m = [(a[0] + b[0]) / 2 + bend, (a[1] + b[1]) / 2 - 4]; for (const [s, W] of [[INK, w + 7], [col, w]]) { c.strokeStyle = s; c.lineWidth = W; c.lineCap = 'round'; c.beginPath(); c.moveTo(...a); c.quadraticCurveTo(...m, ...b); c.stroke() } };
+  const foot = ([x, y]) => { circ(c, x, y - 4, 12, INK); circ(c, x, y - 4, 9, '#f3c7a5') };
+  const R = q.r || 0, rot = ([x, y]) => [hip[0] + (x * Math.cos(R) - y * Math.sin(R)), hip[1] + (x * Math.sin(R) + y * Math.cos(R))], sh = rot([0, -50]);
+  limb([-6, hip[1]], q.f[0], 19, '#e9edf0', q.f[0][0] < 0 ? -5 : 8); foot(q.f[0]); limb([sh[0] - 4, sh[1]], q.h[1], 15, '#e9edf0', -8); circ(c, ...q.h[1], 10, '#f3c7a5');
+  c.save(); c.translate(...hip); c.rotate(R); rr(c, -24, -66, 48, 76, 15, INK); rr(c, -21, -63, 42, 70, 13, '#fff'); rr(c, -22, -50, 44, 38, 9, p.color); line(c, [[-14, -31], [14, -31]], '#ffffff66', 4); rr(c, -23, -6, 46, 10, 4, belt); line(c, [[-2, 0], [-11, 22]], belt, 6); line(c, [[3, 0], [11, 19]], belt, 6); c.translate(3, -92); c.rotate(-R * .5); c.scale(.72, .72); face(c, p, { out: q.out }); c.restore();
+  limb([7, hip[1]], q.f[1], 19, '#fff', 8); foot(q.f[1]); limb([sh[0] + 6, sh[1]], q.h[0], 15, '#fff', 8); circ(c, ...q.h[0], 11, INK); circ(c, ...q.h[0], 8, '#f3c7a5');
+}
+const MINI = (col, hat) => ({ color: col, ink: col === '#ffcf33' ? INK : '#fff', hat });
+Object.assign(ICON, {
+  brawl: c => { c.save(); c.translate(-44, 50); c.scale(.62, .62); fighter(c, MINI('#e13f28', 0), 'kick'); c.restore(); c.save(); c.translate(56, 50); c.scale(-.62, .62); fighter(c, MINI('#1f6fc9', 4), 'hurt'); c.restore() },
+  spar: c => { c.save(); c.translate(-44, 50); c.scale(.62, .62); fighter(c, MINI('#1f6fc9', 1), 'block'); c.restore(); c.save(); c.translate(44, 50); c.scale(-.62, .62); fighter(c, MINI('#e13f28', 5), 'punch'); c.restore() },
+  boards: c => { for (let i = 0; i < 4; i++) rr(c, -52, 14 + i * 10, 104, 8, 2, i % 2 ? '#c98d55' : '#e8c48f'); at(c, -14, -28, 1, 0, k => { poly(k, [[-10, 30], [30, 30], [18, 48]], '#ffcf33'); rr(k, -12, -34, 26, 56, 12, '#f3c7a5'); rr(k, -16, -52, 34, 30, 6, '#fff') }) },
+  sabum: c => { c.save(); c.translate(0, 52); c.scale(.7, .7); fighter(c, MINI('#07323b', 3), 'win', .3); c.restore() }
+});

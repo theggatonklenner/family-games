@@ -1,6 +1,6 @@
 // Baz the bin chicken: the host. Voice, captions, music and sound effects.
-import { SONGS } from './songs.js?v=5';
-import { circ, el, rr, poly, line } from './art.js?v=5';
+import { SONGS } from './songs.js?v=7';
+import { circ, el, rr, poly, line } from './art.js?v=7';
 const $ = s => document.querySelector(s), INK = '#07323b';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 export const opt = Object.assign({ voice: true, music: true, short: false, vol: 1 }, get('bx-opt', {}));
@@ -67,20 +67,22 @@ export function speak(text, bubble = true) {
   return { done: () => fin || id !== utter, est };
 }
 // ---------- Baz himself ----------
-export function baz(c, t, open) {
-  const by = Math.sin(t * 2.2) * 2; c.save(); c.translate(0, by);
+export function baz(c, t, open, dance) {
+  const by = dance ? -Math.abs(Math.sin(t * 6.4)) * 7 : Math.sin(t * 2.2) * 2, flap = open ? Math.sin(t * 16) * .35 - .25 : dance ? Math.sin(t * 6.4) * .3 : 0; c.save(); c.translate(0, by); if (dance) c.rotate(Math.sin(t * 3.2) * .06);
   line(c, [[-10, 52], [-12, 92 - by]], '#c25b4a', 6); line(c, [[14, 52], [16, 92 - by]], '#c25b4a', 6);
-  poly(c, [[-58, 22], [-20, 6], [-22, 44]], INK); el(c, 0, 26, 44, 33, '#fff', -.12); el(c, -10, 28, 30, 19, '#e3ecec', -.2);
+  poly(c, [[-58, 22], [-20, 6], [-22, 44]], INK); el(c, 0, 26, 44, 33, '#fff', -.12); c.save(); c.translate(6, 18); c.rotate(flap); el(c, -18, 8, 32, 18, '#d3dfe2', -.2); poly(c, [[-44, 6], [-62, 22], [-36, 24]], INK); c.restore();
   c.strokeStyle = INK; c.lineWidth = 15; c.lineCap = 'round'; c.beginPath(); c.moveTo(28, 10); c.quadraticCurveTo(48, -16, 32, -40); c.stroke();
   c.save(); c.translate(30, -48); c.rotate(open ? Math.sin(t * 9) * .06 : 0); circ(c, 0, 0, 20, INK);
   const g = open ? 5 + Math.abs(Math.sin(t * 13)) * 9 : 0; c.lineWidth = 8; c.beginPath(); c.moveTo(14, 1); c.quadraticCurveTo(58, 0, 72, 34); c.stroke(); c.lineWidth = 6; c.beginPath(); c.moveTo(12, 7); c.quadraticCurveTo(48, 8 + g, 62, 34 + g * 1.4); c.stroke();
-  circ(c, 6, -5, 6.5, '#fff'); circ(c, 8, -5, 3, INK); poly(c, [[-20, -12], [18, -17], [-8, -50], [-34, -30]], '#e13f28'); rr(c, -23, -20, 44, 11, 6, '#fff'); circ(c, -35, -28, 8, '#fff'); c.restore();
+  if (t % 3.7 < .13) line(c, [[1, -5], [12, -5]], '#fff', 3); else { circ(c, 6, -5, 6.5, '#fff'); circ(c, 8 + Math.sin(t * .7) * 1.6, -5, 3, INK) } poly(c, [[-20, -12], [18, -17], [-8, -50], [-34, -30]], '#e13f28'); rr(c, -23, -20, 44, 11, 6, '#fff'); circ(c, -35, -28, 8, '#fff'); c.restore();
   poly(c, [[30, 12], [16, 4], [18, 22]], '#ffcf33'); poly(c, [[30, 12], [44, 4], [44, 22]], '#ffcf33'); circ(c, 30, 12, 4.5, '#e13f28'); c.restore();
 }
-{ const c = $('#baz').getContext('2d'); let last = 0; (function f(n) { requestAnimationFrame(f); if (n - last < 33 || $('#baz').offsetParent === null) return; last = n; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 300, 300); c.translate(130, 160); c.scale(1.35, 1.35); baz(c, n / 1000, talking) })(0) }
+{ const c = $('#baz').getContext('2d'); let last = 0; (function f(n) { requestAnimationFrame(f); if (n - last < 33 || $('#baz').offsetParent === null) return; last = n; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 300, 300); c.translate(130, 160); c.scale(1.35, 1.35); baz(c, n / 1000, talking, opt.music && live() && !au.paused && lvl > .4) })(0) }
 
 // ---------- what he says ----------
 const LINES = {
+  slow: ["{n}. Any day now.", "We are all waiting on {n}. Again.", "{n}, it's a phone, not a tax return.", "Has anyone checked if {n} is still breathing?", "Take your time, {n}. I'll just grow old.", "{n}, blink twice if you need help."],
+  first: ["{n} is out in front. Somebody trip them.", "{n} leads. Look at that smug little face.", "{n} is winning. Hide the trophy."], last: ["{n} is last. Someone has to be. It's {n}.", "{n}, are you even playing the same game?", "{n} is saving all their points for next year."],
   hello: ["G'day. I'm Baz. I was going through your bins and thought I'd host a show.", "Welcome back to the only show hosted by a bird who eats out of a skip.", "Phones out, thongs off. Let's have some fun."],
   joined: ["Welcome, {n}. You smell like prawns. I like it.", "{n} is here. Somebody hide the good chips.", "Ah, {n}. I've been in your bin. Interesting stuff.", "{n} has joined. The average IQ in here just changed. I won't say which way.", "Look who it is. {n}! Wipe your feet."],
   boss: ["All rise. {n} is in the house, and {n} is the boss.", "{n} has the remote. Be nice to {n}."],

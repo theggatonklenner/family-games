@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0a7480">
 <title>Backyard Christmas</title>
-<link rel="stylesheet" href="base.css?v=5">
+<link rel="stylesheet" href="base.css?v=7">
 <style>
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{position:fixed;inset:0;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;font-size:18px;
@@ -48,6 +48,16 @@ canvas{background:#fff;border-radius:14px;touch-action:none;align-self:center}
 [hidden]{display:none!important}
 
 /* backyard look */
+#hb{display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom));background:#0b1626}#hb button{flex:1;height:46px;border-radius:14px;background:#24364f;color:#fff;font-weight:700;font-size:15px}#hb button:first-child{background:#ffcf33;color:#07323b}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two .go{padding-inline:6px;font-size:18px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none;flex-shrink:0}.tabs button{flex:none;height:44px;padding:0 16px;border-radius:14px;background:#0b1626;color:#fff;font-weight:700;font-size:16px}.tabs .on{background:#fffdf7;color:#07323b}
+.gn{font:23px/1.1 Shrikhand}.card{background:var(--c);color:var(--k);border-radius:24px;padding:26px 20px 30px;display:grid;gap:14px;margin-top:6px}.card p{font-size:20px}
+.em{order:4;display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:340px}.em button{height:46px;border-radius:14px;background:#0b1626c9;color:#fff;font-weight:700;font-size:16px}.em .on{background:#ffcf33;color:#07323b}
+.yard .big{margin-bottom:1.4vh!important}#cup{font-variant-numeric:tabular-nums}
+.pads{grid-template-columns:1fr 1fr}.pads .opt{text-align:center;font:30px Shrikhand}.pads small{font:600 17px Figtree}
+.fgt{flex:1;display:grid;grid-template-columns:1fr 1.25fr;gap:14px;min-height:0}.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btns button{background:var(--c);color:var(--k,#07323b);border-radius:24px;font:800 19px/1.1 Figtree;box-shadow:inset 0 -9px 0 #0000002e;touch-action:none}.btns .on{box-shadow:none;transform:translateY(4px);filter:brightness(1.15)}
+@media(orientation:landscape){.fgt+p{display:none}main{padding-top:10px}}
+.kind{font-weight:800;font-size:20px;margin-top:8px}.dh{display:flex;gap:12px;align-items:center}.dh canvas{width:92px;height:92px;flex:none}#tee{width:min(78vw,44vh);height:min(78vw,44vh);background:none}#tee~.tools .t{flex:1;padding:0 6px}#sq{display:flex;gap:8px;justify-content:center}#sq i{width:38px;height:38px;border-radius:50%}
 body{background:#0b1626}
 #scene{position:fixed;inset:0;width:100%;height:100%;z-index:-2;background:none;border-radius:0}
 #lights{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 58px);z-index:-1;pointer-events:none}#lights svg{width:100%;display:block}
@@ -71,14 +81,15 @@ canvas{border-radius:18px}
 @media(max-height:560px){.yard{padding-top:4vh}.yard .big{width:130px;height:130px}}
 </style></head><body>
 <canvas id="scene"></canvas><div id="lights"></div>
-<header id="hd" hidden><canvas id="me" width="112" height="112"></canvas><span id="nm"></span><span id="cup"></span><button id="rb" hidden>Host remote</button></header>
+<header id="hd" hidden><canvas id="me" width="112" height="112"></canvas><span id="nm"></span><span id="cup"></span><button id="rb" hidden>Settings</button></header>
 <main id="m"></main>
+<nav id="hb" hidden><button data-c="pause">Pause</button><button data-c="skip">Skip</button><button data-c="time">+20 sec</button><button data-c="quit">End</button></nav>
 <div id="sheet" hidden></div><div id="flash"></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,LOCAL} from './net.js?v=5';
-import {scene,lights} from './scene.js?v=5';
-import {face,paint} from './art.js?v=5';
+import {joinNet,LOCAL} from './net.js?v=7';
+import {scene,lights} from './scene.js?v=7';
+import {face,paint,shirt,TEES} from './art.js?v=7';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -90,7 +101,8 @@ let skyNow='';const sky=(s,f)=>{if(s===skyNow&&!f)return;skyNow=s;const c=$('#sc
 $('#lights').innerHTML=lights(9,2,760,40);sky('dusk');let lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;sky(skyNow,1)}});
 const mug=()=>`<canvas class="big" width="340" height="340"></canvas>`;
 let me=null;const dr=(c,s)=>{const x=c?.getContext('2d');if(!x||!me)return;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.translate(c.width/2,c.height*.64);x.scale(s,s);face(x,me)};
-const wait=(t,s='')=>`<div class="mid ${me?'yard':''}">${me?mug():''}<h1>${esc(t)}</h1><p>${esc(s)}</p></div>`;
+const EM=['Haha!','Boo!','Hurry up!','Wow!'],emo=()=>`<div class="em">${EM.map((e,i)=>`<button data-e="${i}">${e}</button>`).join('')}</div>`;
+const wait=(t,s='',e=true)=>`<div class="mid ${me?'yard':''}">${me?mug():''}<h1>${esc(t)}</h1><p>${esc(s)}</p>${me&&e?emo():''}</div>`;
 function joinForm(msg=''){
   $('#hd').hidden=true;
   const h=location.hash.slice(1).toUpperCase();
@@ -118,8 +130,9 @@ async function awake(){try{await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>!document.hidden&&net&&awake());
 
 function onMsg(x){
-  if(x.t==='you'){me=x;dr($('#me'),.8);dr($('.big'),2.3);document.body.style.setProperty('--me',x.color);document.body.style.setProperty('--meink',x.ink);$('#nm').textContent=x.name;$('#cup').textContent=x.cup?`Cup: ${x.cup}`:'';$('#rb').hidden=!x.vip;if(!x.vip)$('#sheet').hidden=true;$('#hd').hidden=false}
-  if(x.t==='remote'){rem=x;if(!$('#sheet').hidden)sheet()}
+  if(x.t==='you'){me=x;dr($('#me'),.8);dr($('.big'),2.3);document.body.style.setProperty('--me',x.color);document.body.style.setProperty('--meink',x.ink);$('#nm').textContent=x.name;$('#cup').textContent=x.cup?`Cup: ${x.cup}`:'';$('#rb').hidden=!x.vip;if(!x.vip)$('#sheet').hidden=$('#hb').hidden=true;$('#hd').hidden=false}
+  if(x.t==='pts'){$('#cup').textContent=x.pl?`${x.n.toLocaleString()} pts, ${['','1st','2nd','3rd'][x.pl]||x.pl+'th'}`:`${x.n} pts`}
+  if(x.t==='remote'){rem=x;$('#hb').hidden=!x.game;document.body.classList.toggle('hosting',x.game);$('#hb').firstChild.textContent=x.paused?'Resume':'Pause';if(!$('#sheet').hidden)sheet()}
   if(x.t==='full'){net.stop();net=null;joinForm('The game is full, sorry.')}
   if(x.t==='gone'){net.stop();net=null;view=null;joinForm('You were taken out of the game. Join again any time.')}
   if(x.t==='err'){const e=$('#err');if(e){e.textContent=x.m;const b=$('.go');if(b)b.disabled=false}}
@@ -132,23 +145,28 @@ function onMsg(x){
 }
 let rem=null;const cmd=(c,a)=>net.send({t:'vip',c,a});
 function sheet(){const r=rem||{ps:[]},s=$('#sheet');s.hidden=false;const b=(c,t,k='#fff')=>`<button class="opt" data-c="${c}" style="--c:${k}">${t}</button>`;
-  s.innerHTML=`<h2>Host remote</h2>${r.game?`<div class="two">${b('pause',r.paused?'Resume':'Pause','#ffcf33')}${b('skip','Skip this bit')}${b('time','Add 20 seconds')}${b('quit','End game')}</div>`:''}<div class="two">${b('voice',r.voice?'Voice: on':'Voice: off')}${b('music',r.music?'Music: on':'Music: off')}${b('song','Next song')}${b('vol',`Volume: ${r.vol<1?'low':r.vol>1?'high':'medium'}`)}</div>${b('short',r.short?'Game length: short':'Game length: normal')}${r.ps.length?'<p>Remove a player</p>':''}${r.ps.map(p=>`<button class="opt" data-c="kick" data-a="${esc(p.id)}">Remove ${esc(p.n)}</button>`).join('')}<button class="go" data-c="x">Close</button>`;
+  s.innerHTML=`<h2>Host settings</h2><div class="two">${b('voice',r.voice?'Voice: on':'Voice: off')}${b('music',r.music?'Music: on':'Music: off')}${b('song','Next song')}${b('vol',`Volume: ${r.vol<1?'low':r.vol>1?'high':'medium'}`)}</div>${b('short',r.short?'Game length: short':'Game length: normal')}${r.ps.length?'<p>Remove a player</p>':''}${r.ps.map(p=>`<button class="opt" data-c="kick" data-a="${esc(p.id)}">Remove ${esc(p.n)}</button>`).join('')}<button class="go" data-c="x">Close</button>`;
   s.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{const c=e.dataset.c;if(c==='x')return s.hidden=true;cmd(c,e.dataset.a);if(c==='skip'||c==='quit')s.hidden=true})}
 $('#rb').onclick=sheet;
+let arm=0;$('#hb').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c==='quit'&&Date.now()-arm>2500){arm=Date.now();b.textContent='Sure?';setTimeout(()=>b.textContent='End',2500);return}arm=0;cmd(b.dataset.c)};
+m.addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;net.send({t:'emote',a:+b.dataset.e});b.classList.add('on');setTimeout(()=>b.classList.remove('on'),900)});
+document.addEventListener('pointerdown',e=>e.target.closest('button')&&navigator.vibrate?.(9));
 const ans=(a,q)=>net.send({t:'ans',a,q});
 const inp=o=>net.send({t:'in',...o});
 const V={
   wait(v){m.innerHTML=wait(v.title,v.msg);dr($('.big'),2.3)},
   menu(v){
-    m.innerHTML=v.boss?`<h2>You're the host. Pick a game.</h2>`+v.games.map(g=>`<button class="opt" data-g="${esc(g.id)}" ${g.ok?'':'disabled'} style="--c:${esc(g.c)};--k:${esc(g.k)}">${esc(g.name)}<small>${esc(g.ok?g.tag:`Needs ${g.min} players`)}</small></button>`).join('')
-      :wait("You're in",`${v.bossName} picks the games. Tap your face to change hats.`);
-    dr($('.big'),2.3);m.onclick=e=>{const b=e.target.closest('[data-g]');if(b)net.send({t:'pick',g:b.dataset.g});if(e.target.closest('.big'))net.send({t:'hat'})};
+    if(!v.boss){m.innerHTML=wait("You're in",`${v.bossName} picks the games. Tap your face to change hats.`);dr($('.big'),2.3);m.onclick=e=>{if(e.target.closest('.big'))net.send({t:'hat'})};cleanup=()=>m.onclick=null;return}
+    const kinds=[...new Set(v.games.map(g=>g.kind))];let k=kinds.includes(V.kind)?V.kind:kinds.at(-1);
+    const list=()=>{m.innerHTML=`<h2>What are we playing?</h2><div class="two"><button class="go" data-g="any">Surprise us</button><button class="go" data-g="mix" style="--c:#8fe0c8">Three in a row</button></div><div class="tabs">${kinds.map(x=>`<button data-k="${esc(x)}" class="${x===k?'on':''}">${esc(x)}</button>`).join('')}</div>${v.games.filter(g=>g.kind===k).map(g=>`<button class="opt" data-d="${esc(g.id)}" ${g.ok?'':'disabled'} style="--c:${esc(g.c)};--k:${esc(g.k)}"><b class="gn">${esc(g.name)}</b><small>${esc(g.ok?g.tag:`Needs ${g.min} players`)}</small></button>`).join('')}`;m.querySelector('.tabs .on')?.scrollIntoView({inline:'center',block:'nearest'});net.send({t:'peek',g:''})};
+    const more=g=>{m.scrollTop=0;m.innerHTML=`<div class="card" style="--c:${esc(g.c)};--k:${esc(g.k)}"><h1>${esc(g.name)}</h1><p>${esc(g.how)}</p></div><button class="go" data-g="${esc(g.id)}">Start</button><button class="opt" data-back="1" style="text-align:center">Back</button>`;net.send({t:'peek',g:g.id})};
+    list();m.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.k){V.kind=k=b.dataset.k;list()}else if(b.dataset.back)list();else if(b.dataset.d)more(v.games.find(g=>g.id===b.dataset.d));else if(b.dataset.g)net.send({t:'pick',g:b.dataset.g})};
     cleanup=()=>m.onclick=null},
   ready(v){m.innerHTML=`<div class="mid"><h1>${esc(v.title)}</h1><p>${esc(v.how)}</p><button class="go">${esc(v.btn||"I'm ready")}</button></div>`;
     $('.go').onclick=()=>{ans(1,v.q)}},
   secret(v){m.innerHTML=`<div class="mid"><div class="${v.odd?'odd':''}"><h1>${esc(v.title)}</h1><p style="margin-top:14px">${esc(v.msg)}</p></div><button class="go">Got it, hide this</button></div>`;$('.go').onclick=()=>ans(1,v.q)},
   likes(v){m.innerHTML=`<h2>Tap the ones that made you laugh</h2><div class="four">${v.opts.map(o=>`<button class="opt" data-l="${esc(o.id)}" ${o.on?'style="--c:#ffcf33"':''}>${esc(o.label)}</button>`).join('')}</div>`;m.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{b.style.setProperty('--c','#ffcf33');net.send({t:'like',a:b.dataset.l})})},
-  next(v){m.innerHTML=wait(v.title,v.msg)+(v.btn||[]).map(b=>`<button class="go" data-n="${esc(b[0])}">${esc(b[1])}</button>`).join('');dr($('.big'),2.3);m.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>net.send({t:'next',a:b.dataset.n}))},
+  next(v){m.innerHTML=wait(v.title,v.msg,!(v.btn||[]).length)+(v.btn||[]).map(b=>`<button class="go" data-n="${esc(b[0])}">${esc(b[1])}</button>`).join('');dr($('.big'),2.3);m.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>net.send({t:'next',a:b.dataset.n}))},
   choice(v){const fx=v.fx||[];m.innerHTML=`<div class="wrap ${fx.map(f=>'fx-'+esc(f)).join(' ')}"><h2 style="margin-bottom:14px">${esc(v.prompt)}</h2><div class="wrap"><div class="four">${v.opts.map(o=>`<button class="opt" data-i="${esc(o.id)}" ${o.off?'disabled':''} style="--c:${esc(o.c||'#fff')};--k:${esc(o.k||'#07323b')}">${esc(o.label)}${o.off?`<small>${esc(o.off)}</small>`:''}</button>`).join('')}</div>${fx.includes('vegemite')?'<canvas class="smear"></canvas>':''}</div></div>`;
     const sm=$('.smear');if(sm){sm.width=sm.clientWidth;sm.height=sm.clientHeight;const x=sm.getContext('2d');x.fillStyle='#2b1408';x.fillRect(0,0,sm.width,sm.height);x.fillStyle='#ffcf33';x.font='800 22px Figtree';x.textAlign='center';x.fillText('Wipe off the Vegemite!',sm.width/2,sm.height/2);x.globalCompositeOperation='destination-out';x.lineWidth=58;x.lineCap='round';let l=null,d=0;const go=e=>{const r=sm.getBoundingClientRect(),f=fx.includes('flip'),px=f?r.right-e.clientX:e.clientX-r.left,py=f?r.bottom-e.clientY:e.clientY-r.top;if(l){x.beginPath();x.moveTo(...l);x.lineTo(px,py);x.stroke();d+=Math.hypot(px-l[0],py-l[1])}l=[px,py];if(d>1500)sm.remove()};sm.onpointerdown=e=>{sm.setPointerCapture(e.pointerId);l=null;go(e)};sm.onpointermove=e=>l&&go(e);sm.onpointerup=()=>l=null}
     m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{m.querySelectorAll('.opt').forEach(x=>x.disabled=true);ans(b.dataset.i,v.q)})},
@@ -160,6 +178,19 @@ const V={
     const p=$('.pad'),k=$('#knob');let o=null,a=[0,0],sent='';k.style.top='30%';const mv=e=>{let x=(e.clientX-o[0])/150,y=(e.clientY-o[1])/190;a=[Math.max(-1,Math.min(1,x)),Math.max(0,Math.min(1,y))];k.style.left=`calc(50% + ${a[0]*110}px)`;k.style.top=`calc(30% + ${a[1]*170}px)`};
     p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);o=[e.clientX,e.clientY];mv(e)};p.onpointermove=e=>o&&mv(e);p.onpointerup=()=>{if(!o)return;o=null;inp({ax:+a[0].toFixed(3),ay:+a[1].toFixed(3),b:1});a=[0,0];sent='0,0';k.style.left='50%';k.style.top='30%'};p.onpointercancel=()=>{o=null;a=[0,0];k.style.left='50%';k.style.top='30%'};
     const t=setInterval(()=>{const j=a.join();if(o&&j!==sent){sent=j;inp({ax:+a[0].toFixed(3),ay:+a[1].toFixed(3)})}},40);cleanup=()=>clearInterval(t)},
+  shirt(v){let a=0,s=0,t=0;m.innerHTML=`<h2>Make your shirt</h2><canvas id="tee" width="600" height="600"></canvas><div class="tools"><button class="t" id="na">Next picture</button><button class="t" id="ns">Next slogan</button></div><div class="tools">${TEES.map((c,i)=>`<button class="sw ${i?'':'on'}" style="--c:${c}" aria-label="Shirt colour ${i+1}"></button>`).join('')}</div><button class="go">Send to the catwalk</button>`;
+    const d=()=>shirt($('#tee'),v.a[a],v.s[s],t);d();document.fonts.load('800 40px Figtree').then(d);$('#na').onclick=()=>{a=(a+1)%v.a.length;d()};$('#ns').onclick=()=>{s=(s+1)%v.s.length;d()};m.querySelectorAll('.sw').forEach((b,i)=>b.onclick=()=>{m.querySelector('.sw.on').classList.remove('on');b.classList.add('on');t=i;d()});$('.go').onclick=()=>ans({a,s,t},v.q)},
+  react(v){m.innerHTML=`<h2>${esc(v.who)} is talking. How is it going?</h2><div class="four">${[['Ha!','#ffcf33','#07323b'],['Ooh','#8fe0c8','#07323b'],['Boo','#e13f28','#fff']].map((o,i)=>`<button class="opt" data-r="${i}" style="--c:${o[1]};--k:${o[2]};text-align:center;font:34px Shrikhand">${o[0]}</button>`).join('')}</div>`;m.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{navigator.vibrate?.(15);net.send({t:'like',a:b.dataset.r})})},
+  stop(v){let t0=0,iv;m.innerHTML=`<div class="mid"><h1 id="n">0.00</h1><p id="h">Press start, count to five in your head, press stop.</p></div><button id="hold" style="flex:1.4">Start</button>`;const b=$('#hold');b.onpointerdown=e=>{e.preventDefault();if(!t0){t0=performance.now();b.textContent='Stop!';b.style.background='var(--red)';iv=setInterval(()=>{const s=(performance.now()-t0)/1000;$('#n').textContent=s<1.5?s.toFixed(2):'?'},40)}else{const s=(performance.now()-t0)/1000;if(s<.4)return;clearInterval(iv);b.onpointerdown=null;$('#n').textContent=s.toFixed(2);ans(+s.toFixed(3),v.q)}};cleanup=()=>clearInterval(iv)},
+  sums(v){let n=0,a,end=Date.now()+v.secs*1000;const r=k=>Math.random()*k|0;const nx=()=>{const p=r(3),x=2+r(p===2?8:18),y=2+r(p===2?8:18),A=Math.max(x,y),B=Math.min(x,y);a=p===0?x+y:p===1?A-B:x*y;const o=new Set([a]);while(o.size<4)o.add(Math.max(0,a+r(11)-5));m.innerHTML=`<div class="mid"><h1 style="font-family:Figtree;font-weight:800">${p===0?`${x} + ${y}`:p===1?`${A} \u2212 ${B}`:`${x} \u00d7 ${y}`}</h1><p>${n} right</p></div><div class="four" style="grid-template-columns:1fr 1fr">${[...o].sort(()=>Math.random()-.5).map(k=>`<button class="opt sum" data-k="${k}" style="text-align:center;font-size:28px">${k}</button>`).join('')}</div>`;m.querySelectorAll('.sum').forEach(b=>b.onclick=()=>{if(+b.dataset.k===a)n++;else n=Math.max(0,n-1);nx()})};nx();const t=setTimeout(()=>ans(n,v.q),v.secs*1000);cleanup=()=>clearTimeout(t)},
+  seq(v){let s='';const C=['#e13f28','#ffcf33','#1f6fc9','#2f7d36'];const d=()=>{$('#sq').innerHTML=Array.from({length:v.n},(_,i)=>`<i style="background:${s[i]?C[s[i]]:'#ffffff30'}"></i>`).join('')};m.innerHTML=`<h2>Tap the colours in order</h2><div id="sq"></div><div class="four" style="grid-template-columns:1fr 1fr">${C.map((c,i)=>`<button class="opt sq" style="--c:${c}" aria-label="Colour ${i+1}"></button>`).join('')}</div>`;d();m.querySelectorAll('.sq').forEach((b,i)=>b.onclick=()=>{if(s.length>=v.n)return;s+=i;d();if(s.length===v.n)ans(s,v.q)})},
+  multi(v){const on=new Set();m.innerHTML=`<h2>${esc(v.prompt)}</h2><p>Tap everything that fits.</p><div class="four">${v.opts.map((o,i)=>`<button class="opt mu" data-k="${i}">${esc(o)}</button>`).join('')}</div><button class="go">Swim!</button>`;m.querySelectorAll('.mu').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;on.has(k)?on.delete(k):on.add(k);b.style.setProperty('--c',on.has(k)?'#3f9b46':'#fffdf7');b.style.setProperty('--k',on.has(k)?'#fff':'#07323b')});$('.go').onclick=()=>ans([...on],v.q)},
+  pads(v){m.innerHTML=`<div class="four pads">${v.opts.map((o,i)=>`<button class="opt pd" style="--c:${esc(o.c)};--k:${esc(o.k)}">${esc(o.l)}<small>${esc(o.s)}</small></button>`).join('')}</div>`;m.querySelectorAll('.pd').forEach((b,i)=>b.onpointerdown=e=>{e.preventDefault();inp({mv:i,b:1,lag:net.lat||0})})},
+  fight(){m.innerHTML=`<div class="fgt"><div class="pad"><i id="knob"></i></div><div class="btns"><button data-b="j" style="--c:#8fe0c8">Jump</button><button data-b="g" style="--c:#1f6fc9;--k:#fff">Block</button><button data-b="k" style="--c:#ffcf33">Kick</button><button data-b="hk" style="--c:#e13f28;--k:#fff">Head kick</button></div></div><p style="text-align:center">Jump then kick for a flying kick. Turn your phone sideways if you like.</p>`;
+    const p=$('.pad'),k=$('#knob');let o=null,s=0,sent=9,n=0;const mv=e=>{s=Math.max(-1,Math.min(1,(e.clientX-o)/55));if(Math.abs(s)<.15)s=0;const r=p.getBoundingClientRect();k.style.left=o-r.left+s*46+'px';k.style.top=e.clientY-r.top+'px'};
+    p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);o=e.clientX;mv(e)};p.onpointermove=e=>o!==null&&mv(e);p.onpointerup=p.onpointercancel=()=>{o=null;s=0;k.style.left=k.style.top='50%'};
+    m.querySelectorAll('[data-b]').forEach(b=>{const c=b.dataset.b;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');inp({[c]:1})};b.onpointerup=b.onpointercancel=()=>{b.classList.remove('on');if(c==='g')inp({g:0})}});
+    const t=setInterval(()=>{const j=+s.toFixed(2);if(j!==sent||++n>12){n=0;sent=j;inp({sx:j})}},33);cleanup=()=>clearInterval(t)},
   slide(){m.innerHTML=`<p style="text-align:center">Slide your thumb left and right to move your esky.</p><div class="pad"><i id="knob"></i></div>`;
     const p=$('.pad'),k=$('#knob');let last=0,x=.5,sent=.5;
     const mv=e=>{const r=p.getBoundingClientRect();x=Math.max(0,Math.min(1,((e.clientX-r.left)/r.width-.1)/.8));k.style.left=e.clientX-r.left+'px';k.style.top=e.clientY-r.top+'px'};
@@ -178,8 +209,8 @@ const V={
     const t=setInterval(()=>inp({h:d}),400);cleanup=()=>clearInterval(t)},
   draw(v){
     const C=['#07323b','#e13f28','#ffcf33','#3f9b46','#1f8fd6','#a5632c','#f58ab4','#ffffff'];
-    m.innerHTML=`<h2>Draw: ${esc(v.prompt)}</h2><canvas></canvas><div class="tools">${C.map((c,i)=>`<button class="sw ${i?'':'on'}" style="--c:${c}" aria-label="Colour ${i+1}"></button>`).join('')}</div><div class="tools"><button class="t" id="un">Undo</button><button class="t" id="sz">Thin</button><button class="go" style="padding:12px">Done</button></div>`;
-    const c=m.querySelector('canvas'),x=c.getContext('2d');const s=Math.min(m.clientWidth-32,m.clientHeight-250);const S=Math.max(220,s);c.style.width=c.style.height=S+'px';c.width=c.height=S*2;
+    m.innerHTML=`<div class="dh">${v.pic?'<canvas id="pic" width="240" height="240"></canvas>':''}<h2>${esc(v.label||'Draw:')} ${esc(v.prompt)}</h2></div><canvas class="board"></canvas><div class="tools">${C.map((c,i)=>`<button class="sw ${i?'':'on'}" style="--c:${c}" aria-label="Colour ${i+1}"></button>`).join('')}</div><div class="tools"><button class="t" id="un">Undo</button><button class="t" id="sz">Thin</button><button class="go" style="padding:12px">Done</button></div>`;
+    if(v.pic)paint($('#pic'),v.pic);const c=m.querySelector('.board'),x=c.getContext('2d');const s=Math.min(m.clientWidth-32,m.clientHeight-250);const S=Math.max(220,s);c.style.width=c.style.height=S+'px';c.width=c.height=S*2;
     let st=[],cur=null,col=0,w=1;
     const line=l=>{x.strokeStyle=C[l.c];x.lineWidth=[9,24,70][l.w]*c.width/1000;x.lineCap=x.lineJoin='round';x.beginPath();for(let i=0;i<l.p.length;i+=2)x[i?'lineTo':'moveTo'](l.p[i]*c.width/1000,l.p[i+1]*c.width/1000);if(l.p.length===2)x.lineTo(l.p[0]*c.width/1000+.1,l.p[1]*c.width/1000);x.stroke()};
     const all=()=>{x.clearRect(0,0,c.width,c.height);st.forEach(line)};

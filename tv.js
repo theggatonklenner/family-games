@@ -1,8 +1,8 @@
-import { hostNet, LOCAL } from './net.js?v=5';
-import { ICON, HATS, face } from './art.js?v=5';
-import { scene, lights } from './scene.js?v=5';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=5';
-import { GAMES } from './games.js?v=5';
+import { hostNet, LOCAL } from './net.js?v=7';
+import { ICON, HATS, face } from './art.js?v=7';
+import { scene, lights } from './scene.js?v=7';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=7';
+import { GAMES, KINDS } from './games.js?v=7';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -48,15 +48,17 @@ const net = hostNet(code, {
     if (m.t === 'in') Object.assign(p.in, num(m));
     if (m.t === 'ans' || m.t === 'draft') paused ? net.send(pid, { t: 'err', m: 'The game is paused.' }) : pending?.take(p, m);
     if (m.t === 'like') pending?.like?.(p, m.a) || likes?.(p, m.a);
+    if (m.t === 'emote') emote(p, m.a);
     if (m.t === 'hat' && !game) { p.hat = (p.hat + 1) % HATS; you(p); save(); line() }
     if (pid === vip) {
       if (m.t === 'next' && pending?.next) pending.next(m.a);
-      if (m.t === 'pick' && !game) play(m.g);
+      if (m.t === 'peek' && !game) document.querySelectorAll('.games button').forEach(b => b.classList.toggle('peek', b.dataset.g === m.g));
+      if (m.t === 'pick' && !game) { const can = shuffle(GAMES.filter(g => online().length >= g.min)); list = []; if (m.g === 'any') play(can[0]?.id); else if (m.g === 'mix') { const seen = new Set(); list = can.filter(g => !seen.has(g.kind) && seen.add(g.kind)).slice(0, 3).map(g => g.id); play(list.shift()) } else play(m.g) }
       if (m.t === 'vip') command(m.c, m.a);
     }
   }
 });
-const num = m => { const o = {}; for (const k of ['x', 'sx', 'sy', 'h', 'b', 'lag', 'ax', 'ay']) if (Number.isFinite(m[k])) o[k] = Math.max(-1, Math.min(1, m[k])); return o };
+const num = m => { const o = {}; if (Number.isInteger(m.mv) && m.mv >= 0 && m.mv < 8) o.mv = m.mv; for (const k of ['j', 'k', 'hk', 'g', 'x', 'sx', 'sy', 'h', 'b', 'lag', 'ax', 'ay']) if (Number.isFinite(m[k])) o[k] = Math.max(-1, Math.min(1, m[k])); return o };
 const you = p => net.send(p.pid, { t: 'you', name: p.name, color: p.color, ink: p.ink, hat: p.hat, cup: p.cup, vip: p.pid === vip });
 const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game, paused, ...opt, ps: [...P.values()].filter(x => x !== p).map(x => ({ id: x.pid, n: x.name })) });
 const remotes = () => { const b = boss(); b && remote(b) };
@@ -104,7 +106,7 @@ export function ask(ps, viewOf, secs, { check, done = 'Got it', msg = 'Eyes on t
     for (const p of ps) view(p, { ...viewOf(p), q });
     const iv = setInterval(() => {
       const n = Date.now(); if (!paused) left -= (n - was) / 1000 * FAST; was = n; if (!hide) clock(Math.max(0, left));
-      if (!nagged && left < secs * .3 && left > 6 && secs >= 40) { nagged = true; speak(quip('wait')); setTimeout(() => nagged === true && hush(), 4500) }
+      if (!nagged && left < secs * .3 && left > 6 && secs >= 40) { nagged = true; const z = ps.filter(p => p.on && !got.has(p)); speak(z.length && z.length <= Math.max(1, ps.length / 2) ? quip('slow', shuffle(z)[0].name) : quip('wait')); setTimeout(() => nagged === true && hush(), 4500) }
       if (!hide && left <= 5 && Math.ceil(left) < last) { last = Math.ceil(left); sfx.tick() } if (left <= 0) end();
     }, 100);
     g.wake = end; ctl.end = () => end(); ctl.left = () => left; all();
@@ -123,7 +125,7 @@ export function loop(secs, step, draw, timer = true) {
     })(was);
   });
 }
-const mugs = (box = stage) => box.querySelectorAll('canvas.mug').forEach(c => { const p = P.get(c.dataset.p), x = c.getContext('2d'); if (!p) return; x.setTransform(1, 0, 0, 1, 64, 82); x.clearRect(-64, -82, 128, 128); x.scale(.86, .86); face(x, p, { out: c.dataset.out }) });
+const mugs = (box = stage) => box.querySelectorAll('canvas.mug').forEach(c => { const p = P.get(c.dataset.p) || (c.dataset.p === 'baz' && { color: '#0b1626', ink: '#fff', hat: 0 }), x = c.getContext('2d'); if (!p) return; x.setTransform(1, 0, 0, 1, 64, 82); x.clearRect(-64, -82, 128, 128); x.scale(.86, .86); face(x, p, { out: c.dataset.out }) });
 export const mug = (p, cls = '', out = '') => `<canvas class="mug ${cls}" width="128" height="128" data-p="${esc(p.pid)}" ${out ? 'data-out="1"' : ''}></canvas>`;
 export const show = html => { stage.dataset.s = 'game'; stage.innerHTML = html; mugs() };
 export const tag = p => `<span class="tag" style="--c:${p.color};--k:${p.ink}">${mug(p)}${esc(p.name)}</span>`;
@@ -132,7 +134,8 @@ export const tell = (ps, title, msg = '') => ps.forEach(p => view(p, { v: 'wait'
 export async function card(big, small = '', line) { sfx.whoosh(); const w = $('#wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); await sleep(280); show(`<div class="mid slam"><h1>${big}</h1>${small ? `<p>${small}</p>` : ''}</div>`); sfx.slam(); if (line) await say(line); else await sleep(1700) }
 export function rank(ps, val) { const s = [...ps].sort((a, b) => val(b) - val(a)); return s.map(p => ({ p, n: val(p), place: 1 + s.findIndex(x => val(x) === val(p)) })) }
 /** Scoreboard: starts in the old order, counts up, then everyone slides to their new spot */
-export async function standings(ps, line = quip('scores')) {
+export async function standings(ps, line) {
+  { const r = rank(ps, p => p.pts); line ||= ps.length < 3 || r[0].n === r.at(-1).n ? quip('scores') : Math.random() < .5 ? quip('first', r[0].p.name) : quip('last', r.at(-1).p.name) }
   const old = rank(ps, p => p.was || 0), now = rank(ps, p => p.pts), H = ps.length > 8 ? 3.1 : ps.length > 6 ? 4 : 4.9;
   show(`<div class="race" style="height:${H * ps.length}rem;--h:${H - .5}rem">${old.map((r, i) => `<div data-p="${esc(r.p.pid)}" style="--c:${r.p.color};--k:${r.p.ink};transform:translateY(${i * H}rem)">${mug(r.p)}<span>${esc(r.p.name)}</span><b>${r.n}</b></div>`).join('')}</div>`);
   bg(line, true); await sleep(1300); const el = p => [...stage.querySelectorAll('.race>div')].find(d => d.dataset.p === p.pid);
@@ -143,10 +146,13 @@ let conf = []; const cc = $('#conf').getContext('2d');
 export const party = (n = 160) => { const l = $('#lights'); l.classList.remove('chase'); void l.offsetWidth; l.classList.add('chase'); for (let i = 0; i < n; i++) conf.push({ x: Math.random() * 960, y: -20 - Math.random() * 300, v: 90 + Math.random() * 160, w: Math.random() * 6, c: COL[i % 8][0], s: 6 + Math.random() * 8 }); if (conf.length === n) requestAnimationFrame(fall) };
 let ft = 0; const fall = n => { const dt = Math.min(.05, (n - ft) / 1000); ft = n; cc.setTransform(1, 0, 0, 1, 0, 0); cc.clearRect(0, 0, 960, 540); conf = conf.filter(o => o.y < 560); for (const o of conf) { o.y += o.v * dt; o.w += dt * 5; cc.setTransform(Math.cos(o.w), Math.sin(o.w), -Math.sin(o.w) * .4, Math.cos(o.w) * .4, o.x + Math.sin(o.w) * 12, o.y); cc.fillStyle = o.c; cc.fillRect(-o.s / 2, -o.s / 2, o.s, o.s) } if (conf.length) requestAnimationFrame(fall) };
 
-const heard = new Set(); let again = null;
+const heard = new Set(); let again = null, list = [];
+const EMO = ['Haha!', 'Boo!', 'Hurry up!', 'Wow!'];
+function emote(p, i) { const e = $('#line').children[[...P.keys()].indexOf(p.pid)]; if (!e || !EMO[i] || Date.now() - (p.em || 0) < 900) return; p.em = Date.now(); const b = document.createElement('span'); b.className = 'emo'; b.textContent = EMO[i]; e.append(b); e.classList.remove('hop'); void e.offsetWidth; e.classList.add('hop'); setTimeout(() => b.remove(), 1700); [sfx.laugh, sfx.bad, sfx.tick, sfx.good][i]() }
+setInterval(() => { if (!game) return; const a = [...P.values()].filter(p => p.pts !== undefined); for (const p of a) { const pl = 1 + a.filter(q => q.pts > p.pts).length, k = p.pts + '/' + pl; if (p.pk !== k) { p.pk = k; net.send(p.pid, { t: 'pts', n: p.pts, pl: a.some(q => q.pts) ? pl : 0 }) } } }, 700);
 async function play(id) {
   const G = GAMES.find(x => x.id === id), ps = online(); if (game || !G || ps.length < G.min) return;
-  const g = game = { dead: false }; paused = false; again = null; ps.forEach(p => { p.pts = p.was = p.laughs = 0; p.in = {} }); setSky(G.sky); setlist(G.songs || 'calm');
+  const g = game = { dead: false }; paused = false; again = null; P.forEach(p => { p.pts = undefined }); ps.forEach(p => { p.pts = p.was = p.laughs = 0; p.in = {}; p.pk = null }); setSky(G.sky); setlist(G.songs || 'calm');
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = false; $('#tm').hidden = true; remotes(); hush();
   likes = null;
   try {
@@ -157,7 +163,7 @@ async function play(id) {
     await finale(ps, awards);
   } catch (e) { if (e !== QUIT) { console.error(e) } }
   pending = null; likes = null; clock(null); hush(); cv.hidden = true; $('#top').hidden = false; game = null; paused = false; $('#paused').hidden = true; setSky('dusk'); setlist('party'); lobby();
-  if (again) play(id);
+  if (g.dead) list = []; if (again) play(id); else if (list.length) play(list.shift());
 }
 async function finale(ps, awards) {
   const r = rank(ps, p => p.pts), low = !(r[0].n > 0); music(null);
@@ -169,8 +175,8 @@ async function finale(ps, awards) {
   await say(low ? quip('zero') : w.length > 1 ? quip('ties') : quip('win', w[0].p.name));
   const b = boss();
   show(`<div class="end"><div class="board ${r.length > 7 ? 'tight' : ''}">${r.map(x => `<div style="--c:${x.p.color};--k:${x.p.ink}"><span class="d">${x.place}</span><span>${esc(x.p.name)}</span><span>${x.n}</span><em>+${x.cup} cup</em></div>`).join('')}</div>${awards.length ? `<div class="aw">${awards.slice(0, 4).map(a => `<div>${mug(a[0], 'mid2')}<span><b>${esc(a[1])}</b>${esc(a[0].name)}</span></div>`).join('')}</div>` : ''}</div><p class="sub">${b ? `${esc(b.name)}, what's next? Check your phone.` : 'Press space on the computer for the next game.'}</p>`);
-  const got = await ask(ps, p => { const x = r.find(y => y.p === p); return { v: 'next', title: x.place === 1 && !low ? 'You won!' : `You came ${['', '1st', '2nd', '3rd'][x.place] || x.place + 'th'}`, msg: `${x.n} points, +${x.cup} for the cup.`, btn: p === b ? [['again', 'Play it again'], ['menu', 'Pick another game']] : [] } }, 120, { next: true, tune: 'lobby', nag: false });
-  if (got.next === 'again') again = 1;
+  const got = await ask(ps, p => { const x = r.find(y => y.p === p); return { v: 'next', title: x.place === 1 && !low ? 'You won!' : `You came ${['', '1st', '2nd', '3rd'][x.place] || x.place + 'th'}`, msg: `${x.n} points, +${x.cup} for the cup.`, btn: p !== b ? [] : list.length ? [['menu', `Next: ${GAMES.find(g => g.id === list[0]).name}`], ['stop', 'Stop here']] : [['again', 'Play it again'], ['menu', 'Pick another game']] } }, list.length ? 25 : 120, { next: true, tune: 'lobby', nag: false });
+  if (got.next === 'again') again = 1; if (got.next === 'stop') list = [];
 }
 
 // ---------- lobby ----------
@@ -186,19 +192,21 @@ $('#line').onclick = e => {
   t.hidden = false; t.style.left = r.left + 'px'; t.style.bottom = innerHeight - r.top + 8 + 'px'; t.innerHTML = '<button>Make host</button><button>Remove</button>'; const [h, k] = t.children; h.onclick = () => { setVip(id); t.hidden = true }; k.onclick = () => { kick(id); t.hidden = true }; e.stopPropagation();
 };
 addEventListener('click', e => { if (!e.target.closest('#tm')) $('#tm').hidden = true });
+const ORDER = []; const order = () => ORDER.length || ORDER.push(...KINDS.flatMap(k => GAMES.filter(g => g.kind === k[0])));
 function lobbyViews() {
-  const n = online().length; for (const p of online()) view(p, { v: 'menu', boss: p.pid === vip, bossName: boss()?.name || HOST, games: p.pid === vip ? GAMES.map(g => ({ id: g.id, name: g.name, tag: g.tag, min: g.min, c: g.c, k: g.k, ok: n >= g.min })) : [] }); remotes();
+  order();
+  const n = online().length; for (const p of online()) view(p, { v: 'menu', boss: p.pid === vip, bossName: boss()?.name || HOST, games: p.pid === vip ? ORDER.map(g => ({ kind: KINDS.find(k => k[0] === g.kind)[1], id: g.id, name: g.name, tag: g.tag, how: g.how, min: g.min, c: g.c, k: g.k, ok: n >= g.min })) : [] }); remotes();
 }
 function cards() {
   const n = online().length, box = $('.games'); if (!box) return;
-  box.querySelectorAll('button').forEach((b, i) => { const g = GAMES[i]; b.disabled = n < g.min; b.querySelector('small').textContent = n < g.min ? `Needs ${g.min} player${g.min > 1 ? 's' : ''}` : '' });
+  box.querySelectorAll('button').forEach(b => { const g = GAMES.find(x => x.id === b.dataset.g); b.disabled = n < g.min; b.querySelector('small').textContent = n < g.min ? `Needs ${g.min}` : '' });
 }
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=5';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=7';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();
   stage.innerHTML = `<div class="lobby"><section class="join"><h1>Backyard Christmas</h1><div class="ticket">${q.createSvgTag({ scalable: true, margin: 0 })}<div><p>Scan with your phone, or use the code</p><div class="code">${code}</div></div><p class="url">${esc(url.host + url.pathname)}</p></div></section>
-  <section class="games">${GAMES.map(g => `<button data-g="${g.id}" style="--c:${g.c};--k:${g.k}"><canvas width="220" height="170"></canvas><span><b>${g.name}</b><small></small></span></button>`).join('')}</section></div>`;
+  <section class="games">${KINDS.map(k => `<div><h3>${k[1]}</h3>${GAMES.filter(g => g.kind === k[0]).map(g => `<button data-g="${g.id}" style="--c:${g.c};--k:${g.k}"><canvas width="220" height="170"></canvas><span><b>${g.name}</b><small></small></span></button>`).join('')}</div>`).join('')}</section></div>`;
   stage.querySelectorAll('.games button').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.translate(110, 88); c.scale(1.2, 1.2); ICON[b.dataset.g](c); b.onclick = () => play(b.dataset.g) });
   cards(); line(); lobbyViews(); labels();
 }

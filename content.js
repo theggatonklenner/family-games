@@ -206,3 +206,44 @@ export const PROBLEMS = ["Seagulls keep stealing hot chips","Dad falls asleep in
 "The seatbelt buckle is hotter than the sun","Nan can't hear the TV","The dog eats everything","Someone always takes the last prawn","Sunscreen on your own back","People who clap when the plane lands","Tangled Christmas lights","Uncles who tell the same joke","The thongs always break at the worst time",
 "Mosquitoes","The pavlova cracks every time","Getting out of bed","Losing the remote","Kids who are bored after five minutes","Wasps in the soft drink","The barbecue runs out of gas halfway","Splinters from breaking boards","Belts that won't stay tied","Too many leftovers",
 "Relatives who won't go home","Koalas are too sleepy"];
+
+// {n} becomes someone in the room
+SNAGS.push("What {n} is really doing when they say they're 'nearly there'","The title of {n}'s autobiography","What {n} would be arrested for","{n}'s superhero name and one useless power","What is written on {n}'s secret tattoo","A warning label for {n}","The real reason {n} is always tired",
+"What {n} would sell on late-night TV","{n}'s last words before every disaster","What the neighbours call {n}","{n}'s signature wrestling move","If {n} ran the country, the first new law would be","What {n} is hiding in the shed","The worst thing {n} could say at a wedding","{n}'s entry in the dictionary","What {n} thinks about in the shower",
+"A new perfume based on {n}. What is it called?","What {n} will be famous for in 100 years","A review of {n}'s cooking","The secret to getting anything out of {n}");
+
+// Fence Sitters: finish it so half the room says yes and half says no
+export const FENCE = ["You win ten million dollars, but ___","You never have to work again, but ___","You can talk to animals, but ___","You get a free beach house, but ___","You can fly, but ___","You get to be 25 forever, but ___","Your fridge refills itself every night, but ___","You can read minds, but ___",
+"You get a puppy that never grows up, but ___","You become a famous movie star, but ___","You can teleport anywhere, but ___","You get front row seats to everything for life, but ___","You never get sick again, but ___","You can eat anything and stay healthy, but ___","You get a personal chef, but ___","You win Olympic gold, but ___",
+"You get a year off with full pay, but ___","Your team wins every grand final, but ___","You can pause time, but ___","You get the best sleep of your life every night, but ___","You own a theme park, but ___","You can speak every language, but ___","You get a time machine, but ___","Everyone laughs at all your jokes, but ___"];
+
+// True Story: real answers about real people
+export const STORY = ["What is the most trouble you ever got into at school?","What is the worst thing you have ever cooked?","What is something you believed for way too long as a kid?","What is the strangest thing you have ever eaten?","What is the worst present you have ever been given?","What did you want to be when you were eight?",
+"What is your most useless talent?","What is the most embarrassing song you secretly love?","What is something you have broken and never owned up to?","What is the weirdest thing in your bedroom right now?","What would your last meal be?","What is the worst haircut you have ever had?","What are you irrationally scared of?","What is the longest you have ever gone without a shower, and why?",
+"What is the silliest thing you have ever cried about?","What is the dumbest way you have ever hurt yourself?","What is something you do when nobody is home?","What is the most money you have ever wasted, and on what?","What is your worst habit?","What is the best lie you ever got away with?","What was your most embarrassing moment in public?","Who was your first celebrity crush?",
+"What is the oddest thing you have ever found in your pocket or bag?","What is one food you would ban forever?","What nickname did you hate?","What is the pettiest thing you have ever done?","What is the worst job or chore you have ever had to do?","What would you do first if you were invisible?"];
+
+// Yard Champs: titles to fight over
+export const CHAMPS = ["Champion of Falling Off Chairs","World's Worst Lifeguard","Most Likely to Fight a Magpie","King of the Buffet","Loudest Sleeper Alive","Queen of Bad Parking","Champion Drama Queen","World's Sneakiest Biscuit Thief","Least Scary Pirate","Best Hugger in the Bush","Champion of Doing Nothing","World's Worst Taxi Driver",
+"Undefeated Couch Potato","Most Dangerous Baby","Champion of Awkward Silences","World's Angriest Vegetable","Best Dressed at the Tip","Master of the Belly Flop","World's Worst Magician","Champion Barbecue Ruiner","Most Suspicious Santa","Head of the Spider Army","World's Okayest Superhero","Champion of Being Late","Best Dancer With No Rhythm","Ruler of the Leftovers","Worst Haircut in the Southern Hemisphere","The Final Boss of Christmas"];
+
+// Slide Night: things to draw for somebody else's holiday photos
+export const SLIDES = ["the hotel room","something that bit us","the best meal of the trip","the local wildlife","our tour guide","the thing we weren't allowed to touch","how we got there","the view from the top","the souvenir","the moment it all went wrong","a new friend","the famous statue","what was in the suitcase","the beach","the emergency","what we did at night","the weather","the thing we can't explain"];
+
+// Croc Creek final: [category, belongs, does not belong]
+export const CATS = [
+["Native Australian animals",["Quokka","Bilby","Cassowary","Echidna","Numbat","Taipan"],["Meerkat","Rabbit","Fox","Cane toad","Camel","Lemur"]],
+["Taekwondo words",["Dobok","Dojang","Poomsae","Kihap","Hogu","Sabum"],["Sushi","Kimono","Origami","Sensei","Katana","Sumo"]],
+["Australian capital cities",["Hobart","Darwin","Perth","Adelaide","Canberra","Brisbane"],["Cairns","Newcastle","Geelong","Wollongong","Launceston","Townsville"]],
+["AFL teams",["Swans","Magpies","Bombers","Dockers","Cats","Demons"],["Broncos","Rabbitohs","Waratahs","Storm","Kings","Wallabies"]],
+["NRL teams",["Broncos","Rabbitohs","Storm","Panthers","Eels","Roosters"],["Swans","Bombers","Crows","Hawks","Dockers","Demons"]],
+["Santa's reindeer",["Dasher","Prancer","Vixen","Comet","Cupid","Blitzen"],["Dopey","Buddy","Sparky","Holly","Jingle","Frosty"]],
+["Things you put in a pavlova",["Egg whites","Sugar","Cream","Vinegar","Passionfruit","Cornflour"],["Yeast","Soy sauce","Rice","Mustard","Oats","Breadcrumbs"]],
+["Real Australian place names",["Wagga Wagga","Humpty Doo","Nowhere Else","Dunedoo","Woy Woy","Woolloomooloo"],["Wobbly Bottom","Kookaville","Bumblebah","Snaggers Creek","Mount Esky","Thongabilly"]],
+["Bluey characters",["Bingo","Bandit","Chilli","Muffin","Socks","Rusty"],["Rex","Spot","Marshall","Scooby","Skye","Clifford"]],
+["Insects",["Bogong moth","Bull ant","Cicada","Christmas beetle","Mosquito","Cockroach"],["Redback","Huntsman","Tick","Centipede","Scorpion","Snail"]],
+["In the Twelve Days of Christmas",["Partridge","Turtle doves","French hens","Swans","Maids","Lords"],["Elves","Reindeer","Angels","Camels","Shepherds","Snowmen"]],
+["Australian states",["Tasmania","Victoria","Queensland","New South Wales","South Australia","Western Australia"],["Northern Territory","Canberra","Norfolk Island","New Zealand","Sydney","North Australia"]],
+["Olympic sports",["Taekwondo","Judo","Table tennis","Badminton","Handball","Water polo"],["Netball","Darts","Snooker","Sumo","Chess","Kickboxing"]],
+["Korean numbers",["Hana","Dul","Set","Net","Daseot","Yeol"],["Ichi","Uno","Trois","San","Zwei","Quatro"]]
+];
