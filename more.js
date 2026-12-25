@@ -1,9 +1,9 @@
 // Mini golf, phone on your forehead, tanks, four square and fishing.
-import { ask, sleep, say, bg, show, card, tell, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, setLikes } from './tv.js?v=24';
-import { hush, baz } from './baz.js?v=24';
-import { at, circ, el, rr, line, poly, face, thong } from './art.js?v=24';
-import { label, pops } from './games.js?v=24';
-import { lawn, count, outlast } from './games2.js?v=24';
+import { ask, sleep, say, bg, show, card, tell, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, setLikes } from './tv.js?v=25';
+import { hush, baz } from './baz.js?v=25';
+import { at, circ, el, rr, line, poly, face, thong } from './art.js?v=25';
+import { label, pops } from './games.js?v=25';
+import { lawn, count, outlast } from './games2.js?v=25';
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = n => Math.random() * n | 0;
 /** Push a circle out of a rectangle [x,y,w,h] and bounce it. Returns the impact speed, or 0. */
 function bounce(b, r, R, e = .8) { const nx = clamp(b.x, R[0], R[0] + R[2]), ny = clamp(b.y, R[1], R[1] + R[3]); let dx = b.x - nx, dy = b.y - ny, d = Math.hypot(dx, dy); if (d >= r) return 0; if (!d) { const s = [[b.x - R[0], -1, 0], [R[0] + R[2] - b.x, 1, 0], [b.y - R[1], 0, -1], [R[1] + R[3] - b.y, 0, 1]].sort((p, q) => p[0] - q[0])[0]; b.x += s[1] * (s[0] + r); b.y += s[2] * (s[0] + r); dx = s[1]; dy = s[2]; d = 1 } else { b.x = nx + dx / d * r; b.y = ny + dy / d * r } dx /= d; dy /= d; const v = b.vx * dx + b.vy * dy; if (v < 0) { b.vx -= (1 + e) * v * dx; b.vy -= (1 + e) * v * dy } return Math.max(1, -v) }

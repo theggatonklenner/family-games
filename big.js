@@ -1,9 +1,9 @@
 // The headliners: four full-length games. Each has a reason to play one more round.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=24';
-import { baz, hush } from './baz.js?v=24';
-import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=24';
-import { label, pops, guy } from './games.js?v=24';
-import { TRIVIA } from './content.js?v=24';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=25';
+import { baz, hush } from './baz.js?v=25';
+import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=25';
+import { label, pops, guy } from './games.js?v=25';
+import { TRIVIA } from './content.js?v=25';
 
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pad = (ps, btns, msg) => ps.forEach(p => { p.in = {}; view(p, { v: 'plat', btns, msg }) });
@@ -45,7 +45,7 @@ const STAGES = [
 ];
 const TWISTS = [null, null, ['Moon gravity', { g: .5 }], ['Icy mats', { ice: 1 }], ['Everyone is enormous', { size: 1.4 }], ['One heart each', { one: 1 }], ['Raining thongs', { rain: 1 }], ['Lights out', { dark: 1 }]];
 /** One round of the fighter. Returns the last one standing, or null. */
-async function arena(ps, { stage = pick(STAGES), tw = null, hearts = 3, rise = 20, score = 1, rep = false } = {}) {
+export async function arena(ps, { stage = pick(STAGES), tw = null, hearts = 3, rise = 20, score = 1, rep = false } = {}) {
   const u = (p, k) => p.up?.[k] || 0, M = tw?.[1] || {}, W = stage[1](), pop = pops(), fx = puff(), Z = 1.08 * (M.size || 1); if (M.ice) W.forEach(b => b.t = 'ice'); const n = ps.length, shots = [], rings = []; let clk = 0, end = 0, won = null, pool = 1200, rain = 0;
   const S = new Map(ps.map((p, i) => { const k = 1 - Math.min(.45, u(p, 'tiny') * .22), x = 960 + (i - (n - 1) / 2) * Math.min(330, 1200 / n); return [p, { x, y: 200, vx: 0, vy: 0, d: x < 960 ? 1 : -1, R: 32 * Z * k, H: 150 * Z * k, k: k * Z, hp: (M.one ? 1 : hearts) + u(p, 'heart'), sh: u(p, 'guard'), rv: u(p, 'revive'), safe: 2, stun: 0, slow: 0, ch: 0, act: null, bird: { x, y: 0, cd: 3 }, last: null }] }));
   const live = () => [...S].filter(([p, s]) => !s.out && p.on);
@@ -64,6 +64,7 @@ async function arena(ps, { stage = pick(STAGES), tw = null, hearts = 3, rise = 2
     for (const [p, s] of S) {
       if (s.out) { s.vy += 2200 * dt; s.y += s.vy * dt; s.x += s.vx * dt; s.rot += s.vr * dt; continue } if (!p.on) continue; for (const k of ['safe', 'stun', 'slow']) s[k] = Math.max(0, s[k] - dt); const can = t > 1 && !s.stun, was = s.on;
       const g = 3000 * (M.g || 1), air = body(p, s, dt, W, { v: (480 + u(p, 'fast') * 130) * (s.slow ? .45 : 1) * (s.ch > .25 ? .5 : 1), j: 1130 * (M.g ? .85 : 1), jumps: 1 + u(p, 'jump'), g, onJump: (q, a) => a && fx.add(q.x, q.y, 6) }, can);
+      if (s.on?.t === 'spring') { s.vy = -1720; s.fly = 1; s.on.bt = clk + .15; s.on = null; s.jl = 1 + u(p, 'jump'); sfx.power() } for (const h of W.hz || []) { const q = h.at ? h.at(t) : [[h.x, h.y]]; for (const [hx, hy] of q) if (Math.hypot(hx - clamp(hx, s.x - s.R, s.x + s.R), hy - clamp(hy, s.y - s.H, s.y)) < h.r) hurt(p, s, h.p === p ? null : h.p, 1, Math.sign(s.x - hx || 1) * 720, -620) }
       if (!was && s.on && s.land > 700) { fx.add(s.x, s.y, 6, '#ffffffcc', 160); if (u(p, 'stomp') && s.land > 1050) { const r = 200 + u(p, 'stomp') * 70; rings.push({ x: s.x, y: s.y, r, t: 0, f: '#fff', flat: 1 }); juice.shake(12); for (const [q, o] of live()) if (q !== p && Math.abs(o.x - s.x) < r && Math.abs(o.y - s.y) < 70) hurt(q, o, p, 1, Math.sign(o.x - s.x || 1) * 420, -760) } }
       if (s.vy > 200 && u(p, 'bounce')) for (const [q, o] of live()) if (q !== p && Math.abs(o.x - s.x) < 60 && Math.abs(s.y - (o.y - o.H)) < 40 && hurt(q, o, p, 1, 0, 300)) { s.vy = -1050; s.fly = 1; s.jl = 1 + u(p, 'jump') }
       if (can && !s.act && p.in.b) s.ch = Math.min(1, s.ch + dt * 1.5 * (1 + u(p, 'quick'))); if (p.in.k) { p.in.k = 0; if (can && !s.act) { const pw = s.ch > .3 ? s.ch : 0; s.act = { t: 0, pw, hit: new Set() }; s.vx = s.d * (420 + 780 * pw); if (!s.on) { s.vy = Math.min(s.vy, 0) - 160; s.fly = 1 } sfx.throw(); for (let i = 0; i < u(p, 'thong'); i++) shots.push({ x: s.x + s.d * 50, y: s.y - s.H * .55, vx: s.d * (900 + pw * 500), vy: -120 - i * 170, o: p, t: 0 }) } s.ch = 0 }
@@ -77,7 +78,7 @@ async function arena(ps, { stage = pick(STAGES), tw = null, hearts = 3, rise = 2
     for (const r of rings) r.t += dt * 3; while (rings[0]?.t > 1) rings.shift();
   }, c => {
     { const w = c.createLinearGradient(0, 0, 0, 1080); w.addColorStop(0, '#1b1440'); w.addColorStop(.7, '#7d2b56'); w.addColorStop(1, '#c9553f'); c.fillStyle = w; c.fillRect(0, 0, 1920, 1080); circ(c, 960, 640, 330, '#ffb35c22'); circ(c, 960, 640, 250, '#ffb35c33'); c.fillStyle = '#150d30'; for (let i = 0; i < 26; i++) { const x = i * 78 - 10, y = 985 + (i * 37 % 40) - Math.abs(Math.sin(clk * 4 + i)) * 10; circ(c, x, y, 30, '#150d30'); c.fillRect(x - 40, y + 22, 80, 120) } } for (let i = 0; i < 7; i++) { c.fillStyle = '#ffffff07'; c.beginPath(); c.moveTo(i * 330 - 60, 0); c.lineTo(i * 330 + 40, 0); c.lineTo(i * 330 + 240, 1080); c.lineTo(i * 330 - 200, 1080); c.fill() }
-    for (const b of W) { rr(c, b.x, b.y + 8, b.w, b.h + (b.one ? 0 : 30), 10, '#07182b'); rr(c, b.x, b.y, b.w, b.h, 10, b.one ? '#1f6fc9' : '#e13f28'); rr(c, b.x + 8, b.y, b.w - 16, 9, 4, M.ice ? '#dff4ff' : '#ffffff55') }
+    for (const b of W) { rr(c, b.x, b.y + 8, b.w, b.h + (b.one ? 0 : 30), 10, '#07182b'); rr(c, b.x, b.y + (b.bt > clk ? 10 : 0), b.w, b.h, 10, b.f || (b.one ? '#1f6fc9' : '#e13f28')); rr(c, b.x + 8, b.y + (b.bt > clk ? 10 : 0), b.w - 16, 9, 4, M.ice ? '#dff4ff' : '#ffffff55') } for (const h of W.hz || []) h.draw(c, clk);
     for (const [p, s] of [...S].sort((a, b) => (b[1].out || 0) - (a[1].out || 0))) { if (!p.on && !s.out) continue; if (s.out) { if (s.y < 1300) at(c, s.x, s.y - 60, 1, s.rot, q => { q.translate(0, 80); guy(q, p, 0, 0, s.k, s.d, 'hurt', clk) }); continue }
       if (s.ch > .3) { c.globalAlpha = .35 + s.ch * .5; circ(c, s.x, s.y - s.H / 2, 70 + s.ch * 46 + Math.sin(clk * 40) * 5, s.ch > .85 ? '#ff5a3c' : '#ffcf33'); c.globalAlpha = 1 } if (s.safe && Math.sin(clk * 34) > 0 && clk > 2) c.globalAlpha = .45; const pose = s.stun ? 'hurt' : s.act ? s.on ? 'kick' : 'fly' : s.ch > .3 ? 'ready' : !s.on ? 'jump' : Math.abs(s.vx) > 70 ? 'walk' : 'idle'; if (s.act?.pw > .5) for (let i = 1; i < 4; i++) { c.globalAlpha = .22 / i; guy(c, p, s.x - s.vx * .018 * i, s.y, s.k, s.d, pose, clk) } c.globalAlpha = s.safe && Math.sin(clk * 34) > 0 && clk > 2 ? .45 : 1; if (s.act && u(p, 'feet')) circ(c, s.x + s.d * 80 * s.k * (1 + u(p, 'feet') * .4), s.y - s.H * .55, 24 + u(p, 'feet') * 9, p.color); guy(c, p, s.x, s.y, s.k, s.d, pose, clk); c.globalAlpha = 1; if (s.slow) for (let i = 0; i < 3; i++) circ(c, s.x - 22 + i * 22, s.y - 4, 12, '#3a1a0c'); if (s.sh) { c.strokeStyle = '#8bd8ea'; c.lineWidth = 6; c.beginPath(); c.ellipse(s.x, s.y - s.H / 2, 62 * s.k, 104 * s.k, 0, 0, 7); c.stroke() }
       for (let i = 0; i < s.hp; i++) { const x = s.x - (s.hp - 1) * 13 + i * 26, y = s.y - s.H - 66 * s.k; at(c, x, y, .5, 0, k => { circ(k, -9, -6, 13, '#07323b'); circ(k, 9, -6, 13, '#07323b'); poly(k, [[-21, 0], [21, 0], [0, 26]], '#07323b'); circ(k, -8, -6, 9, '#ff5a3c'); circ(k, 8, -6, 9, '#ff5a3c'); poly(k, [[-16, -1], [16, -1], [0, 18]], '#ff5a3c') }) } label(c, p.name, s.x, s.y + 36, 25);

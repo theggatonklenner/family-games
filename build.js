@@ -1,14 +1,14 @@
 // The build-it-yourself games: you add the trouble, then everyone has to get through it.
-import { ask, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, esc } from './tv.js?v=24';
-import { at, circ, el, rr, line, poly, face } from './art.js?v=24';
-import { label, pops, guy } from './games.js?v=24';
-import { count } from './games2.js?v=24';
-import { body, puff, yard } from './big.js?v=24';
-import { under, over, playHole } from './more.js?v=24';
+import { ask, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, esc } from './tv.js?v=25';
+import { at, circ, el, rr, line, poly, face } from './art.js?v=25';
+import { label, pops, guy } from './games.js?v=25';
+import { count } from './games2.js?v=25';
+import { body, puff, yard } from './big.js?v=25';
+import { under, over, playHole } from './more.js?v=25';
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), PLACE = [400, 280, 200, 140, 110, 90, 70, 60];
 
 /** Everyone picks one of three things on their phone, then steers it into place on the TV. D[k] = [name, description, turns?] */
-async function build(ps, D, { title, sub, hand, free, scene, art, put, start }) {
+export async function build(ps, D, { title, sub, hand, free, scene, art, put, start }) {
   const H = new Map(ps.map(p => [p, hand(p)])); show(`<div class="mid"><h1>${esc(title)}</h1><p>${esc(sub)}</p></div>`);
   const a = await ask(ps, p => ({ v: 'cards', prompt: 'Add one thing', opts: H.get(p).map(k => ({ id: k, t: D[k][0], d: D[k][1] })) }), 18, { done: 'Look up', msg: 'Now put it somewhere.', tune: 'lobby', check: (p, k) => H.get(p).includes(k) ? '' : 'Pick one of those.' });
   const C = new Map(ps.map((p, i) => [p, { k: a.get(p) || H.get(p)[0], x: start[0] + (i - (ps.length - 1) / 2) * 200, y: start[1], r: 0, ok: 0 }])); let clk = 0;
@@ -20,7 +20,7 @@ async function build(ps, D, { title, sub, hand, free, scene, art, put, start }) 
   }, c => { scene(c, clk); for (const [p, s] of C) { if (s.ok) continue; c.globalAlpha = s.fine ? .95 : .4; art(c, s, clk); c.globalAlpha = 1; c.strokeStyle = s.fine ? p.color : '#ff5a3c'; c.lineWidth = 7; c.setLineDash([16, 12]); c.beginPath(); c.arc(s.x, s.y, 128, 0, 7); c.stroke(); c.setLineDash([]); at(c, s.x, s.y - 128, .62, 0, k => face(k, p)) } label(c, 'Put it somewhere clever', 960, 76, 50) });
   for (const [p, s] of C) if (!s.ok) for (let i = 0; i < 400; i++) { s.x = 250 + Math.random() * 1420; s.y = 230 + Math.random() * 720; s.r = Math.random() * (D[s.k][2] || 1) | 0; if (free(s)) { drop(p, s); break } }
 }
-const three = (good, bad, extra) => { const b = shuffle(bad); return shuffle([pick(good), b[0], extra && Math.random() < .3 ? extra : b[1]]) };
+export const three = (good, bad, extra) => { const b = shuffle(bad); return shuffle([pick(good), b[0], extra && Math.random() < .3 ? extra : b[1]]) };
 
 // ==================== DODGY MINI GOLF ====================
 const GI = { wall: ['Fence', 'A solid wall. Turn it to block the way.', 2], bump: ['Bouncer', 'Sends balls flying.'], mill: ['Windmill', 'Spins and whacks.'], pond: ['Pond', 'Costs a shot, and pays you 60.', 2], sand: ['Sand pit', 'Stops balls dead.', 2], mov: ['Sliding fence', 'Slides back and forth.', 2], fast: ['Water slide', 'Pushes balls along. Turn it to aim it.', 4], council: ['Council clean up', 'Removes whatever you put it on.'] };
