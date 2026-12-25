@@ -1,7 +1,7 @@
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, juice, mugs as faces } from './tv.js?v=25';
-import { hush, baz, beep, freeze } from './baz.js?v=25';
-import { at, circ, el, rr, line, poly, present, esky, face, paint, okArt, thong } from './art.js?v=25';
-import { LET, deal, norm, near, text, label, chips, pops, guy, hall } from './games.js?v=25';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, juice, mugs as faces } from './tv.js?v=26';
+import { hush, baz, beep, freeze } from './baz.js?v=26';
+import { at, circ, el, rr, line, poly, present, esky, face, paint, okArt, thong } from './art.js?v=26';
+import { LET, deal, norm, near, text, label, chips, pops, guy, hall } from './games.js?v=26';
 
 // ---------- shared bits for games seen from above ----------
 const ring = (ps, rx, ry, cx = 960, cy = 590) => new Map(ps.map((p, i) => { const a = i / ps.length * 6.283 - 1.57; return [p, { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, vx: 0, vy: 0, a: a + 3.14, on: p.on, out: 0 }] }));
@@ -199,7 +199,7 @@ async function first(ps) {
 }
 
 // ---------- party games ----------
-import { MOVIES, FOURS, DIALS } from './content2.js?v=25';
+import { MOVIES, FOURS, DIALS } from './content2.js?v=26';
 const crowdVote = async (ps, q, o, { pts = 500, frame } = {}) => {   // everyone picks a favourite that isn't theirs
   const fr = (n, c = '') => show(`${frame || `<h2 class="vs">${esc(q)}</h2>`}<div class="grid ${c} ${o.length > 8 ? 'many' : ''}" style="margin:auto 0">${o.map((x, j) => `<div class="a ${n ? (n[j] === Math.max(...n) ? 'yes' : 'no') : ''}" style="animation-delay:${j * .15}s">${esc(x.s)}${n ? `<span class="who">${tag(x.p)}</span><span class="note">${n[j]} vote${n[j] === 1 ? '' : 's'}, +${n[j] * pts}</span>` : ''}</div>`).join('')}</div>`); fr(); return { fr, run: async () => {
     const a = await ask(ps, p => ({ v: 'choice', prompt: 'Which one is best?', opts: o.map((x, j) => ({ id: j, label: x.s, off: x.p === p ? 'Yours' : '' })) }), 35, { check: (p, j) => !o[j] || o[j].p === p ? 'Pick another one.' : '', done: 'Voted', tune: 'tense', nag: false }); hush(); const n = o.map((_, j) => [...a.values()].filter(x => +x === j).length); o.forEach((x, j) => { x.p.pts += n[j] * pts; x.p.fav = (x.p.fav || 0) + n[j] }); sfx.drum(1.1); await sleep(1300); fr(n, 'still'); sfx.good(); return n } } };

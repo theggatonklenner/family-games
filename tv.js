@@ -1,8 +1,8 @@
-import { hostNet, LOCAL, VER } from './net.js?v=25';
-import { ICON, HATS, FACES, face } from './art.js?v=25';
-import { scene, lights } from './scene.js?v=25';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=25';
-import { GAMES, KINDS } from './list.js?v=25';
+import { hostNet, LOCAL, VER } from './net.js?v=26';
+import { ICON, HATS, FACES, face } from './art.js?v=26';
+import { scene, lights } from './scene.js?v=26';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=26';
+import { GAMES, KINDS } from './list.js?v=26';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -68,10 +68,11 @@ const net = hostNet(code, {
       if (game) return net.send(pid, { t: 'err', m: 'You can change that after this game.' });
       const n = String(m.name ?? p.name).trim().slice(0, 12); if (n && ![...P.values()].some(q => q !== p && q.name.toLowerCase() === n.toLowerCase())) p.name = n; dress(p, m); crowd = ''; P.forEach(you); save(); line(); lobbyViews(); badge();
     }
+    if (m.t === 'rate' && byId(m.g) && (m.v === 1 || m.v === -1)) { (RATE[m.g] ||= {})[p.pid] = { v: m.v, n: p.name }; try { localStorage.setItem('bx-rate', JSON.stringify(RATE)) } catch {} const e = $('.end + .sub .rt'); if (e && cur === m.g) e.textContent = said(m.g); return }
     if (pid === vip) {
       if (m.t === 'next' && pending?.next) pending.next(m.a);
       if (m.t === 'peek' && !game && byId(m.g)) { feature(byId(m.g), true); sfx.tick() }
-      if (m.t === 'pick' && !game) { const can = shuffle(GAMES.filter(g => g.best && online().length >= g.min)); list = []; if (m.g === 'night') return startNight(); if (m.g === 'any') play(can[0]?.id); else if (m.g === 'mix') { const seen = new Set(); list = can.filter(g => !seen.has(g.kind) && seen.add(g.kind)).slice(0, 3).map(g => g.id); play(list.shift()) } else play(m.g) }
+      if (m.t === 'pick' && !game) { const can = pool(online().length); list = []; if (m.g === 'night') return startNight(); if (m.g === 'any') play(can[0]?.id); else if (m.g === 'mix') { const seen = new Set(); list = can.filter(g => !seen.has(g.kind) && seen.add(g.kind)).slice(0, 3).map(g => g.id); play(list.shift()) } else play(m.g) }
       if (m.t === 'vip') command(m.c, m.a);
     }
   }
@@ -224,7 +225,7 @@ async function showdown() {
     const ps = online(), last = !one && N.i === N.n - 1; setSky('blue');
     if (!one && !N.i) await card('Christmas Showdown', `${N.n} games. One champion`, 'Five games. You vote for every one of them. The last one counts double, so nobody is safe.');
     if (!one && N.i >= N.n) { await crown(ps); throw QUIT }
-    const can = shuffle(GAMES.filter(x => x.best && ps.length >= x.min && !N.done.has(x.id) && x.id !== 'board')), pick3 = []; for (const x of can) if (pick3.length < 3 && !pick3.some(y => y.kind === x.kind)) pick3.push(x); for (const x of can) if (pick3.length < 3 && !pick3.includes(x)) pick3.push(x);
+    const can = pool(ps.length).filter(x => !N.done.has(x.id) && x.id !== 'board'), pick3 = []; for (const x of can) if (pick3.length < 3 && !pick3.some(y => y.kind === x.kind)) pick3.push(x); for (const x of can) if (pick3.length < 3 && !pick3.includes(x)) pick3.push(x);
     const L = N.last && P.get(N.last.pid)?.on && ps.length > 2 ? N.last : null, got = new Map(); const draw = win => { document.querySelectorAll('.pz').forEach((e, i) => { e.classList.toggle('won', win === i); e.classList.toggle('lost', win !== undefined && win !== i); e.querySelector('.who3').innerHTML = [...got].filter(([, v]) => v === i).map(([p]) => mug(p) + (p === L ? mug(p) : '')).join('') }); mugs() };
     show(`<div class="mid pzs"><p class="fz">${one ? 'What are we playing?' : last ? 'Last game. Double cup points' : `Game ${N.i + 1} of ${N.n}`}</p><h1>${L ? `${esc(L.name)} came last and gets two votes` : 'Vote on your phone'}</h1><div class="pzr">${pick3.map(x => `<div class="pz" style="--c:${x.c};--k:${x.k}"><canvas width="480" height="300"></canvas><b>${x.name}</b><span>${x.tag}</span><div class="who3"></div></div>`).join('')}</div></div>`);
     document.querySelectorAll('.pz>canvas').forEach((e, i) => { const c = e.getContext('2d'); c.translate(240, 156); c.scale(2.1, 2.1); ICON[pick3[i].id](c) }); bg(last ? 'Last one. Double points. Choose wisely.' : L ? `${L.name} came last. So ${L.name} gets two votes.` : 'What are we playing? You decide.');
@@ -246,8 +247,8 @@ async function finale(ps, awards) {
   const w = r.filter(x => x.place === 1); if (!low) { sfx.win(); party() } tell(ps, p => !low && w.some(x => x.p === p) ? 'You won!' : 'Good game');
   await say(low ? quip('zero') : w.length > 1 ? quip('ties') : quip('win', w[0].p.name));
   const b = boss();
-  show(`<div class="end"><div class="board ${r.length > 7 ? 'tight' : ''}">${r.map(x => `<div style="--c:${x.p.color};--k:${x.p.ink}"><span class="d">${x.place}</span><span>${esc(x.p.name)}</span><span>${x.n}</span><em>+${x.cup} cup</em></div>`).join('')}</div>${awards.length ? `<div class="aw">${awards.slice(0, 4).map(a => `<div>${mug(a[0], 'mid2')}<span><b>${esc(a[1])}</b>${esc(a[0].name)}</span></div>`).join('')}</div>` : ''}</div><p class="sub">${night ? night.i >= night.n ? 'That was the last one' : 'Next vote coming up' : b ? `${esc(b.name)}, what's next? Check your phone.` : 'Press space on the computer for the next game.'}</p>`);
-  const got = await ask(ps, p => { const x = r.find(y => y.p === p); return { v: 'next', title: x.place === 1 && !low ? 'You won!' : `You came ${['', '1st', '2nd', '3rd'][x.place] || x.place + 'th'}`, msg: `${x.n} points, +${x.cup} for the cup.`, btn: p !== b ? [] : night ? [['menu', night.i >= night.n ? 'Crown the champion' : 'Next vote'], ['stop', 'Stop the showdown']] : list.length ? [['menu', `Next: ${GAMES.find(g => g.id === list[0]).name}`], ['stop', 'Stop here']] : [['again', 'Play it again'], ['vote', 'Let everyone vote'], ['menu', 'Pick another game']] } }, night ? 11 : list.length ? 25 : 120, { next: true, tune: 'lobby', nag: false });
+  show(`<div class="end"><div class="board ${r.length > 7 ? 'tight' : ''}">${r.map(x => `<div style="--c:${x.p.color};--k:${x.p.ink}"><span class="d">${x.place}</span><span>${esc(x.p.name)}</span><span>${x.n}</span><em>+${x.cup} cup</em></div>`).join('')}</div>${awards.length ? `<div class="aw">${awards.slice(0, 4).map(a => `<div>${mug(a[0], 'mid2')}<span><b>${esc(a[1])}</b>${esc(a[0].name)}</span></div>`).join('')}</div>` : ''}</div><p class="sub">${night ? night.i >= night.n ? 'That was the last one' : 'Next vote coming up' : b ? `${esc(b.name)}, what's next? Check your phone.` : 'Press space on the computer for the next game.'} <span class="rt">${said(cur)}</span></p>`);
+  const got = await ask(ps, p => { const x = r.find(y => y.p === p); return { v: 'next', rate: cur, had: RATE[cur]?.[p.pid]?.v || 0, title: x.place === 1 && !low ? 'You won!' : `You came ${['', '1st', '2nd', '3rd'][x.place] || x.place + 'th'}`, msg: `${x.n} points, +${x.cup} for the cup.`, btn: p !== b ? [] : night ? [['menu', night.i >= night.n ? 'Crown the champion' : 'Next vote'], ['stop', 'Stop the showdown']] : list.length ? [['menu', `Next: ${GAMES.find(g => g.id === list[0]).name}`], ['stop', 'Stop here']] : [['again', 'Play it again'], ['vote', 'Let everyone vote'], ['menu', 'Pick another game']] } }, night ? 11 : list.length ? 25 : 120, { next: true, tune: 'lobby', nag: false });
   if (got.next === 'again') again = 1; if (got.next === 'stop') { list = []; night = null } if (got.next === 'vote') poll = 1;
 }
 
@@ -267,10 +268,14 @@ addEventListener('click', e => { if (!e.target.closest('#tm')) $('#tm').hidden =
 const ORDER = KINDS.flatMap(k => GAMES.filter(g => g.kind === k[0])), KN = Object.fromEntries(KINDS), byId = id => GAMES.find(g => g.id === id);
 const INFO = () => ({ t: 'games', list: ORDER.map(g => ({ id: g.id, kind: KN[g.kind], name: g.name, tag: g.tag, how: g.how, min: g.min, c: g.c, k: g.k, nu: g.nu, mins: g.mins, best: g.best })) });
 const played = new Set((() => { try { return JSON.parse(localStorage.getItem('bx-played')) || [] } catch { return [] } })());
+// What people thought of each game, by phone. Loved games come up more, duds stop being picked, and unplayed ones get a turn.
+const RATE = (() => { try { return JSON.parse(localStorage.getItem('bx-rate')) || {} } catch { return {} } })(), score = id => Object.values(RATE[id] || {}).reduce((s, r) => s + r.v, 0), fans = id => Object.values(RATE[id] || {}).filter(r => r.v > 0).map(r => r.n), dud = id => score(id) < 0;
+const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1), said = id => { const f = fans(id), n = Object.keys(RATE[id] || {}).length; return n ? f.length ? `Loved by ${f.length === n && n > 2 ? 'everyone' : and(f)}` : 'Nobody liked that one. It will not come up again.' : '' };
+const pool = n => GAMES.filter(g => g.best && n >= g.min && !dud(g.id) && g.id !== cur).map(g => [Math.random() ** (1 / (score(g.id) > 0 ? 2.5 + score(g.id) * .5 : played.has(g.id) ? .6 : 1.6)), g]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
 const votes = () => { const v = {}; for (const p of online()) if (p.vote) (v[p.vote] ||= []).push(p); return v };
 function lobbyViews() {
   const n = online().length, v = votes(), w = Object.fromEntries(Object.entries(v).map(([k, a]) => [k, a.map(p => ({ n: p.name, c: p.color, k: p.ink }))]));
-  for (const p of online()) { if (!p.info) { p.info = 1; net.send(p.pid, INFO()) } view(p, { v: 'menu', boss: p.pid === vip, bossName: boss()?.name || HOST, n, votes: w, mine: p.vote || '', played: [...played] }) } remotes();
+  for (const p of online()) { if (!p.info) { p.info = 1; net.send(p.pid, INFO()) } view(p, { v: 'menu', boss: p.pid === vip, bossName: boss()?.name || HOST, n, votes: w, mine: p.vote || '', played: [...played], loved: GAMES.filter(g => score(g.id) > 0).sort((a, b) => score(b.id) - score(a.id)).map(g => g.id), duds: GAMES.filter(g => dud(g.id)).map(g => g.id) }) } remotes();
 }
 // the big featured game: follows whoever is hosting, otherwise strolls through the lot
 const GOOD = ORDER.filter(g => g.best); let feat = GOOD[Math.random() * GOOD.length | 0], held = 0;
@@ -283,11 +288,11 @@ function feature(g, hold) {
 }
 function badge() {
   if (!$('.hero')) return; const n = online().length, v = votes(), el = $('.reel').querySelector(`[data-g=${feat.id}]`); $('.reel').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === el); b.classList.toggle('low', n < byId(b.dataset.g).min); b.querySelector('.vt').innerHTML = (v[b.dataset.g] || []).map(p => mug(p)).join('') }); if (el) { const r = $('.reel'); r.scrollTo({ left: el.offsetLeft - r.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' }) }
-  $('.hk span').textContent = `${feat.min === 1 ? 'Any number of players' : feat.min + ' or more players'}, about ${feat.mins} min`; { const a = $('.act .p'); a.disabled = n < feat.min; a.textContent = n < feat.min ? `Needs ${feat.min - n} more` : 'Play this' } const w = v[feat.id] || []; $('.hv').innerHTML = w.length ? `${w.map(tag).join('')} want${w.length === 1 ? 's' : ''} this` : n < feat.min ? `Needs ${feat.min - n} more ${feat.min - n === 1 ? 'person' : 'people'}` : ''; mugs(); const top = $('.wanted'), s = Object.entries(v).sort((a, b) => b[1].length - a[1].length).slice(0, 3); top.innerHTML = s.length ? `<h3>Wanted next</h3>${s.map(([k, a]) => `<div><b>${byId(k).name}</b><span>${a.map(p => mug(p)).join('')}</span></div>`).join('')}` : `<h3>Cup</h3>${[...P.values()].filter(p => p.cup).sort((a, b) => b.cup - a.cup).slice(0, 4).map(p => `<div><b>${esc(p.name)}</b><span>${p.cup}</span></div>`).join('')}`; if (!s.length && ![...P.values()].some(p => p.cup)) top.innerHTML = ''; mugs();
+  $('.hk span').textContent = `${feat.min === 1 ? 'Any number of players' : feat.min + ' or more players'}, about ${feat.mins} min${fans(feat.id).length ? `. Loved by ${esc(and(fans(feat.id)))}` : ''}`; { const a = $('.act .p'); a.disabled = n < feat.min; a.textContent = n < feat.min ? `Needs ${feat.min - n} more` : 'Play this' } const w = v[feat.id] || []; $('.hv').innerHTML = w.length ? `${w.map(tag).join('')} want${w.length === 1 ? 's' : ''} this` : n < feat.min ? `Needs ${feat.min - n} more ${feat.min - n === 1 ? 'person' : 'people'}` : ''; mugs(); const top = $('.wanted'), s = Object.entries(v).sort((a, b) => b[1].length - a[1].length).slice(0, 3); top.innerHTML = s.length ? `<h3>Wanted next</h3>${s.map(([k, a]) => `<div><b>${byId(k).name}</b><span>${a.map(p => mug(p)).join('')}</span></div>`).join('')}` : `<h3>Cup</h3>${[...P.values()].filter(p => p.cup).sort((a, b) => b.cup - a.cup).slice(0, 4).map(p => `<div><b>${esc(p.name)}</b><span>${p.cup}</span></div>`).join('')}`; if (!s.length && ![...P.values()].some(p => p.cup)) top.innerHTML = ''; mugs();
 }
 const cards = badge;
-setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(GOOD[(GOOD.indexOf(feat) + 3 + (Math.random() * 7 | 0)) % GOOD.length]) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=25';
+setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(pool(Math.max(4, online().length)).find(g => g !== feat)) }, 7000);
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=26';
 /** Every game at once, with the number in the middle. Shown on opening, and again whenever the room has been idle for a bit. */
 let wallAt = Date.now(); function wall(ms = 6500) {
   if (game || stage.dataset.s !== 'lobby' || $('.wall')) return; wallAt = Date.now(); const W = document.createElement('div'), n = GAMES.length, cols = 12; W.className = 'wall'; const L = shuffle(GAMES); W.innerHTML = `<div class="wg">${L.map((g, i) => `<i style="--c:${g.c};--d:${(Math.hypot(i % cols - 5.5, (i / cols | 0) - 2.5) * 70 | 0)}ms"><canvas width="200" height="136"></canvas></i>`).join('')}</div><div class="wn"><b>0</b><span>games</span></div>`; stage.append(W);
