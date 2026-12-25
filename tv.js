@@ -1,8 +1,8 @@
-import { hostNet, LOCAL } from './net.js?v=14';
-import { ICON, HATS, face } from './art.js?v=14';
-import { scene, lights } from './scene.js?v=14';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=14';
-import { GAMES, KINDS } from './list.js?v=14';
+import { hostNet, LOCAL } from './net.js?v=15';
+import { ICON, HATS, face } from './art.js?v=15';
+import { scene, lights } from './scene.js?v=15';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=15';
+import { GAMES, KINDS } from './list.js?v=15';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -248,19 +248,19 @@ function lobbyViews() {
 // the big featured game: follows whoever is hosting, otherwise strolls through the lot
 const GOOD = ORDER.filter(g => g.best); let feat = GOOD[Math.random() * GOOD.length | 0], held = 0;
 function feature(g, hold) {
-  if (!g || game || stage.dataset.s !== 'lobby') return; if (hold) held = Date.now(); const same = feat === g && $('.hero h1')?.textContent === g.name; feat = g; if (same) return badge(); setSky(g.sky);
-  const h = $('.hero'); h.innerHTML = `<canvas width="900" height="700"></canvas><div class="ht"><p class="hk">${KN[g.kind]}<span></span></p><h1>${g.name}</h1><p>${g.how}</p><div class="hv"></div></div>`; h.classList.remove('in'); void h.offsetWidth; h.classList.add('in');
-  const c = h.querySelector('canvas').getContext('2d'); c.translate(450, 370); c.scale(4.6, 4.6); c.save(); c.fillStyle = g.c; c.beginPath(); c.ellipse(0, 2, 88, 70, 0, 0, 7); c.fill(); c.globalAlpha = .16; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-14, -16, 62, 44, -.3, 0, 7); c.fill(); c.restore(); ICON[g.id](c);
+  if (!g || game || stage.dataset.s !== 'lobby') return; if (hold) held = Date.now(); const same = feat === g && $('.hero h1')?.textContent === g.name; feat = g; if (same) return badge(); setSky('blue');
+  const h = $('.hero'); h.innerHTML = `<canvas width="900" height="700"></canvas><div class="ht"><p class="hk"><span></span></p><h1>${g.name}</h1><p>${g.how}</p><div class="hv"></div><div class="act"><button class="p">Play this</button><button>Start a Showdown</button></div></div>`; { const [a, b] = h.querySelectorAll('.act button'); a.onclick = () => play(feat.id); b.onclick = startNight } h.classList.remove('in'); void h.offsetWidth; h.classList.add('in');
+  const c = h.querySelector('canvas').getContext('2d'); c.translate(450, 370); c.scale(4.6, 4.6); c.save(); c.fillStyle = g.c; c.beginPath(); c.ellipse(0, 2, 88, 70, 0, 0, 7); c.fill(); c.globalAlpha = .16; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-14, -16, 0, 0, 0, 0, 7); c.restore(); ICON[g.id](c);
   const L = ORDER.filter(x => x.kind === g.kind), r = $('.reel'); if (r.dataset.k !== g.kind) { r.dataset.k = g.kind; r.innerHTML = L.map(x => `<button data-g="${x.id}" style="--c:${x.c};--k:${x.k}"><canvas width="220" height="150"></canvas><b>${x.name}</b><span class="vt"></span></button>`).join(''); r.querySelectorAll('button').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.translate(110, 78); c.scale(1.12, 1.12); ICON[b.dataset.g](c); b.onclick = () => feat.id === b.dataset.g ? play(feat.id) : feature(byId(b.dataset.g), true) }) }
-  $('.kinds').innerHTML = KINDS.map(k => `<button data-k="${k[0]}" class="${k[0] === g.kind ? 'on' : ''}">${k[1]}</button>`).join(''); { const b = document.createElement('button'); b.className = 'sd'; b.textContent = 'Start a Showdown'; $('.kinds').append(b); b.dataset.k = feat.kind; b.onmouseup = startNight } $('.kinds').querySelectorAll('button:not(.sd)').forEach(b => b.onclick = () => feature(ORDER.find(x => x.kind === b.dataset.k), true)); badge();
+  $('.kinds').innerHTML = KINDS.map(k => `<button data-k="${k[0]}" class="${k[0] === g.kind ? 'on' : ''}">${k[1]}</button>`).join(''); $('.kinds').querySelectorAll('button:not(.sd)').forEach(b => b.onclick = () => feature(ORDER.find(x => x.kind === b.dataset.k), true)); badge();
 }
 function badge() {
   if (!$('.hero')) return; const n = online().length, v = votes(), el = $('.reel').querySelector(`[data-g=${feat.id}]`); $('.reel').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === el); b.classList.toggle('low', n < byId(b.dataset.g).min); b.querySelector('.vt').innerHTML = (v[b.dataset.g] || []).map(p => mug(p)).join('') }); if (el) { const r = $('.reel'); r.scrollTo({ left: el.offsetLeft - r.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' }) }
-  $('.hk span').textContent = `${feat.min === 1 ? 'Any number of players' : feat.min + ' or more players'}, about ${feat.mins} min`; const w = v[feat.id] || []; $('.hv').innerHTML = w.length ? `${w.map(tag).join('')} want${w.length === 1 ? 's' : ''} this` : n < feat.min ? `Needs ${feat.min - n} more ${feat.min - n === 1 ? 'person' : 'people'}` : ''; mugs(); const top = $('.wanted'), s = Object.entries(v).sort((a, b) => b[1].length - a[1].length).slice(0, 3); top.innerHTML = s.length ? `<h3>Wanted next</h3>${s.map(([k, a]) => `<div><b>${byId(k).name}</b><span>${a.map(p => mug(p)).join('')}</span></div>`).join('')}` : `<h3>Cup</h3>${[...P.values()].filter(p => p.cup).sort((a, b) => b.cup - a.cup).slice(0, 4).map(p => `<div><b>${esc(p.name)}</b><span>${p.cup}</span></div>`).join('') || '<p>First win takes the lead</p>'}`; mugs();
+  $('.hk span').textContent = `${feat.min === 1 ? 'Any number of players' : feat.min + ' or more players'}, about ${feat.mins} min`; { const a = $('.act .p'); a.disabled = n < feat.min; a.textContent = n < feat.min ? `Needs ${feat.min - n} more` : 'Play this' } const w = v[feat.id] || []; $('.hv').innerHTML = w.length ? `${w.map(tag).join('')} want${w.length === 1 ? 's' : ''} this` : n < feat.min ? `Needs ${feat.min - n} more ${feat.min - n === 1 ? 'person' : 'people'}` : ''; mugs(); const top = $('.wanted'), s = Object.entries(v).sort((a, b) => b[1].length - a[1].length).slice(0, 3); top.innerHTML = s.length ? `<h3>Wanted next</h3>${s.map(([k, a]) => `<div><b>${byId(k).name}</b><span>${a.map(p => mug(p)).join('')}</span></div>`).join('')}` : `<h3>Cup</h3>${[...P.values()].filter(p => p.cup).sort((a, b) => b.cup - a.cup).slice(0, 4).map(p => `<div><b>${esc(p.name)}</b><span>${p.cup}</span></div>`).join('')}`; if (!s.length && ![...P.values()].some(p => p.cup)) top.innerHTML = ''; mugs();
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(GOOD[(GOOD.indexOf(feat) + 3 + (Math.random() * 7 | 0)) % GOOD.length]) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=14';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=15';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();
@@ -275,6 +275,7 @@ const labels = () => { $('#bvoice').textContent = opt.voice ? 'Voice on' : 'Voic
 { const b = $('#breset'); let t; b.onclick = () => { if (b.dataset.ok) { clearTimeout(t); delete b.dataset.ok; b.textContent = 'Reset game'; return command('reset') } b.dataset.ok = 1; b.textContent = 'Click again to reset'; t = setTimeout(() => { delete b.dataset.ok; b.textContent = 'Reset game' }, 4000) } }
 // only one TV page can run a room: the newest one wins
 try { const bc = new BroadcastChannel('bx-tv'); bc.onmessage = e => { if (e.data === code) location.replace('moved.html') }; bc.postMessage(code) } catch {}
+$('#bset').onclick = () => $('#nav').classList.toggle('open'); addEventListener('click', e => { if (!e.target.closest('#nav')) $('#nav').classList.remove('open') });
 $('#bskip').onclick = skip; $('#bquit').onclick = quit; $('#bpause').onclick = pause; $('#bfull').onclick = full; $('#bvoice').onclick = () => command('voice'); $('#bmusic').onclick = () => command('music'); $('#bnext').onclick = skipSong; $('#lights').innerHTML = lights(26, 4); setSky('dusk');
 document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => b.blur()));
 addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && game) { e.preventDefault(); skip() } if (e.key === 'f') full(); if (!game && feat && /^Arrow|Enter/.test(e.key)) { const i = ORDER.indexOf(feat), s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) feature(ORDER[(i + s + ORDER.length) % ORDER.length], true); else if (e.key === 'Enter') play(feat.id); else { const k = KINDS.findIndex(x => x[0] === feat.kind) + (e.key === 'ArrowDown' ? 1 : -1); feature(ORDER.find(x => x.kind === KINDS[(k + KINDS.length) % KINDS.length][0]), true) } } if (e.key === 'p') pause() });

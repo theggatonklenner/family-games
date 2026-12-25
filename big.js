@@ -1,9 +1,9 @@
 // The headliners: four full-length games. Each has a reason to play one more round.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=14';
-import { baz, hush } from './baz.js?v=14';
-import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=14';
-import { label, pops, guy } from './games.js?v=14';
-import { TRIVIA } from './content.js?v=14';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=15';
+import { baz, hush } from './baz.js?v=15';
+import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=15';
+import { label, pops, guy } from './games.js?v=15';
+import { TRIVIA } from './content.js?v=15';
 
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pad = (ps, btns, msg) => ps.forEach(p => { p.in = {}; view(p, { v: 'plat', btns, msg }) });
@@ -91,7 +91,7 @@ async function arena(ps, { stage = pick(STAGES), tw = null, hearts = 3, rise = 2
 }
 async function rise(ps) {
   const WIN = opt.short ? 2 : 3, MAX = opt.short ? 5 : 9, n = ps.length; ps.forEach(p => { p.up = {}; p.stars = p.hits = p.kos = 0 }); const st = shuffle(STAGES);
-  const ladder = (foot = '', busy = () => '') => show(`<div class="mid"><h2 class="vs">First to ${WIN} belts wins</h2><div class="belts">${ps.map(p => `<div style="--c:${p.color};--k:${p.ink}">${tag(p)}<span class="stars">${Array.from({ length: WIN }, (_, i) => `<i class="${i < p.stars ? 'on' : ''}"></i>`).join('')}</span><span class="ups">${Object.entries(p.up).map(([k, v]) => `<em>${upName(k)}${v > 1 ? ` x${v}` : ''}</em>`).join('') || '<small>No upgrades yet</small>'}</span><b>${busy(p)}</b></div>`).join('')}</div><p class="sub">${foot}</p></div>`);
+  const ladder = (foot = '', busy = () => '') => show(`<div class="mid"><h2 class="vs">First to ${WIN} belts wins</h2><div class="bl2">${ps.map(p => `<div style="--c:${p.color};--k:${p.ink}">${tag(p)}<span class="stars">${Array.from({ length: WIN }, (_, i) => `<i class="${i < p.stars ? 'on' : ''}"></i>`).join('')}</span><span class="ups">${Object.entries(p.up).map(([k, v]) => `<em>${upName(k)}${v > 1 ? ` x${v}` : ''}</em>`).join('') || '<small>No upgrades yet</small>'}</span><b>${busy(p)}</b></div>`).join('')}</div><p class="sub">${foot}</p></div>`);
   await card('Black Belt Brawl', `First to ${WIN} belts`, 'Win a round, get a belt. Lose, and you get to pick something unfair. So losing is brilliant. Do not tell the winner.');
   for (let r = 0; r < MAX; r++) {
     const tw = r ? pick(TWISTS) : null; await card(tw ? tw[0] : r ? st[r % 5][0] : 'Round 1', tw ? st[r % 5][0] : r ? '' : 'Hold kick, then let go for a big one'); const w = await arena(ps, { stage: st[r % 5], tw, rep: ps.some(p => p.stars === WIN - 1) }); if (w) { w.stars++; w.pts += 400 } ladder(w ? `${esc(w.name)} takes a belt.` : 'Nobody gets a belt.'); if (w && w.stars >= WIN) { await say(`${w.name} is the grand master. Everyone bow. Lower.`); break } if (r === MAX - 1) break; await sleep(1500);
