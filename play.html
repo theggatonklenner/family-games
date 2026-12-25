@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0b1626"><link rel="manifest" href="play.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backyard"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Backyard Christmas</title>
-<link rel="stylesheet" href="base.css?v=23">
+<link rel="stylesheet" href="base.css?v=24">
 <style>
 *{touch-action:pan-x pan-y}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -129,6 +129,7 @@ header{margin:0;border-radius:0;background:#0b1626;color:#fff;padding:12px 16px;
 #hb{position:relative;z-index:8}.cf{display:grid;grid-template-columns:1fr auto;gap:8px}.cf input{background:var(--raise);color:#fff;letter-spacing:.12em;text-transform:uppercase;padding:12px 16px}.cf button{background:var(--sun);color:var(--ink);border-radius:16px;font-weight:700;font-size:17px;padding:0 20px}
 .gf svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#gp{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:20px;color:var(--soft);pointer-events:none;font-variant-numeric:tabular-nums}
 body[data-v=head] header,body[data-v=head] #hb{display:none!important}body[data-v=head]{background:#ffcf33}.hw{flex:1;display:grid;place-items:center;text-align:center;color:#07323b}.hw b{font-family:Shrikhand;font-weight:400;line-height:1.02;overflow-wrap:break-word;max-width:100%}
+.lv{border-radius:16px;touch-action:none;display:block}.lk{border-radius:16px;background:var(--raise);color:#fff;font-weight:700;font-size:18px;padding:14px 16px;display:grid;gap:10px;opacity:.65}.lk.on{opacity:1;box-shadow:inset 0 0 0 3px #fff}.lk.no{background:#e13f28}.lk i{display:block;height:8px;border-radius:4px;background:#ffffff22;overflow:hidden}.lk u{display:block;height:100%;background:#7cc46a;transform-origin:left}.lk.hot u{background:#ff5a3c}
 .aw1{font:44px/1.05 Shrikhand;text-align:center;background:#fffdf7;color:#07323b;border-radius:24px;padding:32px 16px}.ab{border-radius:24px;background:var(--raise);color:#fff;font:32px Shrikhand}.ab.y{background:#3f9b46}.ab.on{filter:brightness(1.3)}
 #pz{position:fixed;inset:0;z-index:7;background:#0b1626;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}#pz canvas{width:200px;height:200px;background:none}#pz h1{font-size:52px}#pz p{color:var(--soft);font-size:18px;font-weight:500;margin-bottom:12px}
 #lost{inset:0;background:#0b1626f5;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 24px calc(24px + env(safe-area-inset-bottom));font-weight:500}#lost canvas{width:180px;height:180px;background:none}#lost p{color:var(--soft);font-size:17px;max-width:300px;margin-bottom:12px}#lost .q{background:var(--raise);color:#fff}
@@ -145,9 +146,9 @@ body[data-v=head] header,body[data-v=head] #hb{display:none!important}body[data-
 <div id="sheet" hidden></div><div id="toast" hidden></div><div id="det" hidden></div><div id="flash"></div><div id="pf" hidden></div><div id="pz" hidden></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,LOCAL,VER} from './net.js?v=23';
-import {scene,lights} from './scene.js?v=23';
-import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=23';
+import {joinNet,LOCAL,VER} from './net.js?v=24';
+import {scene,lights} from './scene.js?v=24';
+import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=24';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -342,6 +343,13 @@ const V={
     p.onpointerup=()=>{if(!o)return;o=null;if(Math.hypot(...a)>.06){inp({ax:+a[0].toFixed(3),ay:+a[1].toFixed(3),b:1});navigator.vibrate?.(20)}a=[0,0];sent='';put()};p.onpointercancel=()=>{o=null;a=[0,0];put()};
     const iv=setInterval(()=>{const j=a.map(x=>x.toFixed(2)).join();if(j!==sent&&(o||sent)){sent=j;if(o)inp({ax:+a[0].toFixed(3),ay:+a[1].toFixed(3)})}},45);cleanup=()=>clearInterval(iv)},
   head(v){m.innerHTML=`<div class="hw"><b>${esc(v.w)}</b></div>`;const b=$('.hw b'),L=Math.max(...v.w.split(' ').map(x=>x.length));b.style.fontSize=Math.min(150,innerWidth*1.42/Math.max(4,L))+'px'},
+  lvl(v){m.innerHTML=`<p style="text-align:center">Draw ground to run on, and lava for the others.</p><canvas class="board lv"></canvas><div class="two" id="lt"><button class="lk on" data-k="0">Ground<i><u></u></i></button><button class="lk hot" data-k="1">Lava<i><u></u></i></button></div><div class="tools"><button class="t" id="un">Undo</button><button class="t" id="cl">Clear</button><button class="go" style="padding:12px">Done</button></div>`;
+    const c=$('.lv'),x=c.getContext('2d'),W=m.clientWidth;c.style.width=W+'px';c.style.height=W*.5625+'px';c.width=960;c.height=540;let st=[],cur=null,k=0,ls=0;const max=[v.ink,v.hot],len=l=>{let n=0;for(let i=2;i<l.p.length;i+=2)n+=Math.hypot(l.p[i]-l.p[i-2],l.p[i+1]-l.p[i-1]);return n},used=q=>st.filter(l=>l.c===q).reduce((n,l)=>n+len(l),0);
+    const all=()=>{x.setTransform(1,0,0,1,0,0);x.scale(.5,.5);x.fillStyle='#24406b';x.fillRect(0,0,1920,1080);x.fillStyle='#1b7f9e';x.fillRect(0,1005,1920,80);if(k){x.fillStyle='#07182b88';x.fillRect(0,0,350,1080);x.fillRect(1570,0,350,1080)}x.fillStyle='#4fae4a';x.fillRect(0,v.s[1],v.s[0],1080);x.fillRect(v.f[0],v.f[1],400,1080);x.fillStyle='#fff';x.font='700 58px Figtree';x.textAlign='center';x.fillText('Start',v.s[0]/2,v.s[1]+90);x.fillText('Barbie',v.f[0]+130,v.f[1]+90);x.lineCap=x.lineJoin='round';for(const l of st){x.strokeStyle=l.c?'#ff5a3c':v.c;x.lineWidth=l.c?30:24;x.beginPath();for(let i=0;i<l.p.length;i+=2)x[i?'lineTo':'moveTo'](l.p[i],l.p[i+1]);if(l.p.length===2)x.lineTo(l.p[0]+.1,l.p[1]);x.stroke()}m.querySelectorAll('.lk').forEach((b,i)=>{b.classList.toggle('on',i===k);b.querySelector('u').style.transform=`scaleX(${Math.max(0,1-used(i)/max[i])})`})};all();
+    const pt=e=>{const r=c.getBoundingClientRect();return[Math.max(0,Math.min(1920,Math.round((e.clientX-r.left)/r.width*1920))),Math.max(130,Math.min(1010,Math.round((e.clientY-r.top)/r.height*1080)))]},send=()=>net.send({t:'draft',a:st,q:v.q});
+    c.onpointerdown=e=>{if(cur)return;if(used(k)>=max[k]-5){navigator.vibrate?.(60);const b=m.querySelectorAll('.lk')[k];b.classList.add('no');setTimeout(()=>b.classList.remove('no'),300);return}c.setPointerCapture(e.pointerId);cur={c:k,p:pt(e)};st.push(cur);all()};
+    c.onpointermove=e=>{if(!cur)return;const[a,b]=pt(e),n=cur.p.length,d=Math.hypot(a-cur.p[n-2],b-cur.p[n-1]);if(d<12)return;if(used(k)+d>max[k]){cur=null;navigator.vibrate?.(40);send();return}cur.p.push(a,b);all();if(Date.now()-ls>250){ls=Date.now();send()}};
+    c.onpointerup=c.onpointercancel=()=>{if(cur){cur=null;send()}};m.querySelectorAll('.lk').forEach((b,i)=>b.onclick=()=>{k=i;all()});$('#un').onclick=()=>{st.pop();all();send()};$('#cl').onclick=()=>{st=[];all();send()};$('.go').onclick=()=>ans(st,v.q)},
   act(v){m.innerHTML=`<p style="text-align:center">Act this out for ${esc(v.n)}. Do not say it.</p><div class="aw1">${esc(v.w)}</div><div class="two" style="flex:1"><button class="ab" data-a="n">Skip</button><button class="ab y" data-a="y">Got it</button></div>`;m.querySelectorAll('.ab').forEach(b=>b.onclick=()=>{navigator.vibrate?.(20);b.classList.add('on');setTimeout(()=>b.classList.remove('on'),200);net.send({t:'like',a:b.dataset.a})})},
   bet(v){m.innerHTML=`<h2>${esc(v.title||"You're out. Who wins?")}</h2><p>${esc(v.sub||'Pick right and you still score.')}</p><div class="four">${v.opts.map((o,i)=>`<button class="opt" data-w="${i}" style="--c:${esc(o.c)};--k:${esc(o.k)}">${esc(o.n)}</button>`).join('')}</div>`;m.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{m.querySelectorAll('[data-w]').forEach(x=>x.style.opacity=x===b?1:.35);inp({mv:+b.dataset.w})})},
   kitchen(v){const like=a=>net.send({t:'like',a});let tm;const S={};v.ctl.forEach(k=>S[k.i]=k.v);

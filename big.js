@@ -1,9 +1,9 @@
 // The headliners: four full-length games. Each has a reason to play one more round.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=23';
-import { baz, hush } from './baz.js?v=23';
-import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=23';
-import { label, pops, guy } from './games.js?v=23';
-import { TRIVIA } from './content.js?v=23';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=24';
+import { baz, hush } from './baz.js?v=24';
+import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=24';
+import { label, pops, guy } from './games.js?v=24';
+import { TRIVIA } from './content.js?v=24';
 
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pad = (ps, btns, msg) => ps.forEach(p => { p.in = {}; view(p, { v: 'plat', btns, msg }) });
@@ -12,7 +12,7 @@ const go = (c, t) => { if (t < 1) label(c, 'Ready...', 960, 420, 110); else if (
 
 // ---------- running and jumping, shared ----------
 // s: x,y (feet) vx vy R(half width) H(height). o: run speed, jump speed, air jumps, gravity. W: solids {x,y,w,h,one,t}
-function body(p, s, dt, W, o, live = true) {
+export function body(p, s, dt, W, o, live = true) {
   const ix = live && p.on && Math.abs(p.in.sx || 0) > .2 ? clamp(p.in.sx * 1.25, -1, 1) : 0, down = live && (p.in.sy || 0) > .75;
   if (ix && !s.act) s.d = Math.sign(ix); const on = s.on; s.vx += (ix * o.v * (on?.t === 'sticky' ? .4 : 1) - s.vx) * Math.min(1, dt * (on ? on.t === 'ice' ? 1.3 : 15 : ix ? 7 : 2));
   s.co = on ? .1 : (s.co || 0) - dt; s.bu = live && p.in.j ? .13 : (s.bu || 0) - dt; p.in.j = 0; if (on) s.jl = o.jumps || 0;
@@ -26,7 +26,7 @@ function body(p, s, dt, W, o, live = true) {
   }
   if (s.on?.dx) s.x += s.on.dx; return ix;
 }
-const puff = () => { const l = []; return { add(x, y, n = 8, f = '#fff', v = 260) { for (let i = 0; i < n; i++) l.push({ x, y, vx: (Math.random() - .5) * v * 2, vy: -Math.random() * v, r: 5 + Math.random() * 11, f, t: 0 }) }, draw(c, dt = .016) { for (const o of l) { o.t += dt * 2; o.x += o.vx * dt; o.y += o.vy * dt; c.globalAlpha = Math.max(0, .85 - o.t); circ(c, o.x, o.y, o.r * (1 + o.t), o.f) } c.globalAlpha = 1; while (l[0]?.t > .85) l.shift() } } };
+export const puff = () => { const l = []; return { add(x, y, n = 8, f = '#fff', v = 260) { for (let i = 0; i < n; i++) l.push({ x, y, vx: (Math.random() - .5) * v * 2, vy: -Math.random() * v, r: 5 + Math.random() * 11, f, t: 0 }) }, draw(c, dt = .016) { for (const o of l) { o.t += dt * 2; o.x += o.vx * dt; o.y += o.vy * dt; c.globalAlpha = Math.max(0, .85 - o.t); circ(c, o.x, o.y, o.r * (1 + o.t), o.f) } c.globalAlpha = 1; while (l[0]?.t > .85) l.shift() } } };
 
 // ==================== 1. BLACK BELT BRAWL ====================
 const UPS = [
@@ -121,7 +121,7 @@ function itemArt(c, o, t = 0, run = 0) {
   if (o.k === 'magpie') { const X = x + 30 + (run ? Math.sin(t * 1.7 + o.ph) * 190 : 0), f = Math.sin(t * 20) * 18; if (!run) line(c, [[x - 160, y + 30], [x + 220, y + 30]], '#ffffff44', 4); at(c, X, y + 30, .8, 0, k => { poly(k, [[-6, 0], [-54, -18 - f], [-24, 14]], '#fff'); poly(k, [[6, 0], [54, -18 - f], [24, 14]], '#fff'); el(k, 0, 2, 20, 24, '#0b1626'); circ(k, -7, -6, 5, '#ff5a3c'); circ(k, 7, -6, 5, '#ff5a3c'); poly(k, [[-5, 4], [5, 4], [0, 22]], '#dfe9ea') }) }
   if (o.k === 'snag') { rr(c, x + 8, y + 26, 48, 34, 7, '#0b1626'); rr(c, x - 6, y + 12, 50, 26, 12, '#59626e'); circ(c, x + 40, y + 28, 17, '#59626e') } if (o.k === 'council') { rr(c, x, y, w, G * 2, 12, '#ffcf3355'); c.strokeStyle = '#ffcf33'; c.lineWidth = 6; c.setLineDash([18, 12]); c.strokeRect(x, y, w, G * 2); c.setLineDash([]); label(c, 'Council', x + w / 2, y + 68, 25, '#ffcf33') }
 }
-function yard(c, t) { const g = c.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, '#12305a'); g.addColorStop(.75, '#d9795a'); g.addColorStop(1, '#f0a868'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080); circ(c, 1500, 560, 120, '#ffd98a'); for (const [y, f, k] of [[720, '#6b3d5c', .006], [800, '#4b2c50', .009]]) { c.fillStyle = f; c.beginPath(); c.moveTo(0, 1080); for (let x = 0; x <= 1920; x += 48) c.lineTo(x, y + Math.sin(x * k + y) * 50 + Math.sin(x * k * 2.7) * 20); c.lineTo(1920, 1080); c.fill() } c.fillStyle = '#1b7f9e'; c.fillRect(0, 1005, 1920, 80); c.fillStyle = '#ffffff44'; for (let i = 0; i < 12; i++) c.fillRect(((i * 190 + t * 30) % 2100) - 90, 1012 + (i % 3) * 18, 90, 5); for (let i = 0; i < 3; i++) at(c, (400 + i * 560 + Math.sin(t * .5 + i) * 120), 1034, .42, 0, k => { rr(k, -90, -14, 180, 34, 16, '#3d7a33'); circ(k, -40, -22, 15, '#3d7a33'); circ(k, -40, -24, 7, '#fff'); circ(k, -38, -24, 4, '#0b1626') }) }
+export function yard(c, t) { const g = c.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, '#12305a'); g.addColorStop(.75, '#d9795a'); g.addColorStop(1, '#f0a868'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080); circ(c, 1500, 560, 120, '#ffd98a'); for (const [y, f, k] of [[720, '#6b3d5c', .006], [800, '#4b2c50', .009]]) { c.fillStyle = f; c.beginPath(); c.moveTo(0, 1080); for (let x = 0; x <= 1920; x += 48) c.lineTo(x, y + Math.sin(x * k + y) * 50 + Math.sin(x * k * 2.7) * 20); c.lineTo(1920, 1080); c.fill() } c.fillStyle = '#1b7f9e'; c.fillRect(0, 1005, 1920, 80); c.fillStyle = '#ffffff44'; for (let i = 0; i < 12; i++) c.fillRect(((i * 190 + t * 30) % 2100) - 90, 1012 + (i % 3) * 18, 90, 5); for (let i = 0; i < 3; i++) at(c, (400 + i * 560 + Math.sin(t * .5 + i) * 120), 1034, .42, 0, k => { rr(k, -90, -14, 180, 34, 16, '#3d7a33'); circ(k, -40, -22, 15, '#3d7a33'); circ(k, -40, -24, 7, '#fff'); circ(k, -38, -24, 4, '#0b1626') }) }
 async function dodgy(ps) {
   const L = pick(COURSES), R = opt.short ? 4 : 8, GOAL = 2000, items = [], base = [...L.b, [L.s[0], L.s[1], 4], [L.f[0], L.f[1], 4]].map(([x, y, w]) => ({ x: x * G, y: y * G, w: w * G, h: G, t: '' })), sx = L.s[0] * G, sy = L.s[1] * G, fx0 = L.f[0] * G, fy = L.f[1] * G; ps.forEach(p => { p.traps = p.home = 0 }); let clk = 0, stuckN = 0;
   const course = (c, t, run) => { yard(c, t); for (const b of base) { rr(c, b.x, b.y, b.w, G, 10, '#5a3a22'); rr(c, b.x, b.y, b.w, 20, 8, '#4fae4a') } label(c, 'Start', sx + 90, sy + 46, 26); at(c, fx0 + 150, fy - 40, .8, 0, k => { rr(k, -58, -20, 116, 26, 12, '#0b1626'); el(k, 0, -22, 58, 28, '#e13f28'); line(k, [[-36, 4], [-46, 50]], '#0b1626', 7); line(k, [[36, 4], [46, 50]], '#0b1626', 7) }); label(c, 'Barbie', fx0 + 130, fy + 46, 26, '#ffcf33'); for (const o of items) itemArt(c, o, t, run) };
