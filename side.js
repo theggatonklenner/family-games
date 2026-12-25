@@ -1,10 +1,10 @@
 // Timing, throwing and side-on games.
-import { bg, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=36';
-import { at, circ, el, rr, line, poly, face, INK, balloon } from './art.js?v=36';
-import { label, pops, guy } from './games.js?v=36';
-import { outlast, count, lawn } from './games2.js?v=36';
-import { puff } from './big.js?v=36';
-import { hud } from './yard.js?v=36';
+import { bg, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=37';
+import { at, circ, el, rr, line, poly, face, INK, balloon } from './art.js?v=37';
+import { label, pops, guy } from './games.js?v=37';
+import { outlast, count, lawn } from './games2.js?v=37';
+import { puff } from './big.js?v=37';
+import { hud } from './yard.js?v=37';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = n => Math.random() * n | 0, PL = [400, 280, 200, 140, 110, 90, 70, 60], give = (ps, v) => ps.forEach(p => { p.in = {}; view(p, { ...v }) });
 export const night = c => { const g = c.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, '#12305a'); g.addColorStop(1, '#d9795a'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080); circ(c, 1520, 300, 90, '#ffd98a') };
 /** R rounds of a points game: fn(x2, r) plays one. */

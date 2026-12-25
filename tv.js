@@ -1,8 +1,8 @@
-import { hostNet, LOCAL, VER, LITE, CRASHED, CRASHES, LOG, because } from './net.js?v=36';
-import { ICON, HATS, FACES, face } from './art.js?v=36';
-import { scene, lights } from './scene.js?v=36';
-import { sfx, music, setlist, skipSong, speak, hush, quip, chatting, opt, saveOpt } from './baz.js?v=36';
-import { GAMES, KINDS } from './list.js?v=36';
+import { hostNet, LOCAL, VER, LITE, CRASHED, CRASHES, LOG, because } from './net.js?v=37';
+import { ICON, HATS, FACES, face } from './art.js?v=37';
+import { scene, lights } from './scene.js?v=37';
+import { sfx, music, setlist, skipSong, speak, hush, quip, chatting, opt, saveOpt } from './baz.js?v=37';
+import { GAMES, KINDS } from './list.js?v=37';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -306,22 +306,25 @@ const GOOD = ORDER.filter(g => g.best); let feat = GOOD[Math.random() * GOOD.len
 function feature(g, hold) {
   if (!g || game || stage.dataset.s !== 'lobby') return; if (hold) { held = Date.now(); wall.bye?.() } const same = feat === g && $('.hero h1')?.textContent === g.name; feat = g; if (same) return badge(); setSky('blue');
   const h = $('.hero'); h.innerHTML = `<canvas width="560" height="400"></canvas><div class="ht"><h1>${g.name}</h1><p>${g.how}</p><div class="act"><button class="p">Play this</button><p class="hk"></p></div></div>`; h.querySelector('.act button').onclick = () => play(feat.id); h.classList.remove('in'); void h.offsetWidth; h.classList.add('in');
-  const c = h.querySelector('canvas').getContext('2d'); c.fillStyle = g.c; c.fillRect(0, 0, 560, 400); c.translate(280, 206); c.scale(2.65, 2.65); ICON[g.id](c);
+  fitHero(); const c = h.querySelector('canvas').getContext('2d'); c.fillStyle = g.c; c.fillRect(0, 0, 560, 400); c.translate(280, 206); c.scale(2.65, 2.65); ICON[g.id](c);
   // One page of the category at a time, so everything on screen can be read from the couch
   const kg = kof(g), L = ORDER.filter(x => fits(x) && kof(x) === kg), pg = L.indexOf(g) / PAGE | 0, pages = Math.ceil(L.length / PAGE), r = $('.wallg'), rk = kg + L.length + '|' + pg; if (r.dataset.k !== rk) { r.dataset.k = rk; r.innerHTML = L.slice(pg * PAGE, (pg + 1) * PAGE).map(x => `<button data-g="${x.id}"><canvas width="300" height="210"></canvas><b>${x.name}</b><span class="vt"></span></button>`).join(''); r.querySelectorAll('button').forEach(b => { const x = byId(b.dataset.g), c = b.querySelector('canvas').getContext('2d'); c.fillStyle = x.c; c.fillRect(0, 0, 300, 210); c.translate(150, 108); c.scale(1.4, 1.4); ICON[x.id](c); b.onclick = () => feat === x ? play(x.id) : feature(x, true) }) }
   $('.pgs').innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => `<button class="${i === pg ? 'on' : ''}" aria-label="Page ${i + 1}">${i + 1}</button>`).join('') : ''; $('.pgs').querySelectorAll('button').forEach((b, i) => b.onclick = () => feature(L[i * PAGE], true));
   $('.kinds').innerHTML = KS().map(k => `<button data-k="${k[0]}" class="${k[0] === kg ? 'on' : ''}">${k[1]}<i>${GAMES.filter(x => fits(x) && kof(x) === k[0]).length}</i></button>`).join(''); $('.kinds').querySelectorAll('button').forEach(b => b.onclick = () => feature(ORDER.find(x => fits(x) && kof(x) === b.dataset.k), true)); badge();
 }
 const PAGE = 12;
+// Long names and long rules shrink to fit instead of pushing into the pictures below
+function fitHero() { const t = $('.hero h1'), p = $('.hero .ht>p'); if (!t || !p) return; t.style.fontSize = p.style.fontSize = ''; for (let z = 3.8; t.scrollWidth > t.clientWidth && z > 2; z -= .2) t.style.fontSize = z + 'rem'; for (let z = 1.6; p.scrollHeight > p.clientHeight + 1 && z > 1.2; z -= .05) p.style.fontSize = z + 'rem' }
+addEventListener('resize', () => fitHero()); document.fonts?.ready.then(() => fitHero());
 function badge() {
   if (!$('.hero')) return; const n = online().length, v = votes(); $('.wallg').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.g === feat.id); b.classList.toggle('low', n < byId(b.dataset.g).min); b.querySelector('.vt').innerHTML = (v[b.dataset.g] || []).map(p => mug(p)).join('') });
-  const w = v[feat.id] || []; $('.hk').innerHTML = `${feat.min === 1 ? 'Any number of players' : feat.min + ' or more players'}, about ${feat.mins} min${w.length ? `. ${esc(and(w.map(p => p.name)))} want${w.length === 1 ? 's' : ''} this` : fans(feat.id).length ? `. Loved by ${esc(and(fans(feat.id)))}` : ''}`; { const a = $('.act .p'); a.disabled = n < feat.min; a.textContent = n < feat.min ? `Needs ${feat.min - n} more` : 'Play this' }
+  const w = v[feat.id] || []; $('.hk').innerHTML = `${feat.min === 1 ? 'Any number' : feat.min + '+ players'}, ${feat.mins} min${w.length ? `. ${esc(and(w.map(p => p.name)))} want${w.length === 1 ? 's' : ''} this` : fans(feat.id).length ? `. Loved by ${esc(and(fans(feat.id)))}` : ''}`; { const a = $('.act .p'); a.disabled = n < feat.min; a.textContent = n < feat.min ? `Needs ${feat.min - n} more` : 'Play this' }
   const top = $('.wanted'), s = Object.entries(v).sort((a, b) => b[1].length - a[1].length).slice(0, 4), cup = [...P.values()].filter(p => p.cup).sort((a, b) => b.cup - a.cup).slice(0, 4);
   top.innerHTML = list.length ? `<h3>Line-up</h3>${list.slice(0, 5).map((k, i) => `<div><b>${i + 1}. ${byId(k).name}</b></div>`).join('')}${list.length > 5 ? `<div><b>and ${list.length - 5} more</b></div>` : ''}` : s.length ? `<h3>Wanted next</h3>${s.map(([k, a]) => `<div><b>${byId(k).name}</b><span>${a.map(p => mug(p)).join('')}</span></div>`).join('')}` : cup.length ? `<h3>Cup</h3>${cup.map(p => `<div><b>${esc(p.name)}</b><span>${p.cup}</span></div>`).join('')}` : ''; mugs();
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(pool(Math.max(4, online().length)).find(g => g !== feat)) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=36';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=37';
 /** Every game at once, with the number in the middle. Shown on opening, and again whenever the room has been idle for a bit. */
 let wallAt = Date.now(); function wall(ms = 6500) {
   if (game || stage.dataset.s !== 'lobby' || $('.wall')) return; wallAt = Date.now(); const W = document.createElement('div'), n = GAMES.length, cols = 14, rows = Math.ceil(n / cols); W.className = 'wall'; const L = shuffle(GAMES); W.innerHTML = `<canvas width="${LITE ? 960 : 1920}" height="${LITE ? 540 : 1080}"></canvas><div class="wn"><b>0</b><span>games</span></div>`; stage.append(W);

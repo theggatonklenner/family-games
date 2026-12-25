@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#121614"><link rel="manifest" href="play.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backyard"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Backyard Games</title>
-<link rel="stylesheet" href="base.css?v=36">
+<link rel="stylesheet" href="base.css?v=37">
 <style>
 *{touch-action:pan-x pan-y}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -184,10 +184,10 @@ body[data-v=menu] main{gap:32px;padding-top:20px}#m section{gap:12px}#m section 
 <nav id="tb"></nav><div id="sheet" hidden></div><div id="toast" hidden></div><div id="det" hidden></div><div id="flash"></div><div id="pf" hidden></div><div id="pz" hidden></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,DEV,LOG,because,LOCAL,VER} from './net.js?v=36';
-import {scene,lights} from './scene.js?v=36';
-import './icons.js?v=36';import './icons2.js?v=36';
-import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=36';
+import {joinNet,DEV,LOG,because,LOCAL,VER} from './net.js?v=37';
+import {scene,lights} from './scene.js?v=37';
+import './icons.js?v=37';import './icons2.js?v=37';
+import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=37';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;

@@ -1,12 +1,12 @@
 // One button games, and luck and board games. Nobody needs a joystick for any of these.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, mug, mugs } from './tv.js?v=36';
-import { hush } from './baz.js?v=36';
-import { at, circ, el, rr, line, poly, face, INK, esky } from './art.js?v=36';
-import { label, pops, guy, LET } from './games.js?v=36';
-import { outlast, count } from './games2.js?v=36';
-import { puff } from './big.js?v=36';
-import { hud } from './yard.js?v=36';
-import { best, zero, rounds, night } from './side.js?v=36';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, mug, mugs } from './tv.js?v=37';
+import { hush } from './baz.js?v=37';
+import { at, circ, el, rr, line, poly, face, INK, esky } from './art.js?v=37';
+import { label, pops, guy, LET } from './games.js?v=37';
+import { outlast, count } from './games2.js?v=37';
+import { puff } from './big.js?v=37';
+import { hud } from './yard.js?v=37';
+import { best, zero, rounds, night } from './side.js?v=37';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = n => Math.random() * n | 0, S7 = (a, b) => opt.short ? b : a, PL = [300, 220, 170, 130, 100, 80, 70, 60], give = (ps, v) => ps.forEach(p => { p.in = {}; view(p, { ...v }) });
 const big = (h, sub = '', foot = '') => show(`<div class="mid"><p class="fz">${sub}</p><h1>${h}</h1><div class="gsr">${foot}</div></div>`), who = L => L.map(([p, s, ok = 1]) => `<div class="gs ${ok ? 'ok' : ''}">${mug(p)}<span>${esc(s)}</span></div>`).join('');
 const grass = c => { const g = c.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, '#8bd8ea'); g.addColorStop(1, '#dff5fb'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080); el(c, 300, 900, 700, 160, '#6bbf6f'); el(c, 1500, 920, 800, 190, '#5bb060'); c.fillStyle = '#3f9b46'; c.fillRect(0, 860, 1920, 220) }, cols = (ps, w = 300) => { const n = ps.length, s = Math.min(w, 1800 / n); return i => 960 + (i - (n - 1) / 2) * s }, all = (S, f) => [...S].every(([p, s]) => f(s) || !p.on);

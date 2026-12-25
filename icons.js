@@ -1,5 +1,5 @@
 // Icons for the word, luck, yard and side games.
-import { ICON, INK, at, circ, el, rr, line, poly, face, present, prawn, mango, star, snag, esky, pav } from './art.js?v=36';
+import { ICON, INK, at, circ, el, rr, line, poly, face, present, prawn, mango, star, snag, esky, pav } from './art.js?v=37';
 const F = (c, x, y, s, col, h = 1) => at(c, x, y, s, 0, k => face(k, { color: col, ink: col === '#ffcf33' ? INK : '#fff', hat: h })), T = (c, s, x, y, z, col = '#fff') => { c.fillStyle = col; c.font = `800 ${z}px Overpass`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y) };
 const tile = (c, l, x, y, s = 40, bg = '#fff', fg = INK, r = 0) => at(c, x, y, 1, r, k => { rr(k, -s / 2, -s / 2, s, s, s * .2, bg); T(k, l, 0, 2, s * .68, fg) });
 Object.assign(ICON, {
