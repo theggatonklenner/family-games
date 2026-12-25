@@ -1,8 +1,8 @@
-import { hostNet, LOCAL, VER } from './net.js?v=19';
-import { ICON, HATS, FACES, face } from './art.js?v=19';
-import { scene, lights } from './scene.js?v=19';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=19';
-import { GAMES, KINDS } from './list.js?v=19';
+import { hostNet, LOCAL, VER } from './net.js?v=20';
+import { ICON, HATS, FACES, face } from './art.js?v=20';
+import { scene, lights } from './scene.js?v=20';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=20';
+import { GAMES, KINDS } from './list.js?v=20';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -41,13 +41,13 @@ const net = hostNet(code, {
       }
       p.info = 0; const re = p.on || p.view; p.name = name; p.on = true; p.seen = Date.now();
       if (name.toLowerCase() === HOST.toLowerCase() && !P.get(vip)?.on) { vip = pid; try { localStorage.setItem('bx-vip', pid) } catch {} }
-      save(); you(p); remote(p); line();
+      save(); you(p); remote(p); net.send(p.pid, { t: 'paused', on: paused }); line();
       if (!game) { lobbyViews(); cards(); if (fresh) speak(quip(pid === vip ? 'boss' : 'joined', name)) } else view(p, p.view && p.view.v !== 'menu' ? p.view : { v: 'wait', title: 'Game on', msg: "You're in the next one." }, re);
       return;
     }
     if (!p) return m.t !== 'ping' ? 0 : net.send(pid, { t: 'gone' });
     p.seen = Date.now(); if (!p.on) { p.on = true; line(); if (!game) { lobbyViews(); cards() } else if (p.view) view(p, p.view, true) }
-    if (m.t === 'ping') { net.send(pid, { t: 'pong' }); if (m.vn !== undefined && p.view && m.vn !== p.vn) view(p, p.view, true) }   // the phone missed a screen: send it again
+    if (m.t === 'ping') { net.send(pid, { t: 'pong' }); if (!!m.pz !== paused) net.send(pid, { t: 'paused', on: paused }); if (m.vn !== undefined && p.view && m.vn !== p.vn) view(p, p.view, true) }   // the phone missed a screen: send it again
     if (m.t === 'in') Object.assign(p.in, num(m));
     if (m.t === 'ans' || m.t === 'draft') paused ? net.send(pid, { t: 'err', m: 'The game is paused.' }) : pending?.take(p, m);
     if (m.t === 'like') pending?.like?.(p, m.a) || likes?.(p, m.a);
@@ -82,6 +82,8 @@ export const hit = (p, c, ms) => { if (live && c === '#e13f28' && ms >= 200) { j
 // A new version is out: say so, and swap over quietly if nobody is here
 let stale = false; async function fresh() { if (LOCAL || stale || document.hidden) return; try { const t = await (await fetch('index.html?t=' + Date.now(), { cache: 'no-store' })).text(), v = +(/tv\.js\?v=(\d+)/.exec(t)?.[1] || 0); if (v > VER) { stale = true; $('#bupd').hidden = false; if (!game && !online().length) location.reload(); remotes() } } catch {} }
 setInterval(fresh, 180000); setTimeout(fresh, 20000);
+// every phone shows when the game is paused
+let told = false; setInterval(() => { if (told !== paused) { told = paused; for (const p of P.values()) net.send(p.pid, { t: 'paused', on: paused }) } }, 120);
 setInterval(() => { let ch = 0; for (const p of P.values()) if (p.on && Date.now() - p.seen > 9000) { p.on = false; ch = 1 } if (ch) { line(); if (!game) { lobbyViews(); cards() } pending?.check?.() } }, 1500);
 function command(c, a) {
   if (c === 'skip') skip(); if (c === 'quit') quit(); if (c === 'pause') pause(); if (c === 'time') pending?.more?.();
@@ -268,7 +270,7 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(GOOD[(GOOD.indexOf(feat) + 3 + (Math.random() * 7 | 0)) % GOOD.length]) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=19';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=20';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();

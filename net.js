@@ -92,15 +92,15 @@ export function joinNet(code, pid, { onMsg, onUp, onDown }) {
   const beat = setInterval(() => {
     if (!send) return;
     if (Date.now() - last > 9000) return lost();
-    sentAt = Date.now(); api.send({ t: 'ping', vn: api.vn });
+    sentAt = Date.now(); api.send({ t: 'ping', vn: api.vn, pz: api.pz });
   }, 2000);
   addEventListener('visibilitychange', () => {
     if (document.hidden || dead) return;
-    const at = Date.now(); api.send({ t: 'ping', vn: api.vn });
+    const at = Date.now(); api.send({ t: 'ping', vn: api.vn, pz: api.pz });
     setTimeout(() => { if (last < at && !document.hidden) lost() }, 2000);
   });
   const api = {
-    lat: 0, vn: 0,
+    lat: 0, vn: 0, pz: false,
     send: m => { try { send?.({ ...m, pid }) } catch {} },
     stop: () => { dead = true; gen++; clearInterval(beat); clearTimeout(retry); closers.forEach(f => { try { f() } catch {} }) }
   };

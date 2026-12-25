@@ -1,13 +1,13 @@
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, juice, mugs as faces } from './tv.js?v=19';
-import { hush, baz, beep, freeze } from './baz.js?v=19';
-import { at, circ, el, rr, line, poly, present, esky, face, paint, okArt, thong } from './art.js?v=19';
-import { LET, deal, norm, near, text, label, chips, pops, guy, hall } from './games.js?v=19';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, juice, mugs as faces } from './tv.js?v=20';
+import { hush, baz, beep, freeze } from './baz.js?v=20';
+import { at, circ, el, rr, line, poly, present, esky, face, paint, okArt, thong } from './art.js?v=20';
+import { LET, deal, norm, near, text, label, chips, pops, guy, hall } from './games.js?v=20';
 
 // ---------- shared bits for games seen from above ----------
 const ring = (ps, rx, ry, cx = 960, cy = 590) => new Map(ps.map((p, i) => { const a = i / ps.length * 6.283 - 1.57; return [p, { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, vx: 0, vy: 0, a: a + 3.14, on: p.on, out: 0 }] }));
 const stick = (ps, btn, msg) => ps.forEach(p => { p.in = {}; view(p, { v: 'stick', btn, msg }) });
 export const steer = (p, s, dt, acc = 2500, drag = 4.6, go = true) => { const ix = go && p.on ? p.in.sx || 0 : 0, iy = go && p.on ? p.in.sy || 0 : 0; if (Math.hypot(ix, iy) > .2) s.a = Math.atan2(iy, ix); s.vx += ix * acc * dt; s.vy += iy * acc * dt; const f = Math.exp(-dt * drag); s.vx *= f; s.vy *= f; s.x += s.vx * dt; s.y += s.vy * dt };
-const keep = (s, x0 = 70, y0 = 170, x1 = 1850, y1 = 1000) => { if (s.x < x0 || s.x > x1) s.vx *= -.4; if (s.y < y0 || s.y > y1) s.vy *= -.4; s.x = Math.max(x0, Math.min(x1, s.x)); s.y = Math.max(y0, Math.min(y1, s.y)) };
+export const keep = (s, x0 = 70, y0 = 170, x1 = 1850, y1 = 1000) => { if (s.x < x0 || s.x > x1) s.vx *= -.4; if (s.y < y0 || s.y > y1) s.vy *= -.4; s.x = Math.max(x0, Math.min(x1, s.x)); s.y = Math.max(y0, Math.min(y1, s.y)) };
 export const sep = (L, r = 88) => { for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1; if (d < r) { const k = (r - d) / 2; a.x -= dx / d * k; a.y -= dy / d * k; b.x += dx / d * k; b.y += dy / d * k } } };
 export const egg = (c, p, s, { k = 1, out = 0, rot = 0, belt = '#111', arrow = true, name = true, ring: rg } = {}) => { el(c, s.x, s.y + 36 * k, 46 * k, 15 * k, '#00000045'); if (rg) { c.strokeStyle = rg; c.lineWidth = 9; c.beginPath(); c.ellipse(s.x, s.y + 34 * k, 58 * k, 25 * k, 0, 0, 7); c.stroke() } if (arrow) at(c, s.x + Math.cos(s.a) * 66 * k, s.y + Math.sin(s.a) * 66 * k, k, s.a, q => poly(q, [[0, -13], [20, 0], [0, 13]], '#fff')); circ(c, s.x, s.y + 8 * k, 44 * k, '#fff'); rr(c, s.x - 43 * k, s.y + 18 * k, 86 * k, 11 * k, 4, belt); at(c, s.x, s.y - 14 * k, k * .95, rot, q => face(q, p, { out })); if (name) label(c, p.name, s.x, s.y + 90 * k, 27) };
 export const lawn = (c, a = '#3d9148', b = '#378542') => { c.fillStyle = a; c.fillRect(0, 0, 1920, 1080); c.fillStyle = b; for (let i = 0; i < 10; i++) c.fillRect(i * 192, 110, 96, 970); c.fillStyle = '#7d4d2a'; c.fillRect(0, 0, 1920, 118); c.fillStyle = '#6a4022'; for (let i = 0; i < 33; i++) c.fillRect(i * 60, 0, 5, 118) };
@@ -199,7 +199,7 @@ async function first(ps) {
 }
 
 // ---------- party games ----------
-import { MOVIES, FOURS, DIALS } from './content2.js?v=19';
+import { MOVIES, FOURS, DIALS } from './content2.js?v=20';
 const crowdVote = async (ps, q, o, { pts = 500, frame } = {}) => {   // everyone picks a favourite that isn't theirs
   const fr = (n, c = '') => show(`${frame || `<h2 class="vs">${esc(q)}</h2>`}<div class="grid ${c} ${o.length > 8 ? 'many' : ''}" style="margin:auto 0">${o.map((x, j) => `<div class="a ${n ? (n[j] === Math.max(...n) ? 'yes' : 'no') : ''}" style="animation-delay:${j * .15}s">${esc(x.s)}${n ? `<span class="who">${tag(x.p)}</span><span class="note">${n[j]} vote${n[j] === 1 ? '' : 's'}, +${n[j] * pts}</span>` : ''}</div>`).join('')}</div>`); fr(); return { fr, run: async () => {
     const a = await ask(ps, p => ({ v: 'choice', prompt: 'Which one is best?', opts: o.map((x, j) => ({ id: j, label: x.s, off: x.p === p ? 'Yours' : '' })) }), 35, { check: (p, j) => !o[j] || o[j].p === p ? 'Pick another one.' : '', done: 'Voted', tune: 'tense', nag: false }); hush(); const n = o.map((_, j) => [...a.values()].filter(x => +x === j).length); o.forEach((x, j) => { x.p.pts += n[j] * pts; x.p.fav = (x.p.fav || 0) + n[j] }); sfx.drum(1.1); await sleep(1300); fr(n, 'still'); sfx.good(); return n } } };

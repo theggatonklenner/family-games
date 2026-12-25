@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#0b1626"><link rel="manifest" href="play.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backyard"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Backyard Christmas</title>
-<link rel="stylesheet" href="base.css?v=19">
+<link rel="stylesheet" href="base.css?v=20">
 <style>
 *{touch-action:pan-x pan-y}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -126,6 +126,7 @@ header{margin:0;border-radius:0;background:#0b1626;color:#fff;padding:12px 16px;
 .kc:not(.p),.pad,.t,.last,.stp button,.mbar{background:var(--raise)}.pad{box-shadow:none}
 .ins{background:var(--raise);border-radius:16px;padding:16px;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center}.ins img{border-radius:12px;display:block}.ins b{display:block;font-size:17px}.ins span{display:block;color:var(--soft);font-size:15px;font-weight:500;line-height:1.35;margin-top:4px}.ins button{min-height:48px;border-radius:12px;background:var(--sun);color:var(--ink);font-weight:700;font-size:16px}.ins .q{background:#24364f;color:#fff}.ins>:nth-last-child(1):nth-child(3){grid-column:1/-1}#ins:empty{display:none}
 #who{background:none;color:inherit;display:flex;align-items:center;gap:12px;text-align:left;padding:0;min-height:44px}#who b{display:block;font-weight:700;font-size:18px;line-height:1.2}#who i{display:none;font-style:normal;font-weight:500;font-size:14px;color:var(--soft);line-height:1.3}body[data-v=menu] #who i{display:block}
+#hb{position:relative;z-index:8}#pz{position:fixed;inset:0;z-index:7;background:#0b1626;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px}#pz canvas{width:200px;height:200px;background:none}#pz h1{font-size:52px}#pz p{color:var(--soft);font-size:18px;font-weight:500;margin-bottom:12px}
 #lost{inset:0;background:#0b1626f5;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 24px calc(24px + env(safe-area-inset-bottom));font-weight:500}#lost canvas{width:180px;height:180px;background:none}#lost p{color:var(--soft);font-size:17px;max-width:300px;margin-bottom:12px}#lost .q{background:var(--raise);color:#fff}
 #pf{position:fixed;inset:0;z-index:5;background:#0b1626;overflow-y:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}.ph{position:sticky;top:calc(-12px - env(safe-area-inset-top));margin:0 -16px;padding:env(safe-area-inset-top) 16px 8px;background:#0b1626;display:grid;z-index:2}#pf canvas{background:none;pointer-events:none}#pv{width:150px;height:150px;justify-self:center}#pn{text-align:center;background:var(--raise);color:#fff;font-size:22px}#pf .lab{margin-top:12px}
 .nums{display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--raise);border-radius:16px;padding:16px 8px;text-align:center;font-size:14px;font-weight:500;color:var(--soft)}.nums b{display:block;font-size:26px;color:#fff;font-variant-numeric:tabular-nums}
@@ -137,12 +138,12 @@ header{margin:0;border-radius:0;background:#0b1626;color:#fff;padding:12px 16px;
 <header id="hd" hidden><button id="who"><canvas id="me" width="112" height="112"></canvas><span><b id="nm"></b><i>Change your look</i></span></button><span id="cup"></span><button id="rb" hidden>Settings</button></header>
 <main id="m"></main>
 <nav id="hb" hidden><button data-c="pause">Pause</button><button data-c="skip">Skip</button><button data-c="time">+20 sec</button><button data-c="quit">End</button></nav>
-<div id="sheet" hidden></div><div id="toast" hidden></div><div id="det" hidden></div><div id="flash"></div><div id="pf" hidden></div><div id="lost" hidden></div>
+<div id="sheet" hidden></div><div id="toast" hidden></div><div id="det" hidden></div><div id="flash"></div><div id="pf" hidden></div><div id="pz" hidden></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,LOCAL,VER} from './net.js?v=19';
-import {scene,lights} from './scene.js?v=19';
-import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=19';
+import {joinNet,LOCAL,VER} from './net.js?v=20';
+import {scene,lights} from './scene.js?v=20';
+import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=20';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -198,6 +199,7 @@ function onMsg(x){
   if(x.t==='you'){if(x.ver>VER&&get('bx-rl')!=x.ver&&!LOCAL){set('bx-rl',x.ver);return location.reload()}me=x;if(x.name!==name){name=x.name;set('bx-name',name)}if(!$('#pf').hidden)prof.up?.();dr($('#me'),.8);dr($('.big'),2.3);document.body.style.setProperty('--me',x.color);document.body.style.setProperty('--meink',x.ink);$('#nm').textContent=x.name;$('#cup').textContent=x.cup?`Cup: ${x.cup}`:'';$('#rb').hidden=!x.vip;if(!x.vip)$('#sheet').hidden=$('#hb').hidden=true;$('#hd').hidden=false}
   if(x.t==='games'){LIST=x.list;if(view?.v==='menu'){cleanup?.();cleanup=null;V.menu(view)}}
   if(x.t==='stat'){const s=stats();if(x.champ)s.c=(s.c||0)+1;else{s.n=(s.n||0)+1;if(x.win){s.w=(s.w||0)+1;(s.by||={})[x.g]=(s.by[x.g]||0)+1}}set('bx-stats',JSON.stringify(s))}
+  if(x.t==='paused'){net.pz=!!x.on;const z=$('#pz');if(z.hidden===!x.on)return;z.hidden=!x.on;if(x.on){document.activeElement?.blur?.();z.innerHTML=`<canvas width="340" height="340"></canvas><h1>Paused</h1><p>${me?.vip?'Everyone is waiting for you':(V.cur?.bossName||'Tate')+' can start it again'}</p>${me?.vip?'<button class="go">Resume</button>':''}`;const c=z.querySelector('canvas').getContext('2d');if(me){c.translate(170,214);c.scale(2.3,2.3);face(c,{...me,fc:4})}const b=z.querySelector('button');if(b)b.onclick=()=>cmd('pause')}navigator.vibrate?.(30)}
   if(x.t==='pts'){$('#cup').textContent=x.pl?`${x.n.toLocaleString()} pts, ${['','1st','2nd','3rd'][x.pl]||x.pl+'th'}`:`${x.n} pts`}
   if(x.t==='remote'){rem=x;$('#hb').hidden=!x.game;document.body.classList.toggle('hosting',x.game);$('#hb').firstChild.textContent=x.paused?'Resume':'Pause';if(!$('#sheet').hidden)sheet()}
   if(x.t==='full'){net.stop();net=null;joinForm('The game is full, sorry.')}
@@ -272,7 +274,7 @@ const V={
     if(!v.turn)return;const d=()=>{$('#bn').textContent=n;m.querySelectorAll('[data-f]').forEach(b=>b.classList.toggle('on',+b.dataset.f===f));$('#bet').disabled=!ok();$('#bet').textContent=ok()?`Say there are ${n}`:'Go higher than that'};m.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{n=Math.max(1,Math.min(v.total,n+ +b.dataset.m));d()});m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{f=+b.dataset.f;d()});$('#bet').onclick=()=>ans([n,f],v.q);if($('#liar'))$('#liar').onclick=()=>ans('liar',v.q);d()},
   ready(v){m.innerHTML=`<div class="mid">${v.id?`<canvas id="ra" width="560" height="400"></canvas>`:''}<h1>${esc(v.title)}</h1><p>${esc(v.how)}</p><button class="go">${esc(v.btn||"I'm ready")}</button></div>`;
     if(v.id){const x=$('#ra').getContext('2d');x.translate(280,204);x.fillStyle=v.c||'#1f6fc9';x.beginPath();x.ellipse(0,0,250,180,0,0,7);x.fill();x.scale(2.6,2.6);ICON[v.id]?.(x)}$('.go').onclick=()=>{ans(1,v.q)}},
-  secret(v){m.innerHTML=`<div class="mid"><div class="${v.odd?'odd':''}"><h1>${esc(v.title)}</h1><p style="margin-top:14px">${esc(v.msg)}</p></div><button class="go">Got it, hide this</button></div>`;$('.go').onclick=()=>ans(1,v.q)},
+  secret(v){m.innerHTML=`<div class="mid"><div class="${v.odd?'odd':''}"><h1>${esc(v.title)}</h1><p style="margin-top:14px">${esc(v.msg)}</p></div><button class="go">${esc(v.btn||'Got it, hide this')}</button></div>`;$('.go').onclick=()=>ans(1,v.q)},
   likes(v){m.innerHTML=`<h2>Tap the ones that made you laugh</h2><div class="four">${v.opts.map(o=>`<button class="opt" data-l="${esc(o.id)}" ${o.on?'style="--c:#ffcf33"':''}>${esc(o.label)}</button>`).join('')}</div>`;m.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{b.style.setProperty('--c','#ffcf33');net.send({t:'like',a:b.dataset.l})})},
   next(v){m.innerHTML=((v.btn||[]).length?'<style>.big{width:120px!important;height:auto!important}</style>':'')+wait(v.title,v.msg,!(v.btn||[]).length)+(v.btn||[]).map(b=>`<button class="go" data-n="${esc(b[0])}">${esc(b[1])}</button>`).join('');dr($('.big'),2.3);m.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>net.send({t:'next',a:b.dataset.n}))},
   choice(v){const fx=v.fx||[];m.innerHTML=`<div class="wrap ${fx.map(f=>'fx-'+esc(f)).join(' ')}"><h2 style="margin-bottom:14px">${esc(v.prompt)}</h2><div class="wrap"><div class="four">${v.opts.map(o=>`<button class="opt" data-i="${esc(o.id)}" ${o.off?'disabled':''} style="--c:${esc(o.c||'#fff')};--k:${esc(o.k||'#07323b')}">${esc(o.label)}${o.off?`<small>${esc(o.off)}</small>`:''}</button>`).join('')}</div>${fx.includes('vegemite')?'<canvas class="smear"></canvas>':''}</div></div>`;

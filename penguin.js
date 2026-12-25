@@ -1,8 +1,8 @@
 // Penguin Pile-Up: aim in secret, everyone slides at once, last one on the ice wins.
-import { ask, sleep, say, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, esc } from './tv.js?v=19';
-import { hush } from './baz.js?v=19';
-import { at, circ, el, rr, poly, line, face } from './art.js?v=19';
-import { label, pops } from './games.js?v=19';
+import { ask, sleep, say, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, esc } from './tv.js?v=20';
+import { hush } from './baz.js?v=20';
+import { at, circ, el, rr, poly, line, face } from './art.js?v=20';
+import { label, pops } from './games.js?v=20';
 const CX = 960, CY = 575, pick = a => a[Math.random() * a.length | 0], and = L => L.length < 2 ? L[0] || '' : L.slice(0, -1).join(', ') + ' and ' + L.at(-1);
 /** One penguin. a: direction of travel, s: how fast it is sliding (0 standing, 1 flat on its belly) */
 export function pengu(c, p, k = 1, a = 0, s = 0, t = 0, wet = 0) {
