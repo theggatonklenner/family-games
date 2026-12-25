@@ -1,0 +1,106 @@
+// Phone <-> TV messaging. Tries a direct WebRTC link first, then a public relay.
+const Q = new URLSearchParams(location.search);
+export const LOCAL = Q.has('local');           // same-browser testing only
+const PRE = 'bykxmas26-';
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];
+const topic = (code, who) => `${PRE}${code}/${who}`;
+const parse = s => { try { return JSON.parse(s) } catch { return null } };
+
+export function hostNet(code, { onMsg, onStatus }) {
+  const route = new Map();   // pid -> send function, newest wins
+  const st = { direct: false, relay: 0 };
+  const status = () => onStatus?.(st);
+  const got = (m, send) => {
+    if (!m || typeof m !== 'object' || typeof m.pid !== 'string' || m.pid.length > 40) return;
+    route.set(m.pid, send); onMsg(m.pid, m);
+  };
+  if (LOCAL) {
+    const bc = new BroadcastChannel(PRE + code);
+    bc.onmessage = e => e.data.to === 'h' && got(e.data.m, m => bc.postMessage({ to: e.data.m.pid, m }));
+    st.direct = true; setTimeout(status);
+  } else {
+    let peer;
+    const start = () => {
+      peer = new Peer(PRE + code);
+      peer.on('open', () => { st.direct = true; status() });
+      peer.on('connection', c => {
+        c.on('data', m => got(m, x => c.open && c.send(x)));
+        c.on('error', () => {});
+      });
+      peer.on('disconnected', () => { st.direct = false; status(); setTimeout(() => { if (!peer.destroyed) peer.reconnect() }, 2000) });
+      peer.on('error', e => {
+        if (['unavailable-id', 'network', 'server-error', 'socket-error', 'socket-closed'].includes(e.type) && !peer.open) {
+          peer.destroy(); setTimeout(start, 4000);
+        }
+      });
+    };
+    start();
+    for (const url of BROKERS) {
+      const c = mqtt.connect(url, { reconnectPeriod: 4000, connectTimeout: 8000 });
+      let up = false;
+      c.on('connect', () => c.subscribe(topic(code, 'h'), () => { if (!up) { up = true; st.relay++; status() } }));
+      c.on('close', () => { if (up) { up = false; st.relay--; status() } });
+      c.on('error', () => {});
+      c.on('message', (_, buf) => { const m = parse(buf.toString()); m && got(m, x => c.publish(topic(code, m.pid), JSON.stringify(x))) });
+    }
+  }
+  return { send: (pid, m) => { try { route.get(pid)?.(m) } catch {} } };
+}
+
+export function joinNet(code, pid, { onMsg, onUp, onDown }) {
+  let send = null, closers = [], last = 0, dead = false, gen = 0, retry;
+  const up = (g, s) => { if (g !== gen || send) return; send = s; last = Date.now(); onUp() };
+  const recv = (g, m) => { if (g !== gen || !m) return; last = Date.now(); if (m.t !== 'pong') onMsg(m) };
+  function connect() {
+    closers.forEach(f => { try { f() } catch {} }); closers = [];
+    clearTimeout(retry); send = null; const g = ++gen;
+    if (LOCAL) {
+      const bc = new BroadcastChannel(PRE + code);
+      bc.onmessage = e => e.data.to === pid && recv(g, e.data.m);
+      closers.push(() => bc.close());
+      return up(g, m => bc.postMessage({ to: 'h', m }));
+    }
+    const peer = new Peer(); closers.push(() => peer.destroy());
+    peer.on('open', () => {
+      if (g !== gen) return;
+      const c = peer.connect(PRE + code, { reliable: true });
+      c.on('open', () => up(g, m => c.send(m)));
+      c.on('data', m => recv(g, m));
+      c.on('close', () => { if (g === gen && send) lost() });
+    });
+    peer.on('error', () => {});
+    BROKERS.forEach((url, i) => {
+      const t = setTimeout(() => {
+        if (g !== gen || send) return;
+        const c = mqtt.connect(url, { reconnectPeriod: 0, connectTimeout: 8000 });
+        closers.push(() => c.end(true));
+        c.on('error', () => {});
+        c.on('message', (_, b) => {
+          const m = parse(b.toString());
+          if (m?.t === 'pong') up(g, x => c.publish(topic(code, 'h'), JSON.stringify(x)));   // TV really is there
+          recv(g, m);
+        });
+        c.on('connect', () => c.subscribe(topic(code, pid), () => c.publish(topic(code, 'h'), JSON.stringify({ t: 'ping', pid }))));
+      }, 4500 + i * 4000);
+      closers.push(() => clearTimeout(t));
+    });
+    retry = setTimeout(() => { if (g === gen && !send) { onDown(true); connect() } }, 18000);
+  }
+  const lost = () => { if (dead) return; send = null; onDown(false); connect() };
+  const beat = setInterval(() => {
+    if (!send) return;
+    if (Date.now() - last > 9000) return lost();
+    api.send({ t: 'ping' });
+  }, 2500);
+  addEventListener('visibilitychange', () => {
+    if (document.hidden || dead) return;
+    const at = Date.now(); api.send({ t: 'ping' });
+    setTimeout(() => { if (last < at && !document.hidden) lost() }, 2000);
+  });
+  const api = {
+    send: m => { try { send?.({ ...m, pid }) } catch {} },
+    stop: () => { dead = true; gen++; clearInterval(beat); clearTimeout(retry); closers.forEach(f => { try { f() } catch {} }) }
+  };
+  connect();
+  return api;
+}

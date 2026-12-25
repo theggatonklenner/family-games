@@ -1,0 +1,9 @@
+@font-face{font-family:Shrikhand;src:url(vendor/shrikhand.woff2)}
+@font-face{font-family:Figtree;src:url(vendor/figtree.woff2);font-weight:300 900}
+:root{--pool:#0a7480;--deep:#053c47;--sun:#ffcf33;--red:#e13f28;--white:#fff;--ink:#07323b;--grass:#3f9b46}
+*{box-sizing:border-box;margin:0}
+body{font-family:Figtree,system-ui,sans-serif;font-weight:600;color:var(--white);background:var(--pool);-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.d{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance}
+button,input{font:inherit;color:inherit;border:0}
+button{cursor:pointer}
+:focus-visible{outline:.25em solid var(--sun);outline-offset:.15em}

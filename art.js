@@ -1,0 +1,59 @@
+// All drawings, centred on 0,0 and roughly 100 units across
+const T = Math.PI * 2;
+const circ = (c, x, y, r, f) => { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, T); c.fill() };
+const el = (c, x, y, a, b, f, r = 0) => { c.fillStyle = f; c.beginPath(); c.ellipse(x, y, a, b, r, 0, T); c.fill() };
+const rr = (c, x, y, w, h, r, f) => { c.fillStyle = f; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill() };
+const poly = (c, p, f) => { c.fillStyle = f; c.beginPath(); p.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.closePath(); c.fill() };
+const line = (c, p, s, w) => { c.strokeStyle = s; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.beginPath(); p.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](x, y)); c.stroke() };
+const INK = '#07323b';
+export const at = (c, x, y, s, r, f) => { c.save(); c.translate(x, y); c.rotate(r || 0); c.scale(s, s); f(c); c.restore() };
+export { circ, el, rr, poly, line };
+
+export const present = (c, a = '#e13f28', b = '#ffcf33') => { rr(c, -38, -26, 76, 62, 6, a); rr(c, -44, -36, 88, 20, 5, a); rr(c, -8, -36, 16, 72, 0, b); el(c, -14, -44, 15, 9, b, .5); el(c, 14, -44, 15, 9, b, -.5) };
+export const prawn = c => {
+  c.strokeStyle = '#f0774a'; c.lineWidth = 26; c.lineCap = 'butt'; c.beginPath(); c.arc(0, 5, 28, Math.PI * .8, Math.PI * 2.25); c.stroke();
+  c.strokeStyle = '#c9512a'; c.lineWidth = 3; for (let i = 0; i < 6; i++) { const a = Math.PI * (.95 + i * .2); c.beginPath(); c.moveTo(Math.cos(a) * 16, 5 + Math.sin(a) * 16); c.lineTo(Math.cos(a) * 41, 5 + Math.sin(a) * 41); c.stroke() }
+  poly(c, [[-30, 14], [-14, 26], [-24, 46], [-46, 32]], '#e13f28'); circ(c, 24, 22, 14, '#f0774a'); circ(c, 29, 18, 4, INK);
+  line(c, [[30, 28], [46, 40]], '#e13f28', 3); line(c, [[24, 32], [32, 50]], '#e13f28', 3) };
+export const mango = c => { el(c, 0, 4, 42, 32, '#ff9d1f', -.4); el(c, -12, 10, 24, 18, '#ffcf33', -.4); line(c, [[30, -18], [38, -32]], '#7a4a1e', 6); el(c, 24, -34, 16, 7, '#2f7d36', .3) };
+export const star = c => { const p = []; for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 21 : 48; p.push([Math.cos(a) * r, Math.sin(a) * r]) } poly(c, p, '#fff'); c.scale(.8, .8); poly(c, p, '#ffcf33') };
+export const spider = c => { for (const s of [-1, 1]) for (let i = 0; i < 4; i++) line(c, [[0, 0], [s * 30, -26 + i * 14], [s * 44, -8 + i * 17]], '#111', 5); circ(c, 0, 12, 25, '#111'); circ(c, 0, -14, 14, '#111'); poly(c, [[-8, 0], [8, 0], [2, 12], [8, 26], [-8, 26], [-2, 12]], '#e13f28'); circ(c, -5, -17, 3, '#fff'); circ(c, 5, -17, 3, '#fff') };
+export const esky = (c, col = '#e13f28') => { line(c, [[-52, -14], [-52, -44], [52, -44], [52, -14]], '#dfe9ea', 7); rr(c, -62, -20, 124, 62, 9, col); rr(c, -68, -30, 136, 20, 7, '#fff'); rr(c, -62, 14, 124, 9, 0, '#fff') };
+export const balloon = (c, col = '#1f8fd6') => { el(c, 0, 0, 32, 38, col); poly(c, [[-8, 44], [8, 44], [0, 34]], col); el(c, -11, -13, 7, 11, '#ffffffaa', .4) };
+export const pav = c => { el(c, 0, 40, 62, 10, '#dfe9ea'); rr(c, -48, 2, 96, 38, 14, '#fbeed8'); el(c, 0, 4, 48, 15, '#fff'); for (const [x, y] of [[-26, -4], [4, -10], [30, -2]]) { poly(c, [[x - 11, y - 8], [x + 11, y - 8], [x, y + 13]], '#e13f28'); el(c, x, y - 9, 11, 5, '#e13f28'); rr(c, x - 5, y - 17, 10, 5, 2, '#3f9b46') } el(c, -10, 10, 9, 7, '#7dbb42'); el(c, 18, 11, 9, 7, '#7dbb42') };
+export const HATS = 6;
+export function hat(c, h) {     // sits on a head of radius 40
+  if (h === 0) { poly(c, [[-38, -20], [38, -20], [10, -74], [46, -56]], '#e13f28'); rr(c, -44, -30, 88, 17, 9, '#fff'); circ(c, 48, -52, 12, '#fff') }
+  if (h === 1) { el(c, 0, -24, 62, 13, '#fff'); rr(c, -34, -60, 68, 36, 14, '#fff'); rr(c, -34, -36, 68, 9, 0, '#3f9b46') }
+  if (h === 2) { el(c, 0, -24, 64, 12, '#a5632c'); rr(c, -34, -64, 68, 40, 16, '#a5632c'); rr(c, -34, -38, 68, 8, 0, INK); for (const x of [-54, -36, 36, 54]) { line(c, [[x, -20], [x, -4]], '#fff', 2); rr(c, x - 4, -4, 8, 10, 2, '#e8c48f') } }
+  if (h === 3) { poly(c, [[-38, -22], [-44, -58], [-20, -40], [0, -68], [20, -40], [44, -58], [38, -22]], '#ffcf33') }
+  if (h === 4) { c.fillStyle = INK; c.beginPath(); c.arc(0, -20, 38, Math.PI, 0); c.fill(); rr(c, 0, -28, 62, 10, 5, INK) }
+  if (h === 5) { for (const s of [-1, 1]) line(c, [[s * 18, -34], [s * 32, -66], [s * 48, -72]], '#7a4a1e', 7), line(c, [[s * 32, -66], [s * 24, -82]], '#7a4a1e', 7); c.fillStyle = '#e13f28'; circ(c, 0, 6, 9, '#e13f28') }
+}
+export function face(c, p, o = {}) {
+  circ(c, 0, 0, 44, '#fff'); circ(c, 0, 0, 40, p.color);
+  const k = p.ink; if (o.out) { for (const x of [-14, 14]) { line(c, [[x - 6, -10], [x + 6, 2]], k, 5); line(c, [[x + 6, -10], [x - 6, 2]], k, 5) } el(c, 0, 20, 8, 9, k) }
+  else { circ(c, -14, -4, 5, k); circ(c, 14, -4, 5, k); c.strokeStyle = k; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.arc(0, 8, 14, .3, Math.PI - .3); c.stroke() }
+  hat(c, p.hat);
+}
+export function nan(c, st, t) {  // st: 0 asleep, 1 stirring, 2 awake
+  rr(c, -96, -100, 192, 240, 36, '#8c3b63'); rr(c, -116, 10, 40, 130, 18, '#a64d79'); rr(c, 76, 10, 40, 130, 18, '#a64d79');
+  rr(c, -62, 0, 124, 130, 40, '#5fb3c9'); rr(c, -70, 78, 140, 66, 20, '#ffcf33');
+  const y = st === 0 ? Math.sin(t * 2) * 4 : st === 1 ? Math.sin(t * 40) * 3 : 0;
+  c.save(); c.translate(0, -40 + y); c.rotate(st === 0 ? .18 : st === 1 ? .08 : 0);
+  circ(c, -34, -26, 26, '#e8edef'); circ(c, 34, -26, 26, '#e8edef'); circ(c, 0, -44, 32, '#e8edef'); circ(c, 0, 0, 46, '#f3c7a5');
+  for (const s of [-18, 18]) { circ(c, s, -4, 15, '#fff'); if (st === 2) circ(c, s - 5, -2, 7, INK); else line(c, [[s - 9, -2], [s + 9, -2]], INK, 4); c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.arc(s, -4, 16, 0, T); c.stroke() }
+  if (st === 2) { line(c, [[-32, -30], [-8, -22]], INK, 5); line(c, [[32, -30], [8, -22]], INK, 5); el(c, 0, 26, 12, 8, '#8c1f1f') } else el(c, 0, 26, 7, st ? 4 : 7 + Math.sin(t * 2) * 3, '#8c1f1f');
+  c.restore();
+}
+const bubble = (c, x, y, s, f, t) => at(c, x, y, s, 0, () => { rr(c, -44, -32, 88, 58, 18, f); poly(c, [[-22, 20], [2, 20], [-26, 46]], f); c.fillStyle = INK; c.font = '44px Shrikhand'; c.textAlign = 'center'; c.fillText(t, 0, 13) });
+export const ICON = {
+  trivia: c => { bubble(c, -34, 0, 1.15, '#fff', '?'); bubble(c, 52, 14, .85, '#ffcf33', '!') },
+  fib: c => { at(c, 0, 14, 1.15, 0, () => { circ(c, 0, 0, 40, '#f3c7a5'); rr(c, 8, -4, 72, 15, 7, '#eab088'); circ(c, 6, -14, 5, INK); circ(c, -18, -14, 5, INK); line(c, [[-14, 22], [10, 20]], INK, 5); hat(c, 0) }) },
+  sketch: c => { at(c, 0, 0, 1.25, 0, () => { rr(c, -46, -44, 92, 88, 6, '#fff'); line(c, [[-32, 22], [-12, -14], [4, 14], [16, -2], [32, 22]], '#1f8fd6', 6); circ(c, 20, -22, 9, '#ffcf33'); at(c, 40, 24, 1, .7, () => { rr(c, -7, -50, 14, 60, 0, '#e13f28'); poly(c, [[-7, 10], [7, 10], [0, 26]], '#f3c7a5') }) }) },
+  minds: c => { for (const [x, col, h] of [[-46, '#ffcf33', 2], [46, '#8bd8ea', 1]]) at(c, x, 22, .95, 0, () => face(c, { color: col, ink: INK, hat: h })); at(c, 0, -46, .32, 0, star) },
+  likely: c => { at(c, 0, 18, 1.1, 0, () => face(c, { color: '#e13f28', ink: '#fff', hat: 3 })); for (const [x, r] of [[-84, .5], [84, -.5]]) at(c, x, 28, 1, r, () => { rr(c, -8, -52, 16, 50, 8, '#f3c7a5'); rr(c, -17, -8, 34, 36, 10, '#f3c7a5') }) },
+  bombs: c => { at(c, -46, 10, 1.1, -.5, x => balloon(x, '#e13f28')); at(c, 40, -6, 1.3, .4, x => balloon(x, '#1f8fd6')); for (const [x, y] of [[-6, 46], [4, -44], [84, 44], [-88, -34]]) el(c, x, y, 5, 8, '#fff') },
+  esky: c => { at(c, 0, 34, .95, 0, x => esky(x)); at(c, -40, -36, .55, -.3, mango); at(c, 40, -44, .6, .2, prawn) },
+  pav: c => { at(c, 0, 0, 1.4, 0, pav) },
+};

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0a7480">
+<title>Backyard Christmas</title>
+<link rel="stylesheet" href="base.css">
+<style>
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;font-size:18px;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--me,var(--deep));color:var(--meink,#fff);font-weight:800;min-height:48px}
+header span:last-child{margin-left:auto}
+main{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:18px 16px;overflow-y:auto}
+.mid{margin:auto 0;text-align:center;display:grid;gap:14px}
+h1{font-size:clamp(34px,11vw,52px)}h2{font-size:clamp(24px,7.4vw,34px)}
+p{line-height:1.45}
+input{width:100%;background:#fff;color:var(--ink);border-radius:14px;padding:16px;font-size:20px;font-weight:700;user-select:text;-webkit-user-select:text}
+.go{background:var(--sun);color:var(--ink);border-radius:14px;padding:17px;font-size:20px;font-weight:800;width:100%}
+.go:active,.opt:active{transform:translateY(2px)}
+.go:disabled{opacity:.5}
+.opt,.go{flex-shrink:0}
+.opt{background:var(--c,#fff);color:var(--k,var(--ink));border-radius:14px;padding:16px;text-align:left;font-size:19px;font-weight:800;width:100%;min-height:58px}
+.opt small{display:block;font-weight:600;opacity:.85;font-size:15px;margin-top:2px}
+.opt:disabled{opacity:.4}
+.four{flex:1;display:grid;gap:10px;grid-auto-rows:1fr;min-height:260px}
+#err{background:var(--red);border-radius:12px;padding:12px 14px;font-weight:700}
+#err:empty{display:none}
+.pad{flex:1;min-height:0;touch-action:none;position:relative;border-radius:20px;background:var(--deep)}
+.row{display:flex;gap:14px;flex:1;min-height:0}
+#knob{position:absolute;width:84px;height:84px;border-radius:50%;background:#fff;margin:-42px;pointer-events:none;left:50%;top:50%}
+#bomb{background:var(--red);display:grid;place-items:center;font:40px Shrikhand;border-radius:20px;flex:.8;touch-action:none}
+#bomb.on{background:#a92a18}
+#hold{flex:1;border-radius:24px;background:var(--grass);display:grid;place-items:center;text-align:center;touch-action:none;font:44px/1.1 Shrikhand}
+#hold.on{background:var(--sun);color:var(--ink)}
+canvas{background:#fff;border-radius:14px;touch-action:none;align-self:center}
+.tools{display:flex;gap:8px;align-items:center}
+.sw{flex:1;height:44px;border-radius:10px;background:var(--c);border:4px solid var(--c)}
+.sw.on{border-color:var(--sun);box-shadow:0 0 0 3px var(--ink)}
+.t{background:var(--deep);border-radius:10px;height:44px;padding:0 14px;font-size:16px;font-weight:700}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;background:var(--red)}
+#flash.on{animation:f .5s}@keyframes f{from{opacity:.8}}
+#lost{position:fixed;inset:auto 0 0;background:var(--red);padding:14px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;font-weight:700}
+[hidden]{display:none!important}
+</style></head><body>
+<header id="hd" hidden><span id="nm"></span><span id="cup"></span></header>
+<main id="m"></main>
+<div id="flash"></div><div id="lost" hidden></div>
+<script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
+<script type="module">
+import {joinNet,LOCAL} from './net.js';
+const $=s=>document.querySelector(s), m=$('#m');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
+const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
+const get=k=>{try{return store.getItem(k)}catch{return null}}, set=(k,v)=>{try{store.setItem(k,v)}catch{}};
+let pid=get('bx-pid'); if(!pid){pid='p'+Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>b.toString(36)).join('');set('bx-pid',pid)}
+let net,name=get('bx-name')||'',code='',view=null,cleanup=null;
+
+const wait=(t,s='')=>`<div class="mid"><h1>${esc(t)}</h1><p>${esc(s)}</p></div>`;
+function joinForm(msg=''){
+  $('#hd').hidden=true;
+  const h=location.hash.slice(1).toUpperCase();
+  m.innerHTML=`<form class="mid"><h1>Backyard Christmas</h1><p>Look at the TV for your code.</p>
+  <input id="code" maxlength="4" placeholder="Code on the TV" autocapitalize="characters" autocomplete="off" aria-label="Code on the TV" value="${esc(h)}">
+  <input id="name" maxlength="12" placeholder="Your name" autocomplete="off" aria-label="Your name" value="${esc(name)}">
+  <div id="err">${esc(msg)}</div><button class="go">Join in</button></form>`;
+  m.firstElementChild.onsubmit=e=>{e.preventDefault();
+    code=$('#code').value.trim().toUpperCase();name=$('#name').value.trim();
+    if(code.length!==4)return $('#err').textContent='The code is the 4 letters on the TV.';
+    if(!name)return $('#err').textContent='Pop your name in first.';
+    set('bx-name',name);set('bx-code',code);start()};
+}
+function start(){
+  net?.stop(); awake();
+  m.innerHTML=wait('Joining','Finding the TV. This can take a few seconds.');
+  net=joinNet(code,pid,{onMsg,
+    onUp(){$('#lost').hidden=true;net?net.send({t:'join',name}):queueMicrotask(()=>net.send({t:'join',name}))},
+    onDown(never){
+      if(never&&!view){net.stop();net=null;joinForm(`Couldn't find ${code}. Check the code, and that the game is still open on the TV.`);return}
+      $('#lost').textContent='Lost the TV. Reconnecting.';$('#lost').hidden=false}
+  });
+}
+async function awake(){try{await navigator.wakeLock?.request('screen')}catch{}}
+document.addEventListener('visibilitychange',()=>!document.hidden&&net&&awake());
+
+function onMsg(x){
+  if(x.t==='you'){document.body.style.setProperty('--me',x.color);document.body.style.setProperty('--meink',x.ink);$('#nm').textContent=x.name;$('#cup').textContent=x.cup?`Cup: ${x.cup}`:'';$('#hd').hidden=false}
+  if(x.t==='full'){net.stop();net=null;joinForm('The game is full, sorry.')}
+  if(x.t==='gone'){net.stop();net=null;view=null;joinForm('You were taken out of the game. Join again any time.')}
+  if(x.t==='err'){const e=$('#err');if(e){e.textContent=x.m;const b=$('.go');if(b)b.disabled=false}}
+  if(x.t==='hit'){navigator.vibrate?.(x.ms||150);const f=$('#flash');f.style.background=x.c||'';f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+  if(x.t==='view'){
+    const same=view&&x.v.q===view.q&&x.v.v===view.v; view=x.v;
+    if(same&&x.again)return;           // reconnect: keep half-typed answers
+    cleanup?.();cleanup=null;m.scrollTop=0;(V[x.v.v]||V.wait)(x.v);
+  }
+}
+const ans=(a,q)=>net.send({t:'ans',a,q});
+const inp=o=>net.send({t:'in',...o});
+const V={
+  wait(v){m.innerHTML=wait(v.title,v.msg)},
+  menu(v){
+    m.innerHTML=v.captain?`<h2>Pick a game</h2>`+v.games.map(g=>`<button class="opt" data-g="${esc(g.id)}" ${g.ok?'':'disabled'}>${esc(g.name)}<small>${esc(g.ok?g.tag:`Needs ${g.min} players`)}</small></button>`).join('')
+      :wait("You're in",`${v.capName} picks the games on their phone, or use the TV.`);
+    m.onclick=e=>{const b=e.target.closest('[data-g]');if(b)net.send({t:'pick',g:b.dataset.g})};
+    cleanup=()=>m.onclick=null},
+  ready(v){m.innerHTML=`<div class="mid"><h1>${esc(v.title)}</h1><p>${esc(v.how)}</p><button class="go">I'm ready</button></div>`;
+    $('.go').onclick=()=>{ans(1,v.q)}},
+  next(v){m.innerHTML=wait(v.title,v.msg)+(v.btn?`<button class="go">${esc(v.btn)}</button>`:'');const b=$('.go');if(b)b.onclick=()=>net.send({t:'next'})},
+  choice(v){m.innerHTML=`<h2>${esc(v.prompt)}</h2><div class="four">${v.opts.map(o=>`<button class="opt" data-i="${esc(o.id)}" ${o.off?'disabled':''} style="--c:${esc(o.c||'#fff')};--k:${esc(o.k||'#07323b')}">${esc(o.label)}${o.off?`<small>${esc(o.off)}</small>`:''}</button>`).join('')}</div>`;
+    m.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{m.querySelectorAll('.opt').forEach(x=>x.disabled=true);ans(b.dataset.i,v.q)})},
+  text(v){m.innerHTML=`<h2>${esc(v.prompt)}</h2><form style="display:grid;gap:12px"><input id="a" maxlength="${+v.max||40}" autocomplete="off" placeholder="${esc(v.ph||'Type your answer')}" aria-label="Your answer"><div id="err"></div><button class="go">Send it</button></form>`;
+    m.querySelector('form').onsubmit=e=>{e.preventDefault();const s=$('#a').value.trim();if(!s)return;$('.go').disabled=true;$('#err').textContent='';ans(s,v.q)}},
+  slide(){m.innerHTML=`<p style="text-align:center">Slide your thumb left and right to move your esky.</p><div class="pad"><i id="knob"></i></div>`;
+    const p=$('.pad'),k=$('#knob');let last=0,x=.5,sent=.5;
+    const mv=e=>{const r=p.getBoundingClientRect();x=Math.max(0,Math.min(1,((e.clientX-r.left)/r.width-.1)/.8));k.style.left=e.clientX-r.left+'px';k.style.top=e.clientY-r.top+'px'};
+    p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);mv(e)};p.onpointermove=e=>{if(e.pressure||e.buttons||e.pointerType==='touch')mv(e)};
+    const t=setInterval(()=>{if(Math.abs(x-sent)>.002||++last>20){last=0;sent=x;inp({x:+x.toFixed(3)})}},33);cleanup=()=>clearInterval(t)},
+  stick(){m.innerHTML=`<div class="row"><div class="pad"><i id="knob"></i></div><button id="bomb">Throw</button></div><p style="text-align:center">Left thumb runs. Right thumb throws the way you're facing.</p>`;
+    const p=$('.pad'),k=$('#knob'),b=$('#bomb');let o=null,s=[0,0],sent='',n=0;
+    const mv=e=>{let dx=(e.clientX-o[0])/60,dy=(e.clientY-o[1])/60;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}s=l<.15?[0,0]:[dx,dy];const r=p.getBoundingClientRect();k.style.left=o[0]-r.left+dx*50+'px';k.style.top=o[1]-r.top+dy*50+'px'};
+    p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);o=[e.clientX,e.clientY];mv(e)};p.onpointermove=e=>o&&mv(e);
+    p.onpointerup=p.onpointercancel=()=>{o=null;s=[0,0];k.style.left=k.style.top='50%'};
+    b.onpointerdown=e=>{e.preventDefault();b.classList.add('on');inp({b:1})};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>b.classList.remove('on');
+    const t=setInterval(()=>{const j=s.map(v=>v.toFixed(2)).join();if(j!==sent||++n>15){n=0;sent=j;inp({sx:+s[0].toFixed(2),sy:+s[1].toFixed(2)})}},33);cleanup=()=>clearInterval(t)},
+  hold(){m.innerHTML=`<div id="hold">Hold to sneak</div><p style="text-align:center">Let go the moment Nan stirs.</p>`;
+    const h=$('#hold');let d=0;const f=v=>{if(d===v)return;d=v;h.classList.toggle('on',!!v);h.textContent=v?'Sneaking':'Hold to sneak';inp({h:v})};
+    h.onpointerdown=e=>{h.setPointerCapture(e.pointerId);f(1)};h.onpointerup=h.onpointercancel=()=>f(0);
+    const t=setInterval(()=>inp({h:d}),400);cleanup=()=>clearInterval(t)},
+  draw(v){
+    const C=['#07323b','#e13f28','#ffcf33','#3f9b46','#1f8fd6','#a5632c'];
+    m.innerHTML=`<h2>Draw: ${esc(v.prompt)}</h2><canvas></canvas><div class="tools">${C.map((c,i)=>`<button class="sw ${i?'':'on'}" style="--c:${c}" aria-label="Colour ${i+1}"></button>`).join('')}</div><div class="tools"><button class="t" id="un">Undo</button><button class="t" id="sz">Thick</button><button class="go" style="padding:12px">Done</button></div>`;
+    const c=$('canvas'),x=c.getContext('2d');const s=Math.min(m.clientWidth-32,m.clientHeight-250);const S=Math.max(220,s);c.style.width=c.style.height=S+'px';c.width=c.height=S*2;
+    let st=[],cur=null,col=0,w=1;
+    const line=l=>{x.strokeStyle=C[l.c];x.lineWidth=(l.w?22:9)*c.width/1000;x.lineCap=x.lineJoin='round';x.beginPath();for(let i=0;i<l.p.length;i+=2)x[i?'lineTo':'moveTo'](l.p[i]*c.width/1000,l.p[i+1]*c.width/1000);if(l.p.length===2)x.lineTo(l.p[0]*c.width/1000+.1,l.p[1]*c.width/1000);x.stroke()};
+    const all=()=>{x.clearRect(0,0,c.width,c.height);st.forEach(line)};
+    const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top].map(q=>Math.max(0,Math.min(1000,Math.round(q/r.width*1000))))};
+    w=0;c.onpointerdown=e=>{if(cur)return;c.setPointerCapture(e.pointerId);cur={c:col,w,p:pt(e)};st.push(cur);line(cur)};
+    c.onpointermove=e=>{if(!cur)return;const ev=e.getCoalescedEvents?.();for(const g of ev?.length?ev:[e]){const[a,b]=pt(g),n=cur.p.length;if(Math.hypot(a-cur.p[n-2],b-cur.p[n-1])>7)cur.p.push(a,b)}line(cur)};
+    c.onpointerup=c.onpointercancel=()=>{cur=null;net.send({t:'draft',a:st,q:v.q})};
+    m.querySelectorAll('.sw').forEach((b,i)=>b.onclick=()=>{m.querySelector('.sw.on').classList.remove('on');b.classList.add('on');col=i});
+    $('#un').onclick=()=>{st.pop();all()};$('#sz').onclick=e=>{w=1-w;e.target.textContent=w?'Thin':'Thick'};
+    $('.go').onclick=()=>{if(st.length)ans(st,v.q)}}
+};
+// Rejoin on refresh; a fresh scan with a known name goes straight in
+{const h=location.hash.slice(1).toUpperCase();
+ if(h.length===4&&name&&get('bx-code')===h){code=h;start()}else joinForm()}
+</script></body></html>
