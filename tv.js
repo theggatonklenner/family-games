@@ -1,8 +1,8 @@
-import { hostNet, LOCAL, VER, LITE, CRASHED, CRASHES } from './net.js?v=31';
-import { ICON, HATS, FACES, face } from './art.js?v=31';
-import { scene, lights } from './scene.js?v=31';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=31';
-import { GAMES, KINDS } from './list.js?v=31';
+import { hostNet, LOCAL, VER, LITE, CRASHED, CRASHES, LOG, because } from './net.js?v=32';
+import { ICON, HATS, FACES, face } from './art.js?v=32';
+import { scene, lights } from './scene.js?v=32';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=32';
+import { GAMES, KINDS } from './list.js?v=32';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -90,7 +90,7 @@ const num = m => { const o = {}; if (Number.isInteger(m.mv) && m.mv >= 0 && m.mv
 /** Apply the hat, face, colour and name someone picked. A colour only if nobody else is wearing it. */
 function dress(p, l) { if (!l || typeof l !== 'object') return; if (Number.isInteger(l.hat) && l.hat >= 0 && l.hat < HATS) p.hat = l.hat; if (Number.isInteger(l.fc) && l.fc >= 0 && l.fc < FACES) p.fc = l.fc; const c = COL.find(x => x[0] === l.color); if (c && ![...P.values()].some(q => q !== p && q.color === c[0])) [p.color, p.ink] = c }
 const you = p => net.send(p.pid, { t: 'you', name: p.name, color: p.color, ink: p.ink, hat: p.hat, fc: p.fc || 0, cup: p.cup, vip: p.pid === vip, ver: VER, cols: COL, used: [...P.values()].filter(x => x !== p).map(x => x.color) });
-const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game, paused, code, upd: stale, lite: LITE, crashes: CRASHES, ...opt, ps: [...P.values()].filter(x => x !== p).map(x => ({ id: x.pid, n: x.name, off: !x.on })) });
+const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game, paused, code, upd: stale, lite: LITE, crashes: CRASHES, log: LOG, ...opt, ps: [...P.values()].filter(x => x !== p).map(x => ({ id: x.pid, n: x.name, off: !x.on })) });
 const remotes = () => { const b = boss(); b && remote(b) };
 let sky = 'dusk'; const setSky = s => { if (s === sky && setSky.on) return; sky = s; setSky.on = 1; scene($('#scene'), s) };
 export const view = (p, v, again = false) => { v.sky = sky; if (v !== p.view) p.vn = (p.vn || 0) + 1; p.view = v; net.send(p.pid, { t: 'view', v, vn: p.vn, again: !!again }) };
@@ -101,8 +101,8 @@ const film = []; let shot = 0;   // the last couple of seconds of action, kept s
 export const hit = (p, c, ms) => { if (live && c === '#e13f28' && ms >= 200) { juice.stop(.06); juice.shake(ms > 400 ? 20 : 11); if (ms > 400) sfx.ooh() } net.send(p.pid, { t: 'hit', c, ms }) };
 // A new version is out: say so, and swap over quietly if nobody is here
 // Reload for a new version. The address changes with it, or the web host can hand back the old page and we would go round in circles.
-const renew = v => { save(); const u = new URL(location.href); u.searchParams.set('u', v || Date.now()); location.replace(u) };
-let stale = false, nextV = 0; async function fresh() { if (LOCAL || stale || document.hidden) return; try { const t = await (await fetch('index.html?t=' + Date.now(), { cache: 'no-store' })).text(), v = +(/tv\.js\?v=(\d+)/.exec(t)?.[1] || 0); if (v > VER) { stale = true; nextV = v; let done = 0; try { done = sessionStorage.getItem('bx-up') } catch {} $('#bupd').hidden = false; if (!game && !online().length && done != v) { try { sessionStorage.setItem('bx-up', v) } catch {} renew(v) } remotes() } } catch {} }
+const renew = (v, r = 'someone pressed reload') => { because(r); save(); const u = new URL(location.href); u.searchParams.set('u', v || Date.now()); location.replace(u) };
+let stale = false, nextV = 0; async function fresh() { if (LOCAL || stale || document.hidden) return; try { const t = await (await fetch('index.html?t=' + Date.now(), { cache: 'no-store' })).text(), v = +(/tv\.js\?v=(\d+)/.exec(t)?.[1] || 0); if (v > VER) { stale = true; nextV = v; $('#bupd').hidden = false; remotes() } } catch {} }
 setInterval(fresh, 180000); setTimeout(fresh, 20000);
 // every phone shows when the game is paused
 let told = false; setInterval(() => { if (told !== paused) { told = paused; for (const p of P.values()) net.send(p.pid, { t: 'paused', on: paused }) } }, 120);
@@ -110,7 +110,7 @@ let lone = 0; setInterval(() => { twins(); if (boss() || !online().length) lone 
 function command(c, a) {
   if (c === 'skip') skip(); if (c === 'quit') quit(); if (c === 'pause') pause(); if (c === 'time') pending?.more?.();
   if (['voice', 'music', 'short'].includes(c)) { opt[c] = !opt[c]; saveOpt(); if (c === 'voice' && !opt.voice) hush(); labels() }
-  if (c === 'kick' && a !== vip) kick(a); if (c === 'reset') reset(); if (c === 'update' || c === 'rtv') { save(); setTimeout(() => renew(nextV), 150) } if (c === 'rph') for (const p of P.values()) net.send(p.pid, { t: 'reload' }); if (c === 'code') recode(a);
+  if (c === 'kick' && a !== vip) kick(a); if (c === 'reset') reset(); if (c === 'update' || c === 'rtv') { save(); setTimeout(() => renew(nextV, c === 'update' ? 'update pressed on a phone' : 'reload pressed on a phone'), 150) } if (c === 'rph') for (const p of P.values()) net.send(p.pid, { t: 'reload' }); if (c === 'code') recode(a);
   if (c === 'song') skipSong(); if (c === 'vol') { opt.vol = { 1: .5, 0.5: 1.6, 1.6: 1 }[opt.vol] || 1; saveOpt() }
   remotes();
 }
@@ -120,7 +120,7 @@ const newCode = () => Array.from({ length: 4 }, () => 'BCDFGHJKLMNPRSTVWXZ'[Math
 function recode(want) {
   const n = String(want || newCode()).toUpperCase().replace(/[^A-Z0-9]/g, ''), b = boss(); if (moving) return; if (game) return b && net.send(b.pid, { t: 'err', m: 'Finish this game first, then change the code.' }); if (n.length !== 4) return b && net.send(b.pid, { t: 'err', m: 'The code has to be 4 letters or numbers.' }); if (n === code) return;
   save(); moving = true; for (const p of P.values()) net.send(p.pid, { t: 'code', code: n }); for (const k of [sessionStorage, localStorage]) try { k.setItem('bx', JSON.stringify({ ...JSON.parse(k.getItem('bx')), code: n })) } catch {}
-  show(`<div class="mid"><p class="fz">Your new code</p><h1>${n}</h1><p>Phones will move over by themselves</p></div>`); setTimeout(() => location.reload(), 1600);
+  show(`<div class="mid"><p class="fz">Your new code</p><h1>${n}</h1><p>Phones will move over by themselves</p></div>`); because('the room code was changed'); setTimeout(() => location.reload(), 1600);
 }
 /** Fresh start: scores to zero, anyone who has left is cleared out. The room code and everyone still here stay. */
 function reset() {
@@ -311,7 +311,7 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(pool(Math.max(4, online().length)).find(g => g !== feat)) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=31';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=32';
 /** Every game at once, with the number in the middle. Shown on opening, and again whenever the room has been idle for a bit. */
 let wallAt = Date.now(); function wall(ms = 6500) {
   if (game || stage.dataset.s !== 'lobby' || $('.wall')) return; wallAt = Date.now(); const W = document.createElement('div'), n = GAMES.length, cols = 14, rows = Math.ceil(n / cols); W.className = 'wall'; const L = shuffle(GAMES); W.innerHTML = `<canvas width="${LITE ? 960 : 1920}" height="${LITE ? 540 : 1080}"></canvas><div class="wn"><b>0</b><span>games</span></div>`; stage.append(W);

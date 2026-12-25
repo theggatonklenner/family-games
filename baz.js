@@ -1,7 +1,7 @@
 // Baz the bin chicken: the host. Voice, captions, music and sound effects.
-import { LITE } from './net.js?v=31';
-import { SONGS } from './songs.js?v=31';
-import { circ, el, rr, poly, line } from './art.js?v=31';
+import { LITE } from './net.js?v=32';
+import { SONGS } from './songs.js?v=32';
+import { circ, el, rr, poly, line } from './art.js?v=32';
 const $ = s => document.querySelector(s), INK = '#07323b';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 export const opt = Object.assign({ voice: true, music: true, short: false, vol: 1 }, get('bx-opt', {}));

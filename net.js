@@ -7,6 +7,10 @@ const was = +LS('bx-beat') || 0, clean = LS('bx-bye') === '1', isTV = !/play\.ht
 export const CRASHED = isTV && was > 0 && !clean && Date.now() - was < 90000; if (CRASHED) { LS('bx-crash', (+LS('bx-crash') || 0) + 1); LS('bx-lite', '1') }
 export const LITE = isTV && (/web0?s|tizen|smart-?tv|hbbtv|vidaa|bravia|netcast|crkey|aft[a-z]/i.test(navigator.userAgent) || new URLSearchParams(location.search).has('lite') || LS('bx-lite') === '1' || navigator.deviceMemory < 3), CRASHES = +LS('bx-crash') || 0;
 if (isTV) { LS('bx-bye', '0'); const b = () => LS('bx-beat', Date.now()); b(); setInterval(b, 4000); addEventListener('pagehide', () => LS('bx-bye', '1')) }
+// Why this page last (re)loaded, newest first. Shown in the host's settings so a surprise reload can be explained.
+const page = /play\.html/.test(location.pathname) ? 'phone' : 'tv', whyK = 'bx-why-' + page, logK = 'bx-log-' + page, why = LS(whyK), log = (() => { try { return JSON.parse(LS(logK)) || [] } catch { return [] } })();
+const nav = performance.getEntriesByType?.('navigation')[0]?.type; if (why || nav === 'reload' || CRASHED || document.wasDiscarded) { log.unshift([Date.now(), why || (CRASHED ? 'the page died, probably out of memory' : document.wasDiscarded ? 'the browser put it to sleep' : 'the browser or a person reloaded it')]); LS(logK, JSON.stringify(log.slice(0, 5))) } LS(whyK, '');
+export const because = r => LS(whyK, r), LOG = log.slice(0, 4);
 export const DEV = { get id() { return ID } };
 export const LOCAL = Q.has('local');           // same-browser testing only
 const PRE = 'bykxmas26-';
