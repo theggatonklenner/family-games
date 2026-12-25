@@ -1,10 +1,10 @@
 // The Homemade Board Game: the family writes the squares, then races around them.
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, rank, sfx, quip, opt, party, hit, view, mugs } from './tv.js?v=17';
-import { baz, hush } from './baz.js?v=17';
-import { at, circ, el, rr, line, poly, face, present } from './art.js?v=17';
-import { label } from './games.js?v=17';
-import { duel } from './big.js?v=17';
-import { TRIVIA } from './content.js?v=17';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, rank, sfx, quip, opt, party, hit, view, mugs } from './tv.js?v=18';
+import { baz, hush } from './baz.js?v=18';
+import { at, circ, el, rr, line, poly, face, present } from './art.js?v=18';
+import { label } from './games.js?v=18';
+import { duel } from './big.js?v=18';
+import { TRIVIA } from './content.js?v=18';
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), and = L => L.length < 2 ? L[0] || '' : L.slice(0, -1).join(', ') + ' and ' + L.at(-1);
 const DARE = ['Do your best kick, right now', 'Sing a Christmas carol like an opera singer', 'Do an impression of someone in this room', 'Talk like a pirate until your next turn', 'Give a ten second speech about ham', 'Do ten star jumps while everyone counts', 'Show everyone the last photo on your phone', 'Balance something on your head for one whole turn', 'Say something nice to everyone here', 'Do your best kookaburra'];
 const MOST = ['fall asleep first tonight', 'cry at an ad', 'lose a fight with a magpie', 'eat the last pavlova', 'get lost in their own suburb', 'text back three days later', 'burn water', 'laugh at their own joke', 'win a fight with a kangaroo', 'forget where they parked'];

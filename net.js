@@ -1,5 +1,6 @@
 // Phone <-> TV messaging. Tries a direct WebRTC link first, then a public relay.
 const Q = new URLSearchParams(location.search);
+export const VER = +(new URL(import.meta.url).searchParams.get('v') || 0);
 export const LOCAL = Q.has('local');           // same-browser testing only
 const PRE = 'bykxmas26-';
 const BROKERS = ['wss://mqtt.eclipseprojects.io:443/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'];

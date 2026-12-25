@@ -21,7 +21,7 @@ export const spider = c => { for (const s of [-1, 1]) for (let i = 0; i < 4; i++
 export const esky = (c, col = '#e13f28') => { line(c, [[-52, -14], [-52, -44], [52, -44], [52, -14]], '#dfe9ea', 7); rr(c, -62, -20, 124, 62, 9, col); rr(c, -68, -30, 136, 20, 7, '#fff'); rr(c, -62, 14, 124, 9, 0, '#fff') };
 export const balloon = (c, col = '#1f8fd6') => { el(c, 0, 0, 32, 38, col); poly(c, [[-8, 44], [8, 44], [0, 34]], col); el(c, -11, -13, 7, 11, '#ffffffaa', .4) };
 export const pav = c => { el(c, 0, 40, 62, 10, '#dfe9ea'); rr(c, -48, 2, 96, 38, 14, '#fbeed8'); el(c, 0, 4, 48, 15, '#fff'); for (const [x, y] of [[-26, -4], [4, -10], [30, -2]]) { poly(c, [[x - 11, y - 8], [x + 11, y - 8], [x, y + 13]], '#e13f28'); el(c, x, y - 9, 11, 5, '#e13f28'); rr(c, x - 5, y - 17, 10, 5, 2, '#3f9b46') } el(c, -10, 10, 9, 7, '#7dbb42'); el(c, 18, 11, 9, 7, '#7dbb42') };
-export const HATS = 6;
+export const HATS = 14, FACES = 8;
 export function hat(c, h) {     // sits on a head of radius 40
   if (h === 0) { poly(c, [[-38, -20], [38, -20], [10, -74], [46, -56]], '#e13f28'); rr(c, -44, -30, 88, 17, 9, '#fff'); circ(c, 48, -52, 12, '#fff') }
   if (h === 1) { el(c, 0, -24, 62, 13, '#fff'); rr(c, -34, -60, 68, 36, 14, '#fff'); rr(c, -34, -36, 68, 9, 0, '#3f9b46') }
@@ -29,11 +29,24 @@ export function hat(c, h) {     // sits on a head of radius 40
   if (h === 3) { poly(c, [[-38, -22], [-44, -58], [-20, -40], [0, -68], [20, -40], [44, -58], [38, -22]], '#ffcf33') }
   if (h === 4) { c.fillStyle = INK; c.beginPath(); c.arc(0, -20, 38, Math.PI, 0); c.fill(); rr(c, 0, -28, 62, 10, 5, INK) }
   if (h === 5) { for (const s of [-1, 1]) line(c, [[s * 18, -34], [s * 32, -66], [s * 48, -72]], '#7a4a1e', 7), line(c, [[s * 32, -66], [s * 24, -82]], '#7a4a1e', 7); c.fillStyle = '#e13f28'; circ(c, 0, 6, 9, '#e13f28') }
+  if (h === 6) { poly(c, [[-30, -26], [30, -26], [0, -88]], '#6b3fa0'); poly(c, [[-22, -42], [22, -42], [15, -56], [-15, -56]], '#ffcf33'); circ(c, 0, -88, 10, '#f58ab4') }                       // party hat
+  if (h === 7) { c.fillStyle = '#ffcf33'; c.beginPath(); c.arc(0, -20, 38, Math.PI, 0); c.fill(); c.fillStyle = '#1f6fc9'; c.beginPath(); c.moveTo(0, -20); c.arc(0, -20, 38, -2.1, -1.05); c.fill(); rr(c, -42, -26, 84, 9, 4, '#e13f28'); line(c, [[0, -58], [0, -70]], INK, 5); el(c, -17, -71, 17, 5, '#e13f28'); el(c, 17, -71, 17, 5, '#1f6fc9') }   // propeller
+  if (h === 8) { for (const [x, y, r] of [[-22, -58, 20], [22, -58, 20], [0, -68, 23]]) circ(c, x, y, r, '#fff'); rr(c, -31, -54, 62, 32, 5, '#fff'); line(c, [[-13, -48], [-13, -30]], '#dfe9ea', 4); line(c, [[13, -48], [13, -30]], '#dfe9ea', 4) }       // chef
+  if (h === 9) { poly(c, [[-60, -26], [60, -26], [36, -50], [14, -60], [-14, -60], [-36, -50]], INK); circ(c, 0, -44, 9, '#fff'); line(c, [[-14, -32], [14, -32]], '#fff', 5) }     // pirate
+  if (h === 10) { for (const [x, y, f] of [[-34, -26, '#f58ab4'], [-14, -38, '#ffcf33'], [14, -38, '#f58ab4'], [34, -26, '#ffcf33'], [0, -42, '#fff']]) { for (let i = 0; i < 5; i++) circ(c, x + Math.cos(i * 1.257) * 8, y + Math.sin(i * 1.257) * 8, 6, f); circ(c, x, y, 5, '#e8622c') } }  // flowers
+  if (h === 11) { c.fillStyle = '#59626e'; c.beginPath(); c.moveTo(-26, -28); c.quadraticCurveTo(-6, -84, 24, -88); c.quadraticCurveTo(12, -58, 28, -28); c.fill() }        // shark fin
+  if (h === 12) { rr(c, -44, -34, 88, 13, 4, '#fff'); circ(c, 0, -28, 10, '#e13f28'); line(c, [[42, -30], [60, -44]], '#fff', 8); line(c, [[42, -26], [62, -20]], '#fff', 8) }         // headband
+  if (h === 13) { rr(c, -30, -72, 60, 48, 5, INK); rr(c, -46, -30, 92, 10, 5, INK); rr(c, -30, -42, 60, 10, 0, '#e13f28') }        // top hat
 }
 export function face(c, p, o = {}) {
   circ(c, 0, 0, 44, '#fff'); circ(c, 0, 0, 40, p.color);
   const k = p.ink; if (o.out) { for (const x of [-14, 14]) { line(c, [[x - 6, -10], [x + 6, 2]], k, 5); line(c, [[x + 6, -10], [x - 6, 2]], k, 5) } el(c, 0, 20, 8, 9, k) }
-  else { circ(c, -14, -4, 5, k); circ(c, 14, -4, 5, k); c.strokeStyle = k; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.arc(0, 8, 14, .3, Math.PI - .3); c.stroke() }
+  else {
+    const f = p.fc || 0, eye = x => circ(c, x, -4, 5, k), smile = (r = 14, y = 8) => { c.strokeStyle = k; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.arc(0, y, r, .3, Math.PI - .3); c.stroke() };
+    if (f === 3) { rr(c, -29, -13, 25, 18, 7, INK); rr(c, 4, -13, 25, 18, 7, INK); line(c, [[-30, -10], [30, -10]], INK, 5); line(c, [[-23, -8], [-17, -2]], '#ffffff99', 3); line(c, [[10, -8], [16, -2]], '#ffffff99', 3); smile() }
+    else if (f === 4) { eye(-14); line(c, [[8, -4], [20, -4]], k, 5); smile() } else if (f === 6) { eye(-14); eye(14); line(c, [[-23, -17], [-8, -12]], k, 5); line(c, [[23, -17], [8, -12]], k, 5); line(c, [[-10, 18], [10, 18]], k, 5) }
+    else { eye(-14); eye(14); if (f === 1) { c.fillStyle = k; c.beginPath(); c.arc(0, 8, 17, 0, Math.PI); c.fill(); rr(c, -13, 8, 26, 6, 1, k === '#fff' ? p.color : '#fff') } else if (f === 2) { smile(); rr(c, -1, 16, 15, 17, 7, '#ff7d93') } else if (f === 5) { el(c, -10, 13, 13, 7, INK, -.25); el(c, 10, 13, 13, 7, INK, .25) } else if (f === 7) el(c, 0, 17, 8, 10, k); else smile() }
+  }
   hat(c, p.hat);
 }
 export function nan(c, st, t) {  // st: 0 asleep, 1 stirring, 2 awake

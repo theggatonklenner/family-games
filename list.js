@@ -1,9 +1,9 @@
-import { GAMES as A } from './games.js?v=17';
-import { MORE } from './games2.js?v=17';
-import { BIG } from './big.js?v=17';
-import { BOARD } from './board.js?v=17';
-import { PENGUIN } from './penguin.js?v=17';
-import { PARTY } from './party.js?v=17';
+import { GAMES as A } from './games.js?v=18';
+import { MORE } from './games2.js?v=18';
+import { BIG } from './big.js?v=18';
+import { BOARD } from './board.js?v=18';
+import { PENGUIN } from './penguin.js?v=18';
+import { PARTY } from './party.js?v=18';
 // Benched: each was a weaker version of something else in the list. Take an id out to bring it back.
 const BENCH = ['brawl', 'esky', 'close', 'share', 'flick'];
 const KIND = { tkd: 'fight', act: 'mini' }, MINI = [...A, ...MORE].filter(g => !BENCH.includes(g.id)).map(g => ({ ...g, kind: KIND[g.kind] || g.kind }));
