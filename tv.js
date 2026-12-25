@@ -1,8 +1,8 @@
-import { hostNet, LOCAL } from './net.js?v=15';
-import { ICON, HATS, face } from './art.js?v=15';
-import { scene, lights } from './scene.js?v=15';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=15';
-import { GAMES, KINDS } from './list.js?v=15';
+import { hostNet, LOCAL } from './net.js?v=16';
+import { ICON, HATS, face } from './art.js?v=16';
+import { scene, lights } from './scene.js?v=16';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=16';
+import { GAMES, KINDS } from './list.js?v=16';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -260,7 +260,7 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(GOOD[(GOOD.indexOf(feat) + 3 + (Math.random() * 7 | 0)) % GOOD.length]) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=15';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=16';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();
@@ -275,6 +275,11 @@ const labels = () => { $('#bvoice').textContent = opt.voice ? 'Voice on' : 'Voic
 { const b = $('#breset'); let t; b.onclick = () => { if (b.dataset.ok) { clearTimeout(t); delete b.dataset.ok; b.textContent = 'Reset game'; return command('reset') } b.dataset.ok = 1; b.textContent = 'Click again to reset'; t = setTimeout(() => { delete b.dataset.ok; b.textContent = 'Reset game' }, 4000) } }
 // only one TV page can run a room: the newest one wins
 try { const bc = new BroadcastChannel('bx-tv'); bc.onmessage = e => { if (e.data === code) location.replace('moved.html') }; bc.postMessage(code) } catch {}
+if (!LOCAL) navigator.serviceWorker?.register('sw.js').catch(() => {});
+let offer = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); offer = e; $('#binst').hidden = false }); addEventListener('appinstalled', () => { $('#binst').hidden = true }); $('#binst').onclick = () => { offer?.prompt(); offer = null; $('#binst').hidden = true };
+// No zooming. iPhones ignore the viewport setting, so pinch and trackpad zoom are stopped here; two thumbs on the controls still work.
+for(const t of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 $('#bset').onclick = () => $('#nav').classList.toggle('open'); addEventListener('click', e => { if (!e.target.closest('#nav')) $('#nav').classList.remove('open') });
 $('#bskip').onclick = skip; $('#bquit').onclick = quit; $('#bpause').onclick = pause; $('#bfull').onclick = full; $('#bvoice').onclick = () => command('voice'); $('#bmusic').onclick = () => command('music'); $('#bnext').onclick = skipSong; $('#lights').innerHTML = lights(26, 4); setSky('dusk');
 document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => b.blur()));

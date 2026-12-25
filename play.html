@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="robots" content="noindex"><meta name="theme-color" content="#0a7480">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0b1626"><link rel="manifest" href="play.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backyard"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Backyard Christmas</title>
-<link rel="stylesheet" href="base.css?v=15">
+<link rel="stylesheet" href="base.css?v=16">
 <style>
+*{touch-action:pan-x pan-y}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{position:fixed;inset:0;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;font-size:18px;
+body{position:fixed;inset:0;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:18px;
  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{display:flex;align-items:center;gap:12px;padding:8px 16px;margin:12px 12px 0;border-radius:16px;background:var(--me,var(--deep));color:var(--meink,#fff);font-weight:700;min-height:48px}
 #cup{margin-left:auto}#me{width:44px;height:44px;margin:-6px 0;background:none;border-radius:0}#rb{background:var(--sun);color:var(--ink);border-radius:12px;padding:12px 12px;font-weight:700;font-size:15px}
@@ -123,6 +124,7 @@ header{margin:0;border-radius:0;background:#0b1626;color:#fff;padding:12px 16px;
 .pick button{padding:16px 20px;gap:4px;border-radius:16px}.pick b{font:700 21px/1.2 Figtree}.pick span{font-weight:500}.btns button,#hold,#bomb,.pad{border-radius:24px}.btns .on,#bomb.on,#hold.on{transform:scale(.98)}
 #hb{padding:8px 16px calc(12px + env(safe-area-inset-bottom))}#hb button{height:48px;border-radius:12px;background:var(--raise);font-weight:600}#hb button:first-child{background:var(--raise);color:#fff}.jn{width:100%;gap:12px}.jn h1{font-size:44px}.jn p{font-weight:500;margin-bottom:12px}
 .kc:not(.p),.pad,.t,.last,.stp button,.mbar{background:var(--raise)}.pad{box-shadow:none}
+.ins{background:var(--raise);border-radius:16px;padding:16px;display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center}.ins img{border-radius:12px;display:block}.ins b{display:block;font-size:17px}.ins span{display:block;color:var(--soft);font-size:15px;font-weight:500;line-height:1.35;margin-top:4px}.ins button{min-height:48px;border-radius:12px;background:var(--sun);color:var(--ink);font-weight:700;font-size:16px}.ins .q{background:#24364f;color:#fff}.ins>:nth-last-child(1):nth-child(3){grid-column:1/-1}#ins:empty{display:none}
 @media(max-height:620px){.yard .big{width:150px!important}}
 </style></head><body>
 <canvas id="scene"></canvas><div id="lights"></div>
@@ -132,9 +134,9 @@ header{margin:0;border-radius:0;background:#0b1626;color:#fff;padding:12px 16px;
 <div id="sheet" hidden></div><div id="toast" hidden></div><div id="det" hidden></div><div id="flash"></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,LOCAL} from './net.js?v=15';
-import {scene,lights} from './scene.js?v=15';
-import {face,paint,shirt,TEES,ICON} from './art.js?v=15';
+import {joinNet,LOCAL} from './net.js?v=16';
+import {scene,lights} from './scene.js?v=16';
+import {face,paint,shirt,TEES,ICON} from './art.js?v=16';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -151,7 +153,7 @@ const one=s=>/[.?!] ./.test(s)?s:String(s).replace(/\.$/,'');
 const wait=(t,s='',e=true)=>`<div class="mid ${me?'yard':''}">${me?mug():''}<h1>${esc(t)}</h1><p>${esc(one(s))}</p>${me&&e?emo():''}</div>`;
 function joinForm(msg=''){
   $('#hd').hidden=true;document.body.dataset.v='join';
-  const h=location.hash.slice(1).toUpperCase();
+  const h=location.hash.slice(1).toUpperCase()||get('bx-code')||'';
   m.innerHTML=`<form class="mid jn"><h1>Backyard Christmas</h1><p>Type the code on the TV</p>
   <input id="code" maxlength="4" placeholder="Code on the TV" autocapitalize="characters" autocomplete="off" aria-label="Code on the TV" value="${esc(h)}">
   <input id="name" maxlength="12" placeholder="Your name" autocomplete="off" aria-label="Your name" value="${esc(name)}">
@@ -190,6 +192,14 @@ function onMsg(x){
     cleanup?.();cleanup=null;m.scrollTop=0;(V[x.v.v]||V.wait)(x.v);
   }
 }
+// Installing: Android gives us a button, iPhone needs the Share menu
+let ask1=null;const appd=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,ios=/iP(hone|ad|od)/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask1=e;const b=$('#ins');if(b)b.innerHTML=insHtml()});addEventListener('appinstalled',()=>{ask1=null;const b=$('#ins');if(b)b.innerHTML=''});
+const insHtml=()=>appd||get('bx-noins')||!(ask1||ios)?'':`<div class="ins"><img src="icons/icon-192.png" alt="" width="52" height="52"><div><b>Put this on your home screen</b><span>${ask1?'Full screen, and one tap to get back in':'Tap Share, then Add to Home Screen'}</span></div>${ask1?'<button data-ins="1">Add</button>':''}<button data-ins="0" class="q">Not now</button></div>`;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ins]');if(!b)return;if(b.dataset.ins==='1'&&ask1){const a=ask1;ask1=null;a.prompt();await a.userChoice.catch(()=>{})}else set('bx-noins','1');const i=$('#ins');if(i)i.innerHTML=insHtml()});
+// No zooming. iPhones ignore the viewport setting, so pinch and trackpad zoom are stopped here; two thumbs on the controls still work.
+for(const t of ['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 let rem=null,LIST=null;const cmd=(c,a)=>net.send({t:'vip',c,a});
 function sheet(){const r=rem||{ps:[]},s=$('#sheet');s.hidden=false;const b=(c,t,v='')=>`<button data-c="${c}">${t}<span>${v}</span></button>`;
   s.innerHTML=`<div class="sh"><h2>Settings</h2><button data-c="x">Done</button></div><div class="set">${b('voice','Bird voice',r.voice?'On':'Off')}${b('music','Music',r.music?'On':'Off')}${b('vol','Volume',r.vol<1?'Low':r.vol>1?'High':'Medium')}${b('song','Next song')}${b('short','Game length',r.short?'Short':'Normal')}</div>${r.ps.length?`<p class="lab">Players</p><div class="set">${r.ps.map(p=>`<button data-c="kick" data-a="${esc(p.id)}">${esc(p.n)}<i>Remove</i></button>`).join('')}</div>`:''}<p class="lab">Everyone goes back to zero. The code stays the same.</p><div class="set"><button class="bad" data-c="reset">Reset game</button></div>`;
@@ -212,7 +222,7 @@ const V={
     const row=g=>`<button class="grow ${low(g)?'low':''}" data-d="${esc(g.id)}" ${st(g)}><canvas data-a="${esc(g.id)}" width="200" height="150"></canvas><span><b>${esc(g.name)}</b><small>${esc(g.tag)}</small></span><em>${esc(meta(g))}</em><span class="dots" data-o="${esc(g.id)}">${dots(g.id)}</span></button>`;
     const want=()=>{const W=Object.entries(V.cur.votes).sort((a,b)=>b[1].length-a[1].length).map(e=>by(e[0])).filter(Boolean);const e=$('#want');if(!e)return;const h=W.length?`<h3>${V.cur.boss?'They want':'Votes so far'}</h3>${W.slice(0,3).map(g=>`<div class="wr" ${st(g)}><canvas data-a="${esc(g.id)}" width="120" height="96"></canvas><b data-d="${esc(g.id)}">${esc(g.name)}</b><span class="dots">${dots(g.id)}</span>${V.cur.boss?`<button data-g="${esc(g.id)}" ${low(g)?'disabled':''}>Play</button>`:''}</div>`).join('')}`:'';if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h;e.querySelectorAll('canvas').forEach(c=>art(c,.8))}};
     const body=()=>{const q=S.q.toLowerCase(),B=$('#tl');let h;if(q||S.k!=='Best'){const L=LIST.filter(g=>q?(g.name+' '+g.tag+' '+g.kind).toLowerCase().includes(q):S.k==='New'?fresh(g):S.k==='Under 5 min'?g.mins<5:g.kind===S.k);h=L.map(row).join('')||'<p>Nothing here. Try another word.</p>'}else h=kinds.map((k,i)=>{const A=LIST.filter(g=>g.kind===k),L=A.filter(g=>g.best);return `<section><h3 data-k="${esc(k)}">${esc(k)}<span>See all ${A.length}</span></h3><div class="${i?'shelf':'shelf main'}" data-sh="${esc(k)}">${L.map(i?tile:big).join('')}</div></section>`}).join('');B.innerHTML=h;B.querySelectorAll('canvas').forEach(c=>art(c,c.closest('.bigc')?2.3:c.closest('.grow')?1.05:1.15));B.querySelectorAll('.shelf').forEach(e=>{e.scrollLeft=S.sh[e.dataset.sh]||0;e.onscroll=()=>S.sh[e.dataset.sh]=e.scrollLeft})};
-    m.innerHTML=`${v.boss?`<div class="sd"><div><h2>Christmas Showdown</h2><p>Five games. Everyone votes for the next one, and the last one counts double.</p></div><div class="r"><button class="go" data-g="night">Start</button><button class="go q" data-g="any">Surprise us</button></div></div>`:''}<div id="want"></div><div class="fd"><div class="find"><input id="fs" type="search" placeholder="Search ${LIST.length} games" aria-label="Search games" value="${esc(S.q)}"></div><div class="tabs">${['Best','New','Under 5 min',...kinds].map(x=>`<button data-k="${esc(x)}">${esc(x)}</button>`).join('')}</div></div><div id="tl"></div>`;
+    m.innerHTML=`${v.boss?`<div class="sd"><div><h2>Christmas Showdown</h2><p>Five games. Everyone votes for the next one, and the last one counts double.</p></div><div class="r"><button class="go" data-g="night">Start</button><button class="go q" data-g="any">Surprise us</button></div></div>`:''}<div id="want"></div><div class="fd"><div class="find"><input id="fs" type="search" placeholder="Search ${LIST.length} games" aria-label="Search games" value="${esc(S.q)}"></div><div class="tabs">${['Best','New','Under 5 min',...kinds].map(x=>`<button data-k="${esc(x)}">${esc(x)}</button>`).join('')}</div></div><div id="tl"></div><div id="ins">${insHtml()}</div>`;
     const tabs=()=>m.querySelectorAll('.tabs button').forEach(b=>{const on=b.dataset.k===S.k&&!S.q;b.classList.toggle('on',on);if(on)b.parentElement.scrollTo({left:b.offsetLeft-60,behavior:'smooth'})});
     const D=$('#det'),shut=()=>{open=null;D.hidden=true;D.innerHTML=''},det=g=>{const again=open===g.id;open=g.id;const B=V.cur.boss,on=V.cur.mine===g.id;D.hidden=false;D.innerHTML=`<div class="card ${again?'still':''}" ${st(g)}><button class="x" data-x="1" aria-label="Close"></button><canvas data-a="${esc(g.id)}" width="640" height="380"></canvas><h1>${esc(g.name)}</h1><p class="kk">${esc(g.kind)}. About ${g.mins} min. ${g.min===1?'Any number':g.min+' or more'}.</p><p>${esc(g.how)}</p><span class="dots">${dots(g.id)}</span>${B?`<button class="go" data-g="${esc(g.id)}" ${low(g)?'disabled':''}>${low(g)?`Needs ${g.min} players`:'Play this'}</button>`:`<button class="go" data-v="${esc(g.id)}" style="--c:${on?'#8fe0c8':'#ffcf33'}">${on?'Voted. Tap to undo':'Vote for this'}</button>`}</div>`;art(D.querySelector('canvas'),2.7);if(B&&!again)net.send({t:'peek',g:g.id})};
     const tap=e=>{if(e.target===D)return shut();const b=e.target.closest('[data-g],[data-v],[data-k],[data-x],[data-d]');if(!b||b.disabled)return;const d=b.dataset;if(d.g){navigator.vibrate?.(25);shut();net.send({t:'pick',g:d.g})}else if(d.v)net.send({t:'vote',g:d.v});else if(d.x)shut();else if(d.k){S.k=d.k;S.q='';$('#fs').value='';tabs();body();if(b.tagName==='H3')m.scrollTop=0}else if(d.d)det(by(d.d))};
@@ -313,6 +323,7 @@ const V={
     $('.go').onclick=()=>{if(st.length)ans(st,v.q)}}
 };
 // Rejoin on refresh; a fresh scan with a known name goes straight in
-{const h=location.hash.slice(1).toUpperCase();
+if(!LOCAL)navigator.serviceWorker?.register('sw.js').catch(()=>{});
+{const h=(location.hash.slice(1)||get('bx-code')||'').toUpperCase();   // opened from the home screen there is no code in the address, so use the last one
  if(h.length===4&&name&&get('bx-code')===h){code=h;start()}else joinForm()}
 </script></body></html>

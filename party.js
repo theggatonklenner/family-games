@@ -1,9 +1,9 @@
 // More party games. Each uses the phone in its own way.
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=15';
-import { baz, hush, freeze } from './baz.js?v=15';
-import { at, circ, el, rr, line, poly, present, face } from './art.js?v=15';
-import { label, pops, guy } from './games.js?v=15';
-import { outlast, lawn, count } from './games2.js?v=15';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=16';
+import { baz, hush, freeze } from './baz.js?v=16';
+import { at, circ, el, rr, line, poly, present, face } from './art.js?v=16';
+import { label, pops, guy } from './games.js?v=16';
+import { outlast, lawn, count } from './games2.js?v=16';
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pad = (ps, btns, msg) => ps.forEach(p => { p.in = {}; view(p, { v: 'plat', btns, msg }) });
 
