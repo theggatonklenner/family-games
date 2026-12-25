@@ -114,3 +114,5 @@ body{font-size:1.7rem;height:100vh;overflow:hidden;background:none;color:#fff}
 .pal{flex-basis:9.6rem}.pal.long b{font-size:1.25rem;padding-inline:.45rem}
 #np{top:17.4rem;left:4rem;width:26rem;line-height:1.4;font-size:1.25rem}
 .ladder>div>span{background:var(--night);border-radius:.7rem;padding:.3rem 1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ticket{grid-template-columns:11.6rem minmax(0,1fr);gap:1.4rem;padding:1.5rem}.ticket svg{width:11.6rem;height:11.6rem}.ticket p{font-size:1.3rem}.code{font-size:3rem}.url{font-size:1.02rem!important}
+.games button:disabled canvas{opacity:.3}

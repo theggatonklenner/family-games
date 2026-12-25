@@ -1,8 +1,8 @@
-import { hostNet, LOCAL } from './net.js?v=4';
-import { ICON, HATS, face } from './art.js?v=4';
-import { scene, lights } from './scene.js?v=4';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=4';
-import { GAMES } from './games.js?v=4';
+import { hostNet, LOCAL } from './net.js?v=5';
+import { ICON, HATS, face } from './art.js?v=5';
+import { scene, lights } from './scene.js?v=5';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=5';
+import { GAMES } from './games.js?v=5';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -193,7 +193,7 @@ function cards() {
   const n = online().length, box = $('.games'); if (!box) return;
   box.querySelectorAll('button').forEach((b, i) => { const g = GAMES[i]; b.disabled = n < g.min; b.querySelector('small').textContent = n < g.min ? `Needs ${g.min} player${g.min > 1 ? 's' : ''}` : '' });
 }
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=4';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=5';
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();

@@ -10,7 +10,7 @@ export function scene(cv, name = 'dusk', phone = false) {
   let g = c.createLinearGradient(0, 0, 0, F); g.addColorStop(0, S[0]); g.addColorStop(.62, S[1]); g.addColorStop(1, S[2]); c.fillStyle = g; c.fillRect(0, 0, W, H);
   for (let i = 0; i < (phone ? 70 : 170); i++) { c.globalAlpha = .25 + r() * .6; c.fillStyle = '#fff'; c.beginPath(); c.arc(r() * W, r() * F * .6, (.7 + r() * 1.5) * k, 0, 7); c.fill() } c.globalAlpha = 1;
   // Southern Cross
-  { const x = W * (phone ? .8 : .07), y = H * (phone ? .16 : .33); c.fillStyle = '#fff'; for (const [a, b, s] of [[0, -52, 4.4], [6, 56, 5], [-38, 2, 4.6], [34, -10, 3.8], [16, 16, 2.4]]) { c.beginPath(); c.arc(x + a * k, y + b * k, s * k, 0, 7); c.fill() } }
+  { const x = W * (phone ? .8 : .285), y = H * (phone ? .16 : .42); c.fillStyle = '#fff'; for (const [a, b, s] of [[0, -52, 4.4], [6, 56, 5], [-38, 2, 4.6], [34, -10, 3.8], [16, 16, 2.4]]) { c.beginPath(); c.arc(x + a * k * .8, y + b * k * .8, s * k * .7, 0, 7); c.fill() } }
   // far hills and roofs
   const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t))})` };
   for (const [y, h, t] of [[.9, 40, .45], [.96, 60, .7]]) { c.fillStyle = mix(S[2], S[0], t); c.beginPath(); c.moveTo(0, F); for (let x = 0; x <= W; x += 14 * k) c.lineTo(x, F * y - (Math.sin(x / k / 97 + t * 9) * .5 + Math.sin(x / k / 41 + t * 4) * .35 + r() * .16) * h * k); c.lineTo(W, F + 20); c.lineTo(0, F + 20); c.fill() }
