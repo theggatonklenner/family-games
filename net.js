@@ -1,6 +1,12 @@
 // Phone <-> TV messaging. Tries a direct WebRTC link first, then a public relay.
 const Q = new URLSearchParams(location.search);
 export const VER = +(new URL(import.meta.url).searchParams.get('v') || 0);
+// TV browsers have very little memory and quietly reload a page that uses too much. LITE keeps the page small there, and anywhere a page has died before.
+const LS = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v) } catch {} };
+const was = +LS('bx-beat') || 0, clean = LS('bx-bye') === '1', isTV = !/play\.html/.test(location.pathname) && !new URLSearchParams(location.search).has('nolite');
+export const CRASHED = isTV && was > 0 && !clean && Date.now() - was < 90000; if (CRASHED) { LS('bx-crash', (+LS('bx-crash') || 0) + 1); LS('bx-lite', '1') }
+export const LITE = isTV && (/web0?s|tizen|smart-?tv|hbbtv|vidaa|bravia|netcast|crkey|aft[a-z]/i.test(navigator.userAgent) || new URLSearchParams(location.search).has('lite') || LS('bx-lite') === '1' || navigator.deviceMemory < 3), CRASHES = +LS('bx-crash') || 0;
+if (isTV) { LS('bx-bye', '0'); const b = () => LS('bx-beat', Date.now()); b(); setInterval(b, 4000); addEventListener('pagehide', () => LS('bx-bye', '1')) }
 export const DEV = { get id() { return ID } };
 export const LOCAL = Q.has('local');           // same-browser testing only
 const PRE = 'bykxmas26-';

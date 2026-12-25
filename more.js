@@ -1,9 +1,9 @@
 // Mini golf, phone on your forehead, tanks, four square and fishing.
-import { ask, sleep, say, bg, show, card, tell, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, setLikes } from './tv.js?v=30';
-import { hush, baz } from './baz.js?v=30';
-import { at, circ, el, rr, line, poly, face, thong } from './art.js?v=30';
-import { label, pops } from './games.js?v=30';
-import { lawn, count, outlast } from './games2.js?v=30';
+import { ask, sleep, say, bg, show, card, tell, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, setLikes } from './tv.js?v=31';
+import { hush, baz } from './baz.js?v=31';
+import { at, circ, el, rr, line, poly, face, thong } from './art.js?v=31';
+import { label, pops } from './games.js?v=31';
+import { lawn, count, outlast } from './games2.js?v=31';
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = n => Math.random() * n | 0;
 /** Push a circle out of a rectangle [x,y,w,h] and bounce it. Returns the impact speed, or 0. */
 function bounce(b, r, R, e = .8) { const nx = clamp(b.x, R[0], R[0] + R[2]), ny = clamp(b.y, R[1], R[1] + R[3]); let dx = b.x - nx, dy = b.y - ny, d = Math.hypot(dx, dy); if (d >= r) return 0; if (!d) { const s = [[b.x - R[0], -1, 0], [R[0] + R[2] - b.x, 1, 0], [b.y - R[1], 0, -1], [R[1] + R[3] - b.y, 0, 1]].sort((p, q) => p[0] - q[0])[0]; b.x += s[1] * (s[0] + r); b.y += s[2] * (s[0] + r); dx = s[1]; dy = s[2]; d = 1 } else { b.x = nx + dx / d * r; b.y = ny + dy / d * r } dx /= d; dy /= d; const v = b.vx * dx + b.vy * dy; if (v < 0) { b.vx -= (1 + e) * v * dx; b.vy -= (1 + e) * v * dy } return Math.max(1, -v) }
@@ -23,7 +23,7 @@ const HOLES = [
 ];
 const movAt = (m, t) => { const k = (Math.sin(t * m[6]) + 1) / 2; return [m[0] + m[4] * k, m[1] + m[5] * k, m[2], m[3]] }, arms = (m, t) => [0, 1, 2, 3].map(i => t * m[3] + i * 1.5708);
 export function under(c, C, clk, n) {
-      c.fillStyle = '#2b6b39'; c.fillRect(0, 0, 1920, 1080); rr(c, 134, 134, 1652 + 80, 912, 34, '#7a4a22'); rr(c, 160, 160, 1680, 860, 18, '#4fae4a'); c.fillStyle = '#57b852'; for (let i = 0; i < 10; i++) c.fillRect(160 + i * 168, 160, 84, 860);
+      c.fillStyle = '#2b6b39'; c.fillRect(0, 0, 1920, 1080); rr(c, 134, 134, 1652 + 80, 912, 34, '#7a4a22'); rr(c, 160, 160, 1680, 860, 18, '#2f7548'); c.fillStyle = '#35804f'; for (let i = 0; i < 10; i++) c.fillRect(160 + i * 168, 160, 84, 860);
       for (const f of C.fast || []) { rr(c, f[0], f[1], f[2], f[3], 14, '#8bd8ea'); c.save(); c.beginPath(); c.rect(f[0], f[1], f[2], f[3]); c.clip(); const a = Math.atan2(f[5], f[4]); for (let i = -1; i < 6; i++) for (let j = 0; j < 4; j++) { const u = ((i * 100 + clk * 220) % 600) - 60; at(c, f[4] ? f[0] + (f[4] > 0 ? u : f[2] - u) : f[0] + 50 + j * 80, f[4] ? f[1] + 50 + j * 95 : f[1] + u, 1, a, k => poly(k, [[-14, -18], [14, 0], [-14, 18]], '#ffffffaa')) } c.restore() }
       for (const e of C.sand || []) { el(c, e[0], e[1], e[2] + 8, e[3] + 8, '#d9b36a'); el(c, e[0], e[1], e[2], e[3], '#ffe2a0') } for (const e of C.pond || []) { el(c, e[0], e[1], e[2] + 12, e[3] + 12, '#dfe9ea'); el(c, e[0], e[1], e[2], e[3], '#2bb3cf'); for (let i = 0; i < 3; i++) rr(c, e[0] - 60 + Math.sin(clk + i * 2) * 40, e[1] - 30 + i * 28, 60, 5, 2, '#ffffff66') }
       circ(c, ...C.h, 27, '#07182b'); circ(c, ...C.h, 22, '#0b1626'); el(c, C.s[0], C.s[1], 44, 30 + n * 20, '#ffffff22'); for (const w of C.w) { rr(c, w[0], w[1] + 8, w[2], w[3], 10, '#4a2c14'); rr(c, w[0], w[1], w[2], w[3], 10, '#c98d55') } for (const m of C.mov || []) { const w = movAt(m, clk); rr(c, w[0], w[1] + 8, w[2], w[3], 12, '#8e1f2c'); rr(c, w[0], w[1], w[2], w[3], 12, '#e13f28') } for (const b of C.bump || []) { const k = clk - (b[3] ?? -9) < .15 ? 1.15 : 1; circ(c, b[0], b[1], (b[2]) * k, '#fff'); circ(c, b[0], b[1], (b[2] - 9) * k, '#e13f28'); circ(c, b[0], b[1], (b[2] - 24) * k, '#fff') }

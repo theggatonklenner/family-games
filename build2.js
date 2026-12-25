@@ -1,10 +1,10 @@
 // More build-it-yourself: the arena, the marble board and the forts.
-import { ask, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=30';
-import { at, circ, el, rr, line, poly, face, thong, present } from './art.js?v=30';
-import { label, pops } from './games.js?v=30';
-import { count, outlast } from './games2.js?v=30';
-import { arena, puff, yard } from './big.js?v=30';
-import { build, three } from './build.js?v=30';
+import { ask, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=31';
+import { at, circ, el, rr, line, poly, face, thong, present } from './art.js?v=31';
+import { label, pops } from './games.js?v=31';
+import { count, outlast } from './games2.js?v=31';
+import { arena, puff, yard } from './big.js?v=31';
+import { build, three } from './build.js?v=31';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), scrap = (items, o, r) => { for (let i = items.length; i--;) if (Math.hypot(items[i].x - o.x, items[i].y - o.y) < r) items.splice(i, 1); sfx.whoosh() }, council = (c, s, r) => { circ(c, s.x, s.y, r, '#ffcf3344'); label(c, 'Council', s.x, s.y + 10, 34, '#ffcf33') };
 
 // ==================== BUILD THE DOJANG ====================
@@ -77,7 +77,7 @@ function block(c, b, x, y, s, p, t) { if (!b.k) return; y += b.dy * s; if (b.hit
 async function forts(ps) {
   await card('Esky Forts', '', 'Build a fort around your present. Then everybody throws thongs at everybody. If your present gets hit, you are out.'); const GY = 960, n = ps.length, s = Math.min(74, 1700 / n / 6.2) | 0, V = n > 4 ? 1500 : 1620;
   return outlast(ps, opt.short ? 2 : 3, w => `${w} fort${w > 1 ? 's' : ''} left standing`, async (gone, win, r) => {
-    const max = n > 4 ? 10 : 12; show('<canvas id="bd" class="full" width="1920" height="1080"></canvas>'); const cv = document.querySelector('#bd').getContext('2d'), live = new Map(), t0 = Date.now(), order = shuffle(ps), X = i => 1920 * (i + .5) / n - s * 2.5, wall = (c, t) => { yard(c, t); c.fillStyle = '#3f7a35'; c.fillRect(0, GY, 1920, 120); c.fillStyle = '#4fae4a'; c.fillRect(0, GY, 1920, 16) }; let got;
+    const max = n > 4 ? 10 : 12; show('<canvas id="bd" class="full" width="1920" height="1080"></canvas>'); const cv = document.querySelector('#bd').getContext('2d'), live = new Map(), t0 = Date.now(), order = shuffle(ps), X = i => 1920 * (i + .5) / n - s * 2.5, wall = (c, t) => { yard(c, t); c.fillStyle = '#3f7a35'; c.fillRect(0, GY, 1920, 120); c.fillStyle = '#2f7548'; c.fillRect(0, GY, 1920, 16) }; let got;
     const iv = setInterval(() => { const t = (Date.now() - t0) / 1000; wall(cv, t); order.forEach((p, i) => { const g = live.get(p), y = GY - s * 5; rr(cv, X(i) - 8, y - 8, s * 5 + 16, s * 5 + 8, 14, '#0b1626b0'); at(cv, X(i) + s * 2.5, y + s * 2.2, 1.1, 0, k => face(k, p)); label(cv, g ? `${g.filter(b => b.k && b.k !== 4).length} blocks` : 'Building', X(i) + s * 2.5, y + s * 4.2, 26); label(cv, p.name, X(i) + s * 2.5, GY + 50, 30) }); label(cv, 'Build your fort', 960, 130, 80, '#ffcf33'); label(cv, 'Nobody can see where your present is. Yet.', 960, 190, 36) }, 66);
     try { got = await ask(ps, () => ({ v: 'fort', max }), 40, { done: 'Built', msg: 'Do not say where your present is.', tune: 'lobby', draft: (p, a) => live.set(p, fort(a, max)) }) } finally { clearInterval(iv) }
     const S = new Map(order.map((p, i) => { const g = fort(got.get(p), max); settle(g); g.forEach(b => { b.dy = 0 }); return [p, { g, x: X(i), i, on: p.on, out: 0, cd: 0 }] })), shots = [], fx = puff(), pop = pops(), al = () => [...S].filter(([, o]) => o.on && !o.out); let clk = 0, end = 0, big = 0;

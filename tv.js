@@ -1,8 +1,8 @@
-import { hostNet, LOCAL, VER } from './net.js?v=30';
-import { ICON, HATS, FACES, face } from './art.js?v=30';
-import { scene, lights } from './scene.js?v=30';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=30';
-import { GAMES, KINDS } from './list.js?v=30';
+import { hostNet, LOCAL, VER, LITE, CRASHED, CRASHES } from './net.js?v=31';
+import { ICON, HATS, FACES, face } from './art.js?v=31';
+import { scene, lights } from './scene.js?v=31';
+import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=31';
+import { GAMES, KINDS } from './list.js?v=31';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -14,6 +14,7 @@ const MAX = COL.length, HOST = 'Tate';
 // ---------- room, kept over a TV refresh ----------
 const load = k => { try { return JSON.parse(sessionStorage.getItem(k) || localStorage.getItem(k)) } catch { return null } };
 const saved = load('bx') || {};
+if (LITE) { document.documentElement.classList.add('lite'); cv.width = 1280; cv.height = 720 }
 const code = saved.code || Array.from({ length: 4 }, () => 'BCDFGHJKLMNPRSTVWXZ'[Math.random() * 19 | 0]).join('');
 export const P = new Map((Date.now() - (saved.at || Date.now()) < 12 * 36e5 ? saved.players || [] : []).map(p => [p.pid, { ...p, on: false, seen: 0, in: {} }]));
 let moving = false; const save = () => { if (moving) return; try { const s = JSON.stringify({ code, at: Date.now(), players: [...P.values()].map(({ pid, name, color, ink, hat, cup, fc }) => ({ pid, name, color, ink, hat, cup, fc })) }); sessionStorage.setItem('bx', s); localStorage.setItem('bx', s) } catch {} };
@@ -76,6 +77,7 @@ const net = hostNet(code, {
       const n = String(m.name ?? p.name).trim().slice(0, 12); if (n && ![...P.values()].some(q => q !== p && q.name.toLowerCase() === n.toLowerCase())) p.name = n; dress(p, m); crowd = ''; P.forEach(you); save(); line(); lobbyViews(); badge();
     }
     if (m.t === 'rate' && byId(m.g) && (m.v === 1 || m.v === -1)) { (RATE[m.g] ||= {})[p.pid] = { v: m.v, n: p.name }; try { localStorage.setItem('bx-rate', JSON.stringify(RATE)) } catch {} const e = $('.end + .sub .rt'); if (e && cur === m.g) e.textContent = said(m.g); return }
+    if (m.t === 'unbin' && byId(m.g)) { for (const k in RATE[m.g]) if (RATE[m.g][k].v < 0) delete RATE[m.g][k]; try { localStorage.setItem('bx-rate', JSON.stringify(RATE)) } catch {} if (!game) { lobbyViews(); feat = null; feature(byId(m.g), true) } return }
     if (pid === vip) {
       if (m.t === 'next' && pending?.next) pending.next(m.a);
       if (m.t === 'peek' && !game && byId(m.g)) { feature(byId(m.g), true); sfx.tick() }
@@ -88,7 +90,7 @@ const num = m => { const o = {}; if (Number.isInteger(m.mv) && m.mv >= 0 && m.mv
 /** Apply the hat, face, colour and name someone picked. A colour only if nobody else is wearing it. */
 function dress(p, l) { if (!l || typeof l !== 'object') return; if (Number.isInteger(l.hat) && l.hat >= 0 && l.hat < HATS) p.hat = l.hat; if (Number.isInteger(l.fc) && l.fc >= 0 && l.fc < FACES) p.fc = l.fc; const c = COL.find(x => x[0] === l.color); if (c && ![...P.values()].some(q => q !== p && q.color === c[0])) [p.color, p.ink] = c }
 const you = p => net.send(p.pid, { t: 'you', name: p.name, color: p.color, ink: p.ink, hat: p.hat, fc: p.fc || 0, cup: p.cup, vip: p.pid === vip, ver: VER, cols: COL, used: [...P.values()].filter(x => x !== p).map(x => x.color) });
-const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game, paused, code, upd: stale, ...opt, ps: [...P.values()].filter(x => x !== p).map(x => ({ id: x.pid, n: x.name, off: !x.on })) });
+const remote = p => p.pid === vip && net.send(p.pid, { t: 'remote', game: !!game, paused, code, upd: stale, lite: LITE, crashes: CRASHES, ...opt, ps: [...P.values()].filter(x => x !== p).map(x => ({ id: x.pid, n: x.name, off: !x.on })) });
 const remotes = () => { const b = boss(); b && remote(b) };
 let sky = 'dusk'; const setSky = s => { if (s === sky && setSky.on) return; sky = s; setSky.on = 1; scene($('#scene'), s) };
 export const view = (p, v, again = false) => { v.sky = sky; if (v !== p.view) p.vn = (p.vn || 0) + 1; p.view = v; net.send(p.pid, { t: 'view', v, vn: p.vn, again: !!again }) };
@@ -174,15 +176,15 @@ export function ask(ps, viewOf, secs, { check, done = 'Got it', msg = 'Eyes on t
 /** Real-time canvas game. step(dt, t) returns true to finish early. */
 export function loop(secs, step, draw, timer = true) {
   return new Promise((ok, no) => {
-    const g = game, c = cv.getContext('2d'); let t = 0, was = performance.now(); cv.hidden = false; $('#top').hidden = true; g.wake = () => { t = 1e9 }; music('action'); J = { stop: 0, shake: 0, slow: 0 }; live = 1; shot = 0; let grab = 0;
+    const g = game, c = cv.getContext('2d'), Q = cv.width / 1920; let t = 0, was = performance.now(); cv.hidden = false; $('#top').hidden = true; g.wake = () => { t = 1e9 }; music('action'); J = { stop: 0, shake: 0, slow: 0 }; live = 1; shot = 0; let grab = 0;
     (function f(now) {
       const raw = paused ? 0 : Math.min(.05, Math.max(0, (now - was) / 1000)) * FAST; let dt = raw; was = now; if (J.stop > 0) { J.stop -= raw; dt = 0 } else if (J.slow > 0) { J.slow -= raw; dt *= .32 } J.shake *= Math.exp(-raw * 9); t += dt;
       const over = t >= secs || step(dt, t);
-      { const q = J.shake > .6 ? J.shake : 0, z = 1 + q / 700; c.setTransform(z, 0, 0, z, 960 * (1 - z) + (Math.random() - .5) * q, 540 * (1 - z) + (Math.random() - .5) * q) } draw(c, Math.min(t, secs)); if (timer) clock(Math.max(0, secs - t));
-      if (!paused && (!J.mark || J.mark < 9) && (grab -= raw) <= 0) { grab = .06; if (J.mark) J.mark++; const q = film[shot % 34] ||= Object.assign(document.createElement('canvas'), { width: 960, height: 540 }); q.getContext('2d').drawImage(cv, 0, 0, 960, 540); shot++ }
+      { const q = J.shake > .6 ? J.shake : 0, z = 1 + q / 700; c.setTransform(z * Q, 0, 0, z * Q, Q * (960 * (1 - z) + (Math.random() - .5) * q), Q * (540 * (1 - z) + (Math.random() - .5) * q)) } draw(c, Math.min(t, secs)); if (timer) clock(Math.max(0, secs - t));
+      if (!LITE && !paused && (!J.mark || J.mark < 9) && (grab -= raw) <= 0) { grab = .075; if (J.mark) J.mark++; const q = film[shot % 28] ||= Object.assign(document.createElement('canvas'), { width: 640, height: 360 }); q.getContext('2d').drawImage(cv, 0, 0, 640, 360); shot++ }
       if (over && !g.dead && J.mark && !J.shown && shot > 12) {   // show the winning moment again, slowly
-        J.shown = 1; clock(null); live = 0; const n = Math.min(shot, 30), t0 = performance.now(); let skip = false; g.wake = () => { skip = true }; sfx.whoosh();
-        (function r(q) { const k = (q - t0) / 1000, i = k / 2.9; if (g.dead || skip || i >= 1) return fin(); const e = i < .55 ? i * .75 : .4125 + (i - .55) * 1.3, z = 1.04 + i * .1; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(film[(shot - n + Math.min(n - 1, e * n | 0)) % 34], 960 - 960 * z, 540 - 540 * z, 1920 * z, 1080 * z); c.fillStyle = '#060c16'; c.fillRect(0, 0, 1920, 84); c.fillRect(0, 996, 1920, 84); c.fillStyle = '#ffcf33'; c.font = '62px Shrikhand'; c.textAlign = 'left'; c.fillText('Replay', 54, 62); if (k % .8 < .5) { c.fillStyle = '#e13f28'; c.beginPath(); c.arc(1850, 42, 17, 0, 7); c.fill() } requestAnimationFrame(r) })(t0); return
+        J.shown = 1; clock(null); live = 0; const n = Math.min(shot, 25), t0 = performance.now(); let skip = false; g.wake = () => { skip = true }; sfx.whoosh();
+        (function r(q) { const k = (q - t0) / 1000, i = k / 2.9; if (g.dead || skip || i >= 1) return fin(); const e = i < .55 ? i * .75 : .4125 + (i - .55) * 1.3, z = 1.04 + i * .1; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(film[(shot - n + Math.min(n - 1, e * n | 0)) % 28], 960 - 960 * z, 540 - 540 * z, 1920 * z, 1080 * z); c.fillStyle = '#060c16'; c.fillRect(0, 0, 1920, 84); c.fillRect(0, 996, 1920, 84); c.fillStyle = '#ffcf33'; c.font = '62px Shrikhand'; c.textAlign = 'left'; c.fillText('Replay', 54, 62); if (k % .8 < .5) { c.fillStyle = '#e13f28'; c.beginPath(); c.arc(1850, 42, 17, 0, 7); c.fill() } requestAnimationFrame(r) })(t0); return
       }
       function fin() { live = 0; g.wake = null; clock(null); cv.hidden = true; $('#top').hidden = false; music(null); g.dead ? no(QUIT) : ok() }
       if (g.dead || over) { live = 0; g.wake = null; clock(null); cv.hidden = true; $('#top').hidden = false; music(null); return g.dead ? no(QUIT) : ok() }
@@ -208,7 +210,7 @@ export async function standings(ps, line) {
   now.forEach((r, i) => el(r.p).style.transform = `translateY(${i * H}rem)`); sfx.whoosh(); ps.forEach(p => p.was = p.pts); await sleep(2200); hush();
 }
 let conf = []; const cc = $('#conf').getContext('2d');
-export const party = (n = 160) => { const l = $('#lights'); l.classList.remove('chase'); void l.offsetWidth; l.classList.add('chase'); for (let i = 0; i < n; i++) conf.push({ x: Math.random() * 960, y: -20 - Math.random() * 300, v: 90 + Math.random() * 160, w: Math.random() * 6, c: COL[i % 8][0], s: 6 + Math.random() * 8 }); if (conf.length === n) requestAnimationFrame(fall) };
+export const party = (n = 160) => { if (LITE) n = Math.min(40, n * .3 | 0); const l = $('#lights'); l.classList.remove('chase'); void l.offsetWidth; l.classList.add('chase'); for (let i = 0; i < n; i++) conf.push({ x: Math.random() * 960, y: -20 - Math.random() * 300, v: 90 + Math.random() * 160, w: Math.random() * 6, c: COL[i % 8][0], s: 6 + Math.random() * 8 }); if (conf.length === n) requestAnimationFrame(fall) };
 let ft = 0; const fall = n => { const dt = Math.min(.05, (n - ft) / 1000); ft = n; cc.setTransform(1, 0, 0, 1, 0, 0); cc.clearRect(0, 0, 960, 540); conf = conf.filter(o => o.y < 560); for (const o of conf) { o.y += o.v * dt; o.w += dt * 5; cc.setTransform(Math.cos(o.w), Math.sin(o.w), -Math.sin(o.w) * .4, Math.cos(o.w) * .4, o.x + Math.sin(o.w) * 12, o.y); cc.fillStyle = o.c; cc.fillRect(-o.s / 2, -o.s / 2, o.s, o.s) } if (conf.length) requestAnimationFrame(fall) };
 
 const heard = new Set(); let again = null, list = [], cur = '';
@@ -217,7 +219,7 @@ function emote(p, i) { const e = $('#line').children[[...P.keys()].indexOf(p.pid
 setInterval(() => { if (!game) return; const a = [...P.values()].filter(p => p.pts !== undefined); for (const p of a) { const pl = 1 + a.filter(q => q.pts > p.pts).length, k = p.pts + '/' + pl; if (p.pk !== k) { p.pk = k; net.send(p.pid, { t: 'pts', n: p.pts, pl: a.some(q => q.pts) ? pl : 0 }) } } }, 700);
 async function play(id) {
   const G = GAMES.find(x => x.id === id), ps = [...P.values()].filter(p => p.on || Date.now() - p.seen < 240000); if (game || !G || online().length < G.min) return;
-  const g = game = { dead: false, rep: heard.has(id) }; paused = false; again = null; P.forEach(p => { p.pts = undefined; p.vote = null }); played.add(id); cur = id; try { localStorage.setItem('bx-played', JSON.stringify([...played])) } catch {} ps.forEach(p => { p.pts = p.was = p.laughs = 0; p.in = {}; p.pk = null }); setSky(G.sky); setlist(G.songs || 'calm');
+  const g = game = { dead: false, rep: heard.has(id) }; paused = false; again = null; P.forEach(p => { p.pts = undefined; p.vote = null }); played.add(id); cur = id; try { localStorage.setItem('bx-cur', id); localStorage.setItem('bx-played', JSON.stringify([...played])) } catch {} ps.forEach(p => { p.pts = p.was = p.laughs = 0; p.in = {}; p.pk = null }); setSky(G.sky); setlist(G.songs || 'calm');
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = false; $('#tm').hidden = true; remotes(); hush();
   likes = null;
   for (const p of P.values()) if (!ps.includes(p)) view(p, { v: 'wait', title: 'Game on', msg: "You're in the next one." });
@@ -285,8 +287,9 @@ const ORDER = KINDS.flatMap(k => GAMES.filter(g => g.kind === k[0])), KN = Objec
 const INFO = () => ({ t: 'games', list: ORDER.map(g => ({ id: g.id, kind: KN[g.kind], name: g.name, tag: g.tag, how: g.how, min: g.min, c: g.c, k: g.k, nu: g.nu, mins: g.mins, best: g.best })) });
 const played = new Set((() => { try { return JSON.parse(localStorage.getItem('bx-played')) || [] } catch { return [] } })());
 // What people thought of each game, by phone. Loved games come up more, duds stop being picked, and unplayed ones get a turn.
-const RATE = (() => { try { return JSON.parse(localStorage.getItem('bx-rate')) || {} } catch { return {} } })(), score = id => Object.values(RATE[id] || {}).reduce((s, r) => s + r.v, 0), fans = id => Object.values(RATE[id] || {}).filter(r => r.v > 0).map(r => r.n), dud = id => score(id) < 0;
-const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1), said = id => { const f = fans(id), n = Object.keys(RATE[id] || {}).length; return n ? f.length ? `Loved by ${f.length === n && n > 2 ? 'everyone' : and(f)}` : 'Nobody liked that one. It will not come up again.' : '' };
+const RATE = (() => { try { return JSON.parse(localStorage.getItem('bx-rate')) || {} } catch { return {} } })(), score = id => Object.values(RATE[id] || {}).reduce((s, r) => s + r.v, 0), fans = id => Object.values(RATE[id] || {}).filter(r => r.v > 0).map(r => r.n), dud = id => Object.values(RATE[id] || {}).filter(r => r.v < 0).length >= 2;   // two people said never again: it goes in the folder
+const BIN = ['bin', 'Not for us'], kof = g => dud(g.id) ? 'bin' : g.kind, KS = () => GAMES.some(g => dud(g.id)) ? [...KINDS, BIN] : KINDS;
+const and = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a.at(-1), said = id => { const f = fans(id), n = Object.keys(RATE[id] || {}).length; return n ? dud(id) ? 'Two of you said never again, so it goes in the folder.' : f.length ? `Loved by ${f.length === n && n > 2 ? 'everyone' : and(f)}` : 'One vote against. One more and it goes in the folder.' : '' };
 const pool = n => GAMES.filter(g => g.best && n >= g.min && !dud(g.id) && g.id !== cur).map(g => [Math.random() ** (1 / (score(g.id) > 0 ? 2.5 + score(g.id) * .5 : played.has(g.id) ? .6 : 1.6)), g]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
 const votes = () => { const v = {}; for (const p of online()) if (p.vote) (v[p.vote] ||= []).push(p); return v };
 function lobbyViews() {
@@ -299,8 +302,8 @@ function feature(g, hold) {
   if (!g || game || stage.dataset.s !== 'lobby') return; if (hold) { held = Date.now(); wall.bye?.() } const same = feat === g && $('.hero h1')?.textContent === g.name; feat = g; if (same) return badge(); setSky('blue');
   const h = $('.hero'); h.innerHTML = `<canvas width="900" height="700"></canvas><div class="ht"><p class="hk"><span></span></p><h1>${g.name}</h1><p>${g.how}</p><div class="hv"></div><div class="act"><button class="p">Play this</button><button>Start a Showdown</button></div></div>`; { const [a, b] = h.querySelectorAll('.act button'); a.onclick = () => play(feat.id); b.onclick = startNight } h.classList.remove('in'); void h.offsetWidth; h.classList.add('in');
   const c = h.querySelector('canvas').getContext('2d'); c.translate(450, 370); c.scale(4.6, 4.6); c.save(); c.fillStyle = g.c; c.beginPath(); c.ellipse(0, 2, 88, 70, 0, 0, 7); c.fill(); c.globalAlpha = .16; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-14, -16, 0, 0, 0, 0, 7); c.restore(); ICON[g.id](c);
-  const L = ORDER.filter(x => x.kind === g.kind), r = $('.reel'); if (r.dataset.k !== g.kind) { r.dataset.k = g.kind; r.innerHTML = L.map(x => `<button data-g="${x.id}" style="--c:${x.c};--k:${x.k}"><canvas width="220" height="150"></canvas><b>${x.name}</b><span class="vt"></span></button>`).join(''); r.querySelectorAll('button').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.translate(110, 78); c.scale(1.12, 1.12); ICON[b.dataset.g](c); b.onclick = () => feat.id === b.dataset.g ? play(feat.id) : feature(byId(b.dataset.g), true) }) }
-  $('.kinds').innerHTML = KINDS.map(k => `<button data-k="${k[0]}" class="${k[0] === g.kind ? 'on' : ''}">${k[1]}<i>${GAMES.filter(x => x.kind === k[0]).length}</i></button>`).join(''); $('.kinds').querySelectorAll('button:not(.sd)').forEach(b => b.onclick = () => feature(ORDER.find(x => x.kind === b.dataset.k), true)); badge();
+  const kg = kof(g), L = ORDER.filter(x => kof(x) === kg), r = $('.reel'), rk = kg + L.length; if (r.dataset.k !== rk) { r.dataset.k = rk; r.innerHTML = L.map(x => `<button data-g="${x.id}" style="--c:${x.c};--k:${x.k}"><canvas width="220" height="150"></canvas><b>${x.name}</b><span class="vt"></span></button>`).join(''); r.querySelectorAll('button').forEach(b => { const c = b.querySelector('canvas').getContext('2d'); c.translate(110, 78); c.scale(1.12, 1.12); ICON[b.dataset.g](c); b.onclick = () => feat.id === b.dataset.g ? play(feat.id) : feature(byId(b.dataset.g), true) }) }
+  $('.kinds').innerHTML = KS().map(k => `<button data-k="${k[0]}" class="${k[0] === kg ? 'on' : ''}">${k[1]}<i>${GAMES.filter(x => kof(x) === k[0]).length}</i></button>`).join(''); { const o = $('.kinds .on'); if (o) $('.kinds').scrollLeft = o.offsetLeft - $('.kinds').offsetLeft - 200 } $('.kinds').querySelectorAll('button:not(.sd)').forEach(b => b.onclick = () => feature(ORDER.find(x => kof(x) === b.dataset.k), true)); badge();
 }
 function badge() {
   if (!$('.hero')) return; const n = online().length, v = votes(), el = $('.reel').querySelector(`[data-g=${feat.id}]`); $('.reel').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b === el); b.classList.toggle('low', n < byId(b.dataset.g).min); b.querySelector('.vt').innerHTML = (v[b.dataset.g] || []).map(p => mug(p)).join('') }); if (el) { const r = $('.reel'); r.scrollTo({ left: el.offsetLeft - r.clientWidth / 2 + el.clientWidth / 2, behavior: 'smooth' }) }
@@ -308,13 +311,14 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(pool(Math.max(4, online().length)).find(g => g !== feat)) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=30';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=31';
 /** Every game at once, with the number in the middle. Shown on opening, and again whenever the room has been idle for a bit. */
 let wallAt = Date.now(); function wall(ms = 6500) {
-  if (game || stage.dataset.s !== 'lobby' || $('.wall')) return; wallAt = Date.now(); const W = document.createElement('div'), n = GAMES.length, cols = 12; W.className = 'wall'; const L = shuffle(GAMES); W.innerHTML = `<div class="wg">${L.map((g, i) => `<i style="--c:${g.c};--d:${(Math.hypot(i % cols - 5.5, (i / cols | 0) - 2.5) * 70 | 0)}ms"><canvas width="200" height="136"></canvas></i>`).join('')}</div><div class="wn"><b>0</b><span>games</span></div>`; stage.append(W);
-  W.querySelectorAll('canvas').forEach((e, i) => { const c = e.getContext('2d'); c.translate(100, 72); c.scale(.98, .98); ICON[L[i].id](c) }); const b = W.querySelector('b'), t0 = Date.now(), iv = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / 1500); b.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k >= 1) clearInterval(iv) }, 40), bye = () => { clearInterval(iv); clearTimeout(tm); W.classList.add('bye'); setTimeout(() => W.remove(), 400) }, tm = setTimeout(bye, ms); W.onclick = bye; wall.bye = () => W.isConnected && bye();
+  if (game || stage.dataset.s !== 'lobby' || $('.wall')) return; wallAt = Date.now(); const W = document.createElement('div'), n = GAMES.length, cols = 14, rows = Math.ceil(n / cols); W.className = 'wall'; const L = shuffle(GAMES); W.innerHTML = `<canvas width="${LITE ? 960 : 1920}" height="${LITE ? 540 : 1080}"></canvas><div class="wn"><b>0</b><span>games</span></div>`; stage.append(W);
+  { const c = W.querySelector('canvas').getContext('2d'); c.scale(LITE ? .5 : 1, LITE ? .5 : 1); const cw = 1900 / cols, ch = 1060 / rows; L.forEach((g, i) => { const x = 10 + i % cols * cw, y = 10 + (i / cols | 0) * ch, k = Math.min(cw / 200, ch / 140); c.fillStyle = g.c; c.beginPath(); c.roundRect(x + 5, y + 5, cw - 10, ch - 10, 16); c.fill(); c.save(); c.clip(); c.translate(x + cw / 2, y + ch / 2 + 3); c.scale(k, k); ICON[g.id]?.(c); c.restore() }) }
+  const b = W.querySelector('b'), t0 = Date.now(), iv = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / 1500); b.textContent = Math.round(n * (1 - (1 - k) ** 3)); if (k >= 1) clearInterval(iv) }, 40), bye = () => { clearInterval(iv); clearTimeout(tm); W.classList.add('bye'); setTimeout(() => W.remove(), 400) }, tm = setTimeout(bye, ms); W.onclick = bye; wall.bye = () => W.isConnected && bye();
 }
-setInterval(() => { if (!game && stage.dataset.s === 'lobby' && Date.now() - held > 45000 && Date.now() - wallAt > 60000 && !document.hidden) wall() }, 5000);
+setInterval(() => { if (!game && stage.dataset.s === 'lobby' && Date.now() - held > 45000 && !LITE && Date.now() - wallAt > 60000 && !document.hidden) wall() }, 5000);
 function lobby() {
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = true; stage.dataset.s = 'lobby'; music('lobby');
   const q = qrcode(0, 'M'); q.addData(url.href + '#' + code); q.make();
@@ -339,11 +343,11 @@ $('#brl').onclick = $('#bupd').onclick = () => renew(nextV);
 $('#bset').onclick = () => $('#nav').classList.toggle('open'); addEventListener('click', e => { if (!e.target.closest('#nav')) $('#nav').classList.remove('open') });
 $('#bskip').onclick = skip; $('#bquit').onclick = quit; $('#bpause').onclick = pause; $('#bfull').onclick = full; $('#bvoice').onclick = () => command('voice'); $('#bmusic').onclick = () => command('music'); $('#bnext').onclick = skipSong; $('#lights').innerHTML = lights(26, 4); setSky('dusk');
 document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => b.blur()));
-addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && game) { e.preventDefault(); skip() } if (e.key === 'f') full(); if (!game && feat && /^Arrow|Enter/.test(e.key)) { const i = ORDER.indexOf(feat), s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) feature(ORDER[(i + s + ORDER.length) % ORDER.length], true); else if (e.key === 'Enter') play(feat.id); else { const k = KINDS.findIndex(x => x[0] === feat.kind) + (e.key === 'ArrowDown' ? 1 : -1); feature(ORDER.find(x => x.kind === KINDS[(k + KINDS.length) % KINDS.length][0]), true) } } if (e.key === 'p') pause() });
+addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && game) { e.preventDefault(); skip() } if (e.key === 'f') full(); if (!game && feat && /^Arrow|Enter/.test(e.key)) { const i = ORDER.indexOf(feat), s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) feature(ORDER[(i + s + ORDER.length) % ORDER.length], true); else if (e.key === 'Enter') play(feat.id); else { const Z = KS(), k = Z.findIndex(x => x[0] === kof(feat)) + (e.key === 'ArrowDown' ? 1 : -1); feature(ORDER.find(x => kof(x) === Z[(k + Z.length) % Z.length][0]), true) } } if (e.key === 'p') pause() });
 let hi = false; addEventListener('pointerdown', () => { if (!hi && !game) { hi = true; setTimeout(() => speak(quip('hello')), 300) } });
 let moved = 0; addEventListener('pointermove', () => { moved = Date.now(); $('#nav').classList.remove('hide') });
 setInterval(() => $('#nav').classList.toggle('hide', !!game && Date.now() - moved > 3000), 500);
 let wl = null; const lock = async () => { if (wl || document.hidden) return; try { wl = await navigator.wakeLock.request('screen'); wl.addEventListener('release', () => { wl = null }) } catch {} }; lock(); document.addEventListener('visibilitychange', lock); addEventListener('pointerdown', lock); setInterval(lock, 30000);
 addEventListener('beforeunload', e => { if (game && !moving) e.preventDefault() });
 if (LOCAL) { window.__play = play; window.__night = startNight }
-save(); document.fonts.load('40px Shrikhand').finally(lobby);
+save(); document.fonts.load('40px Shrikhand').finally(() => { let last = ''; try { last = CRASHED && localStorage.getItem('bx-cur') } catch {} if (last) lobby.seen = 1; lobby(); if (last && byId(last)) feature(byId(last), true) });

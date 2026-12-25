@@ -1,6 +1,7 @@
 // Baz the bin chicken: the host. Voice, captions, music and sound effects.
-import { SONGS } from './songs.js?v=30';
-import { circ, el, rr, poly, line } from './art.js?v=30';
+import { LITE } from './net.js?v=31';
+import { SONGS } from './songs.js?v=31';
+import { circ, el, rr, poly, line } from './art.js?v=31';
 const $ = s => document.querySelector(s), INK = '#07323b';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 export const opt = Object.assign({ voice: true, music: true, short: false, vol: 1 }, get('bx-opt', {}));
@@ -62,7 +63,7 @@ const VOX = new Set(); fetch(new URL('voice/list.json', import.meta.url)).then(r
 const key = s => { const k = s.toLowerCase().replace(/[^a-z0-9$]/g, ''); let h = 2166136261; for (let i = 0; i < k.length; i++) h = Math.imul(h ^ k.charCodeAt(i), 16777619) >>> 0; return k && h.toString(16).padStart(8, '0') };
 const split = t => (t.replace(/_+/g, 'blank').match(/[^.?!]+[.?!]*["')]*/g) || []).map(s => s.trim()).filter(s => /[a-z0-9]/i.test(s));
 // Played through the sound effects channel, because TV browsers only allow one <audio> at a time and the music has it
-const BUF = new Map(), load = k => { if (!BUF.has(k)) { if (BUF.size > 60) BUF.delete(BUF.keys().next().value); const p = fetch(new URL(`voice/${k}.mp3`, import.meta.url)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(b => new Promise((ok, no) => { const q = ac.decodeAudioData(b, ok, no); q?.catch?.(no) })); p.catch(() => BUF.delete(k)); BUF.set(k, p) } return BUF.get(k) }; let src = null;
+const BUF = new Map(), load = k => { if (!BUF.has(k)) { if (BUF.size > (LITE ? 8 : 40)) BUF.delete(BUF.keys().next().value); const p = fetch(new URL(`voice/${k}.mp3`, import.meta.url)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer() }).then(b => new Promise((ok, no) => { const q = ac.decodeAudioData(b, ok, no); q?.catch?.(no) })); p.catch(() => BUF.delete(k)); BUF.set(k, p) } return BUF.get(k) }; let src = null;
 const cut = () => { try { src && (src.onended = null, src.stop()) } catch {} src = null };
 const talker = () => 'speechSynthesis' in window && speechSynthesis.getVoices().length > 0;
 const voice = () => { const v = speechSynthesis.getVoices().filter(x => /^en/i.test(x.lang)), rate = x => (/natural|premium|enhanced|neural/i.test(x.name) ? 50 : 0) + (/en[-_]AU/i.test(x.lang) ? 12 : /en[-_]GB/i.test(x.lang) ? 14 : 0) + (/william|ryan|thomas|daniel|george|lee|oliver|arthur|uk english male/i.test(x.name) ? 25 : 0) + (/google/i.test(x.name) ? 12 : 0) - (/compact|espeak|albert|bad news|bells|boing|bubbles|cellos|fred|jester|junior|organ|trinoids|whisper|wobble|zarvox|superstar|grandpa|rocko|eddy|flo|reed|sandy|shelley/i.test(x.name) ? 80 : 0); return v.sort((a, b) => rate(b) - rate(a))[0] };
@@ -93,7 +94,7 @@ export function baz(c, t, open, dance) {
   if (t % 3.7 < .13) line(c, [[1, -5], [12, -5]], '#fff', 3); else { circ(c, 6, -5, 6.5, '#fff'); circ(c, 8 + Math.sin(t * .7) * 1.6, -5, 3, INK) } poly(c, [[-20, -12], [18, -17], [-8, -50], [-34, -30]], '#e13f28'); rr(c, -23, -20, 44, 11, 6, '#fff'); circ(c, -35, -28, 8, '#fff'); c.restore();
   poly(c, [[30, 12], [16, 4], [18, 22]], '#ffcf33'); poly(c, [[30, 12], [44, 4], [44, 22]], '#ffcf33'); circ(c, 30, 12, 4.5, '#e13f28'); c.restore();
 }
-{ const c = $('#baz').getContext('2d'); let last = 0; (function f(n) { requestAnimationFrame(f); if (n - last < 33 || $('#baz').offsetParent === null) return; last = n; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 300, 300); c.translate(130, 160); c.scale(1.35, 1.35); baz(c, n / 1000, talking, opt.music && live() && !au.paused && lvl > .4) })(0) }
+{ const c = $('#baz').getContext('2d'); let last = 0; (function f(n) { requestAnimationFrame(f); if (n - last < (LITE ? 90 : 33) || $('#baz').offsetParent === null) return; last = n; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, 300, 300); c.translate(130, 160); c.scale(1.35, 1.35); baz(c, n / 1000, talking, opt.music && live() && !au.paused && lvl > .4) })(0) }
 
 // ---------- what he says ----------
 const LINES = {

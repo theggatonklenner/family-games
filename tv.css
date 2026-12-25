@@ -1,4 +1,4 @@
-:root{--night:#0b1626;--card:#fffdf7;--ease:cubic-bezier(.2,.9,.3,1)}
+:root{--night:#0b1626;--card:#1b2a40;--ease:cubic-bezier(.2,.9,.3,1)}
 html{font-size:min(1vw,1.7778vh)}
 body{font-size:1.7rem;height:100vh;overflow:hidden;background:none;color:#fff}
 #scene{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%;z-index:-2;transition:opacity .7s}
@@ -210,7 +210,7 @@ body:has([data-s=lobby]) #scene{filter:brightness(.72)}
 .spot{padding-bottom:14rem}.spot .mug.huge{width:19rem;height:19rem}
 
 .cnt{position:absolute;left:0;top:-1.4rem;font-size:1.8rem;font-weight:600;color:#fff;display:flex;align-items:baseline;gap:.8rem;z-index:1}.cnt b{font:4.4rem/1 Shrikhand;color:var(--sun)}.hero{padding-top:2.4rem;padding-bottom:.8rem}.hero>canvas{width:23rem;height:17.9rem}.kinds button i{font-style:normal;color:#ffffff80;font-weight:500;margin-left:.6rem;font-size:1.3rem}
-.wall{position:fixed;inset:0;z-index:60;background:#0b1626;display:grid;place-items:center;transition:opacity .35s}.wall.bye{opacity:0}.wg{position:absolute;inset:1.2rem;display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:1fr;gap:.8rem}.wg i{background:var(--c);border-radius:1.2rem;display:grid;place-items:center;overflow:hidden;animation:wl .5s var(--ease) backwards;animation-delay:var(--d)}.wg canvas{width:100%;height:100%;object-fit:contain}@keyframes wl{from{transform:scale(.4);opacity:0}}
+.wall>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.wall{position:fixed;inset:0;z-index:60;background:#0b1626;display:grid;place-items:center;transition:opacity .35s}.wall.bye{opacity:0}.wg{position:absolute;inset:1.2rem;display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:1fr;gap:.8rem}.wg i{background:var(--c);border-radius:1.2rem;display:grid;place-items:center;overflow:hidden;animation:wl .5s var(--ease) backwards;animation-delay:var(--d)}.wg canvas{width:100%;height:100%;object-fit:contain}@keyframes wl{from{transform:scale(.4);opacity:0}}
 .wn{position:relative;background:#0b1626;border-radius:2.4rem;padding:1.6rem 5rem 2rem;text-align:center;display:grid;justify-items:center;box-shadow:0 0 0 1.2rem #0b1626}.wn b{font:15rem/1 Shrikhand;color:var(--sun);min-width:22rem}.wn span{font:4.4rem/1 Shrikhand}
 
 .who5{display:grid;grid-template-columns:1.45fr 1fr;gap:3rem;align-items:start;flex:1}.who5 ol{list-style:none;margin:0;padding:0;display:grid;gap:.7rem;counter-reset:q}.who5 li{counter-increment:q;background:#0b1626d9;border-radius:1.1rem;padding:.8rem 1.6rem;min-height:6.2rem;font-size:2rem;line-height:1.15;font-weight:600;display:flex;gap:1.5rem;align-items:center;color:#ffffffb8}.who5 li::before{content:counter(q);color:var(--sun);font:2.3rem/1 Shrikhand;min-width:1.7rem}.who5 li.new{color:#fff;background:#24364f}.who5 li.off{opacity:.4}.who5 h1{font-size:4.6rem;line-height:1.05;margin-bottom:1.2rem;color:var(--sun)}.gs{display:flex;align-items:center;gap:1rem;font-size:1.7rem;font-weight:600;padding:.25rem 0;color:#ffffffc8}.gs.ok{color:#8fe0c8}
@@ -226,3 +226,10 @@ body:has([data-s=lobby]) #scene{filter:brightness(.72)}
 #line{transition:left .3s var(--ease),transform .3s var(--ease)}#top:has(#say:not([hidden])) #say{max-width:41rem;font-size:1.75rem;line-height:1.25;bottom:1.8rem}
 #top:has(#say:not([hidden])) #line{left:56rem;right:1.4rem;justify-content:flex-start;transform:scale(var(--sq,1));transform-origin:left bottom}
 .rival{position:fixed;inset:0;z-index:80;background:#0b1626f7;display:grid;place-items:center}.rival .act{justify-content:center}
+
+/* TV browsers: no filters, shadows or endless animation */
+.lite #baz{filter:none}.lite .b{animation:none;opacity:.9}.lite #scene,.lite body:has([data-s=lobby]) #scene{filter:none!important}.lite *{text-shadow:none!important;box-shadow:none!important;backdrop-filter:none!important}.lite #clock{box-shadow:inset 0 0 0 .6rem var(--sun)!important}.lite #clock.low{box-shadow:inset 0 0 0 .6rem var(--red)!important}
+
+/* dark cards everywhere except the QR code, which phones need to be light */
+.ticket{--card:#fffdf7;--ink:#07323b}#say,#clock,.a,.duel>div,.seat>div,.emo,#tm,.strip>div,.pics>div,.clues>div{--ink:#fff}.a{color:var(--k,#fff)}#clock.low{color:#ff8a6a}.reel button.on{background:#35507a!important;color:#fff!important}body:has(.wall) #line,body:has(.wall) #hint{visibility:hidden}
+.kinds{overflow-x:auto;scrollbar-width:none}.kinds button{flex:none}#top:has(#say:not([hidden]))~#nav #hint{display:none}

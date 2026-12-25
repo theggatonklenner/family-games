@@ -1,9 +1,9 @@
 // The headliners: four full-length games. Each has a reason to play one more round.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=30';
-import { baz, hush } from './baz.js?v=30';
-import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=30';
-import { label, pops, guy } from './games.js?v=30';
-import { TRIVIA } from './content.js?v=30';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=31';
+import { baz, hush } from './baz.js?v=31';
+import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=31';
+import { label, pops, guy } from './games.js?v=31';
+import { TRIVIA } from './content.js?v=31';
 
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pad = (ps, btns, msg) => ps.forEach(p => { p.in = {}; view(p, { v: 'plat', btns, msg }) });
@@ -125,7 +125,7 @@ function itemArt(c, o, t = 0, run = 0) {
 export function yard(c, t) { const g = c.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, '#12305a'); g.addColorStop(.75, '#d9795a'); g.addColorStop(1, '#f0a868'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080); circ(c, 1500, 560, 120, '#ffd98a'); for (const [y, f, k] of [[720, '#6b3d5c', .006], [800, '#4b2c50', .009]]) { c.fillStyle = f; c.beginPath(); c.moveTo(0, 1080); for (let x = 0; x <= 1920; x += 48) c.lineTo(x, y + Math.sin(x * k + y) * 50 + Math.sin(x * k * 2.7) * 20); c.lineTo(1920, 1080); c.fill() } c.fillStyle = '#1b7f9e'; c.fillRect(0, 1005, 1920, 80); c.fillStyle = '#ffffff44'; for (let i = 0; i < 12; i++) c.fillRect(((i * 190 + t * 30) % 2100) - 90, 1012 + (i % 3) * 18, 90, 5); for (let i = 0; i < 3; i++) at(c, (400 + i * 560 + Math.sin(t * .5 + i) * 120), 1034, .42, 0, k => { rr(k, -90, -14, 180, 34, 16, '#3d7a33'); circ(k, -40, -22, 15, '#3d7a33'); circ(k, -40, -24, 7, '#fff'); circ(k, -38, -24, 4, '#0b1626') }) }
 async function dodgy(ps) {
   const L = pick(COURSES), R = opt.short ? 4 : 8, GOAL = 2000, items = [], base = [...L.b, [L.s[0], L.s[1], 4], [L.f[0], L.f[1], 4]].map(([x, y, w]) => ({ x: x * G, y: y * G, w: w * G, h: G, t: '' })), sx = L.s[0] * G, sy = L.s[1] * G, fx0 = L.f[0] * G, fy = L.f[1] * G; ps.forEach(p => { p.traps = p.home = 0 }); let clk = 0, stuckN = 0;
-  const course = (c, t, run) => { yard(c, t); for (const b of base) { rr(c, b.x, b.y, b.w, G, 10, '#5a3a22'); rr(c, b.x, b.y, b.w, 20, 8, '#4fae4a') } label(c, 'Start', sx + 90, sy + 46, 26); at(c, fx0 + 150, fy - 40, .8, 0, k => { rr(k, -58, -20, 116, 26, 12, '#0b1626'); el(k, 0, -22, 58, 28, '#e13f28'); line(k, [[-36, 4], [-46, 50]], '#0b1626', 7); line(k, [[36, 4], [46, 50]], '#0b1626', 7) }); label(c, 'Barbie', fx0 + 130, fy + 46, 26, '#ffcf33'); for (const o of items) itemArt(c, o, t, run) };
+  const course = (c, t, run) => { yard(c, t); for (const b of base) { rr(c, b.x, b.y, b.w, G, 10, '#5a3a22'); rr(c, b.x, b.y, b.w, 20, 8, '#2f7548') } label(c, 'Start', sx + 90, sy + 46, 26); at(c, fx0 + 150, fy - 40, .8, 0, k => { rr(k, -58, -20, 116, 26, 12, '#0b1626'); el(k, 0, -22, 58, 28, '#e13f28'); line(k, [[-36, 4], [-46, 50]], '#0b1626', 7); line(k, [[36, 4], [46, 50]], '#0b1626', 7) }); label(c, 'Barbie', fx0 + 130, fy + 46, 26, '#ffcf33'); for (const o of items) itemArt(c, o, t, run) };
   const free = (k, x, y) => { const [, w, h] = ITEMS[k], a = { x: x * G, y: y * G, w: w * G, h: h * G }, hitb = b => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; if (x < 0 || y < 2 || x + w > 32 || y + h > 17) return false; if (k === 'council') return true; if (hitb({ x: sx, y: sy - 180, w: 260, h: 260 }) || hitb({ x: fx0 - 20, y: fy - 180, w: 300, h: 260 })) return false; return !base.some(hitb) && !items.some(o => hitb({ x: o.x, y: o.y, w: o.w * G, h: G })) };
   await card('Dodgy Backyard', `First to ${GOAL}`, 'Get to the barbie. But first, everyone adds one thing to the course. If you all make it, it was too easy, and nobody scores.');
   for (let r = 0; r < R; r++) {
