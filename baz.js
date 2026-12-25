@@ -1,6 +1,6 @@
 // Baz the bin chicken: the host. Voice, captions, music and sound effects.
-import { SONGS } from './songs.js?v=13';
-import { circ, el, rr, poly, line } from './art.js?v=13';
+import { SONGS } from './songs.js?v=14';
+import { circ, el, rr, poly, line } from './art.js?v=14';
 const $ = s => document.querySelector(s), INK = '#07323b';
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
 export const opt = Object.assign({ voice: true, music: true, short: false, vol: 1 }, get('bx-opt', {}));
@@ -9,7 +9,9 @@ export const saveOpt = () => { try { localStorage.setItem('bx-opt', JSON.stringi
 // ---------- sound ----------
 let ac, bus;
 const wake = () => {
-  if (!ac) { ac = new AudioContext(); bus = ac.createDynamicsCompressor(); bus.connect(ac.destination) }
+  if (!ac) { ac = new AudioContext(); bus = ac.createDynamicsCompressor(); bus.connect(ac.destination);
+    // a little room echo, so hits and cheers sound like a hall and not a phone
+    const n = ac.sampleRate * .9 | 0, ir = ac.createBuffer(2, n, ac.sampleRate), cv = ac.createConvolver(), wet = ac.createGain(); for (let k = 0; k < 2; k++) { const a = ir.getChannelData(k); for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3 } cv.buffer = ir; wet.gain.value = .22; const dry = bus; bus = ac.createGain(); bus.connect(dry); bus.connect(cv).connect(wet).connect(dry) }
   ac.resume().then(() => document.body.classList.add('snd'));
 };
 addEventListener('pointerdown', wake); addEventListener('keydown', wake);
@@ -27,9 +29,12 @@ let nb; const noise = (d, v, f, when = 0, out, type = 'bandpass') => {
 const run = (n, gap, type, v, d = .16) => n.forEach((f, i) => beep(f, d, type, v, i * gap));
 export const sfx = {
   join: () => run([523, 659, 784], .08, 'triangle', .16), in: () => beep(880, .08), tick: () => beep(1200, .04, 'square', .05), good: () => run([659, 880, 1175], .08, 'triangle', .17), bad: () => { beep(233, .35, 'sawtooth', .1, 0, 110); beep(220, .35, 'sawtooth', .08, .02, 98) },
-  splash: () => { noise(.3, .25, 900); beep(500, .2, 'sine', .12, 0, 90) }, throw: () => beep(300, .12, 'sine', .14, 0, 700), get: () => beep(1000, .07, 'triangle', .1, 0, 1500), slam: () => { beep(130, .35, 'sine', .5, 0, 40); noise(.18, .3, 400) },
+  splash: () => { noise(.3, .25, 900); beep(500, .2, 'sine', .12, 0, 90) }, throw: () => beep(300, .12, 'sine', .14, 0, 700), get: () => beep(1000, .07, 'triangle', .1, 0, 1500), slam: () => { beep(150, .4, 'sine', .55, 0, 36); beep(95, .16, 'triangle', .3, 0, 50); noise(.05, .4, 2600, 0, null, 'highpass'); noise(.22, .34, 380) },
   whoosh: () => noise(.35, .16, 1400), drum: (s = 1.4) => { for (let i = 0; i < s * 22; i++) noise(.06, .05 + i * .004, 220, i / 22) }, honk: () => { for (const w of [0, .28]) { beep(310, .24, 'sawtooth', .16, w, 240); beep(392, .24, 'square', .07, w, 300) } },
-  win: () => { run([523, 659, 784, 1047, 784, 1047, 1319], .12, 'triangle', .2, .26); run([262, 330, 392, 523], .24, 'square', .05, .3) }, snore: () => beep(90, .7, 'sawtooth', .06, 0, 60), alarm: () => { beep(500, .1, 'square', .1); beep(750, .25, 'square', .1, .1) }, laugh: () => run([520, 470, 520, 440], .07, 'square', .05, .06), power: () => run([440, 660, 990], .05, 'square', .07)
+  // a crowd: rushing noise that swells and dies, with whoops over the top
+  cheer: (v = 1) => { if (!live()) return; const t = ac.currentTime; for (const [f, g0] of [[700, .1], [1500, .13], [2600, .06]]) { const s = ac.createBufferSource(), q = ac.createBiquadFilter(), g = ac.createGain(); noise(.01, .001, 500); s.buffer = nb; s.loop = true; s.playbackRate.value = .8 + Math.random() * .4; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = .8; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(g0 * v, t + .35); g.gain.setValueAtTime(g0 * v, t + 1); g.gain.exponentialRampToValueAtTime(.001, t + 2.6); s.connect(q).connect(g).connect(bus); s.start(t); s.stop(t + 2.7) } for (let i = 0; i < 7; i++) { const f = 480 + Math.random() * 420; beep(f, .3 + Math.random() * .25, 'triangle', .035 * v, .1 + Math.random() * 1.1, f * (1.3 + Math.random() * .4)) } },
+  ooh: () => { for (let i = 0; i < 7; i++) { const f = 170 + Math.random() * 130; beep(f, .75 + Math.random() * .3, 'triangle', .06, Math.random() * .09, f * .72) } noise(.6, .07, 650) },
+  win: () => { sfx.cheer(); run([523, 659, 784, 1047, 784, 1047, 1319], .12, 'triangle', .2, .26); run([262, 330, 392, 523], .24, 'square', .05, .3) }, snore: () => beep(90, .7, 'sawtooth', .06, 0, 60), alarm: () => { beep(500, .1, 'square', .1); beep(750, .25, 'square', .1, .1) }, laugh: () => run([520, 470, 520, 440], .07, 'square', .05, .06), power: () => run([440, 660, 990], .05, 'square', .07)
 };
 // Real Christmas songs. One keeps playing across a whole game, quieter while people think or Baz talks.
 const au = new Audio(); au.preload = 'auto'; const queue = {}; let list = 'party', now = null, fails = 0, lvl = .55, vol = 0;

@@ -1,9 +1,9 @@
 // The headliners: four full-length games. Each has a reason to play one more round.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=13';
-import { baz, hush } from './baz.js?v=13';
-import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=13';
-import { label, pops, guy } from './games.js?v=13';
-import { TRIVIA } from './content.js?v=13';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=14';
+import { baz, hush } from './baz.js?v=14';
+import { at, circ, el, rr, line, poly, present, face, thong, croc } from './art.js?v=14';
+import { label, pops, guy } from './games.js?v=14';
+import { TRIVIA } from './content.js?v=14';
 
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pad = (ps, btns, msg) => ps.forEach(p => { p.in = {}; view(p, { v: 'plat', btns, msg }) });
@@ -45,7 +45,7 @@ const STAGES = [
 ];
 const TWISTS = [null, null, ['Moon gravity', { g: .5 }], ['Icy mats', { ice: 1 }], ['Everyone is enormous', { size: 1.4 }], ['One heart each', { one: 1 }], ['Raining thongs', { rain: 1 }], ['Lights out', { dark: 1 }]];
 /** One round of the fighter. Returns the last one standing, or null. */
-async function arena(ps, { stage = pick(STAGES), tw = null, hearts = 3, rise = 20, score = 1 } = {}) {
+async function arena(ps, { stage = pick(STAGES), tw = null, hearts = 3, rise = 20, score = 1, rep = false } = {}) {
   const u = (p, k) => p.up?.[k] || 0, M = tw?.[1] || {}, W = stage[1](), pop = pops(), fx = puff(), Z = 1.08 * (M.size || 1); if (M.ice) W.forEach(b => b.t = 'ice'); const n = ps.length, shots = [], rings = []; let clk = 0, end = 0, won = null, pool = 1200, rain = 0;
   const S = new Map(ps.map((p, i) => { const k = 1 - Math.min(.45, u(p, 'tiny') * .22), x = 960 + (i - (n - 1) / 2) * Math.min(330, 1200 / n); return [p, { x, y: 200, vx: 0, vy: 0, d: x < 960 ? 1 : -1, R: 32 * Z * k, H: 150 * Z * k, k: k * Z, hp: (M.one ? 1 : hearts) + u(p, 'heart'), sh: u(p, 'guard'), rv: u(p, 'revive'), safe: 2, stun: 0, slow: 0, ch: 0, act: null, bird: { x, y: 0, cd: 3 }, last: null }] }));
   const live = () => [...S].filter(([p, s]) => !s.out && p.on);
@@ -55,10 +55,10 @@ async function arena(ps, { stage = pick(STAGES), tw = null, hearts = 3, rise = 2
     const h = 1 / (1 + u(p, 'heavy') * .8); s.hp -= dmg; s.vx = kx * h; s.vy = ky * h; s.fly = 1; s.on = null; s.stun = .34; s.safe = .75; s.act = null; s.ch = 0; if (by) s.last = by; fx.add(s.x, s.y - s.H / 2, 10, '#ffcf33', 420); hit(p, '#e13f28', 260); sfx.slam(); if (by && by !== p && score) { by.pts += 50 * dmg; by.hits = (by.hits || 0) + 1 }
     if (u(p, 'boom')) { const r = 210 + u(p, 'boom') * 60; rings.push({ x: s.x, y: s.y - 60, r, t: 0, f: '#ff5a3c' }); for (const [q, o] of live()) if (q !== p && Math.hypot(o.x - s.x, o.y - s.y) < r) hurt(q, o, p, 1, Math.sign(o.x - s.x || 1) * 950, -650) }
     if (s.hp <= 0) { if (s.rv > 0) { s.rv--; s.hp = 1; s.safe = 2; pop.add(s.x, s.y - s.H - 40, 'Nan says get up!', '#ffcf33'); sfx.power(); return true }
-      s.out = 1; s.vr = Math.random() * 16 - 8; s.vy = -950; s.rot = 0; juice.stop(.16); juice.shake(30); sfx.bad(); const k = s.last && s.last !== p ? s.last : null; if (k) { if (score) k.pts += 100; k.kos = (k.kos || 0) + 1; const o = S.get(k); pop.add(o.x, o.y - o.H - 30, `Got ${p.name}!`, '#ffcf33'); if (u(k, 'heal') && !o.out) o.hp += u(k, 'heal') } else pop.add(s.x, 700, `${p.name} is out!`, '#fff'); tell([p], 'Knocked out', k ? `${k.name} got you. Pick something nasty next.` : 'That was all you.') }
+      s.out = 1; s.vr = Math.random() * 16 - 8; s.vy = -950; s.rot = 0; juice.stop(.16); juice.shake(30); sfx.bad(); sfx.ooh(); const k = s.last && s.last !== p ? s.last : null; if (k) { if (score) k.pts += 100; k.kos = (k.kos || 0) + 1; const o = S.get(k); pop.add(o.x, o.y - o.H - 30, `Got ${p.name}!`, '#ffcf33'); if (u(k, 'heal') && !o.out) o.hp += u(k, 'heal') } else pop.add(s.x, 700, `${p.name} is out!`, '#fff'); tell([p], 'Knocked out', k ? `${k.name} got you. Pick something nasty next.` : 'That was all you.') }
     return true };
   await loop(90, (dt, t) => {
-    clk = t; if (end) { if (t > end + 1.7) return true } else { const L = live(); if (L.length < 2 && (n > 1 || !L.length)) { end = t; won = L[0]?.[0] || null; juice.slow(.9); if (won) { sfx.win(); party(60) } } }
+    clk = t; if (end) { if (t > end + 1.7) return true } else { const L = live(); if (L.length < 2 && (n > 1 || !L.length)) { end = t; won = L[0]?.[0] || null; juice.slow(.9); if (won) { if (rep) juice.replay(); sfx.win(); party(60) } } }
     if (t > rise) pool = Math.max(330, 1200 - (t - rise) * 34); for (const b of W) { if (b.mv) { b.x0 ??= b.x; const x = b.x0 + Math.sin(t * b.sp) * b.mv; b.dx = x - b.x; b.x = x } }
     if (M.rain && t > 2 && (rain -= dt) < 0) { rain = .55; shots.push({ x: 120 + Math.random() * 1680, y: -40, vx: 0, vy: 520, o: null, t: 0 }) }
     for (const [p, s] of S) {
@@ -94,7 +94,7 @@ async function rise(ps) {
   const ladder = (foot = '', busy = () => '') => show(`<div class="mid"><h2 class="vs">First to ${WIN} belts wins</h2><div class="belts">${ps.map(p => `<div style="--c:${p.color};--k:${p.ink}">${tag(p)}<span class="stars">${Array.from({ length: WIN }, (_, i) => `<i class="${i < p.stars ? 'on' : ''}"></i>`).join('')}</span><span class="ups">${Object.entries(p.up).map(([k, v]) => `<em>${upName(k)}${v > 1 ? ` x${v}` : ''}</em>`).join('') || '<small>No upgrades yet</small>'}</span><b>${busy(p)}</b></div>`).join('')}</div><p class="sub">${foot}</p></div>`);
   await card('Black Belt Brawl', `First to ${WIN} belts`, 'Win a round, get a belt. Lose, and you get to pick something unfair. So losing is brilliant. Do not tell the winner.');
   for (let r = 0; r < MAX; r++) {
-    const tw = r ? pick(TWISTS) : null; await card(tw ? tw[0] : r ? st[r % 5][0] : 'Round 1', tw ? st[r % 5][0] : r ? '' : 'Hold kick, then let go for a big one'); const w = await arena(ps, { stage: st[r % 5], tw }); if (w) { w.stars++; w.pts += 400 } ladder(w ? `${esc(w.name)} takes a belt.` : 'Nobody gets a belt.'); if (w && w.stars >= WIN) { await say(`${w.name} is the grand master. Everyone bow. Lower.`); break } if (r === MAX - 1) break; await sleep(1500);
+    const tw = r ? pick(TWISTS) : null; await card(tw ? tw[0] : r ? st[r % 5][0] : 'Round 1', tw ? st[r % 5][0] : r ? '' : 'Hold kick, then let go for a big one'); const w = await arena(ps, { stage: st[r % 5], tw, rep: ps.some(p => p.stars === WIN - 1) }); if (w) { w.stars++; w.pts += 400 } ladder(w ? `${esc(w.name)} takes a belt.` : 'Nobody gets a belt.'); if (w && w.stars >= WIN) { await say(`${w.name} is the grand master. Everyone bow. Lower.`); break } if (r === MAX - 1) break; await sleep(1500);
     const L = ps.filter(p => p !== w && p.on), D = new Map(L.map(p => { const behind = Math.max(...ps.map(q => q.stars)) - p.stars; return [p, shuffle(UPS).slice(0, behind > 1 ? 4 : 3)] })); if (!L.length) continue; if (w) tell([w], 'You won', 'So you get nothing. The others are picking upgrades. Be nervous.'); bg(w ? `Losers, pick something unfair. ${w.name}, just stand there.` : 'Everybody picks.'); ladder(w ? 'Losers are choosing their upgrades' : 'Everyone chooses an upgrade', p => L.includes(p) ? 'Choosing' : '');
     const a = await ask(L, p => ({ v: 'cards', prompt: 'Pick one. It stacks.', opts: D.get(p).map(x => ({ id: x[0], t: x[1] + (p.up[x[0]] ? ` x${p.up[x[0]] + 1}` : ''), d: x[2] })) }), 22, { done: 'Ooh, nasty', tune: 'tense', check: (p, id) => D.get(p).some(x => x[0] === id) ? '' : 'Pick one of those.' }); hush(); const got = new Map(); for (const p of L) { const id = a.get(p) || D.get(p)[0][0]; p.up[id] = (p.up[id] || 0) + 1; got.set(p, upName(id)) } sfx.power(); ladder('', p => got.has(p) ? '+ ' + got.get(p) : ''); await sleep(3300);
   }

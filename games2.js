@@ -1,7 +1,7 @@
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, juice, mugs as faces } from './tv.js?v=13';
-import { hush, baz, beep, freeze } from './baz.js?v=13';
-import { at, circ, el, rr, line, poly, present, esky, face, paint, okArt, thong } from './art.js?v=13';
-import { LET, deal, norm, near, text, label, chips, pops, guy, hall } from './games.js?v=13';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, juice, mugs as faces } from './tv.js?v=14';
+import { hush, baz, beep, freeze } from './baz.js?v=14';
+import { at, circ, el, rr, line, poly, present, esky, face, paint, okArt, thong } from './art.js?v=14';
+import { LET, deal, norm, near, text, label, chips, pops, guy, hall } from './games.js?v=14';
 
 // ---------- shared bits for games seen from above ----------
 const ring = (ps, rx, ry, cx = 960, cy = 590) => new Map(ps.map((p, i) => { const a = i / ps.length * 6.283 - 1.57; return [p, { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, vx: 0, vy: 0, a: a + 3.14, on: p.on, out: 0 }] }));
@@ -17,7 +17,7 @@ const award = (S, k, f) => { const e = by(S, k); return e[1][k] ? [[e[0], f(e[1]
 /** Knockout rounds: last one standing. round(S, live, api) runs one loop. */
 export async function outlast(ps, R, names, run) {
   const ctl = ps.map(p => p.view); ps.forEach(p => { p.wins = 0 });
-  for (let r = 0; r < R; r++) { const x = r === R - 1 && R > 1 ? 2 : 1; if (R > 1) await card(x > 1 ? 'Last round' : `Round ${r + 1}`, x > 1 ? 'Double points' : ''); ps.forEach((p, i) => { p.in = {}; if (r) view(p, ctl[i]) }); const bets = new Map(), gone = (p, left) => { left.forEach(q => { q.pts += 100 * x }); if (left.length > 1) { p.in = {}; bets.set(p, left); view(p, { v: 'bet', opts: left.map(q => ({ n: q.name, c: q.color, k: q.ink })) }) } else tell([p], 'So close', 'Second last to go.'); hit(p, '#e13f28', 450); sfx.bad() }, win = p => { juice.slow(.7); if (p) { for (const [q, l] of bets) if (l[q.in.mv] === p) { q.pts += 150 * x; hit(q, '#ffcf33', 150) } p.pts += 300 * x; p.wins++; sfx.win(); party(70) } }; await run(gone, win, r); if (r < R - 1 && r % 2) await standings(ps) }
+  for (let r = 0; r < R; r++) { const x = r === R - 1 && R > 1 ? 2 : 1; if (R > 1) await card(x > 1 ? 'Last round' : `Round ${r + 1}`, x > 1 ? 'Double points' : ''); ps.forEach((p, i) => { p.in = {}; if (r) view(p, ctl[i]) }); const bets = new Map(), gone = (p, left) => { left.forEach(q => { q.pts += 100 * x }); if (left.length > 1) { p.in = {}; bets.set(p, left); view(p, { v: 'bet', opts: left.map(q => ({ n: q.name, c: q.color, k: q.ink })) }) } else tell([p], 'So close', 'Second last to go.'); hit(p, '#e13f28', 450); sfx.bad() }, win = p => { juice.slow(.7); if (r === R - 1) juice.replay(); if (p) { for (const [q, l] of bets) if (l[q.in.mv] === p) { q.pts += 150 * x; hit(q, '#ffcf33', 150) } p.pts += 300 * x; p.wins++; sfx.win(); party(70) } }; await run(gone, win, r); if (r < R - 1 && r % 2) await standings(ps) }
   const w = rank(ps, p => p.wins)[0]; return w.n ? [[w.p, names(w.n)]] : [];
 }
 const alive = S => [...S].filter(([p, s]) => s.on && !s.out);
@@ -199,7 +199,7 @@ async function first(ps) {
 }
 
 // ---------- party games ----------
-import { MOVIES, FOURS, DIALS } from './content2.js?v=13';
+import { MOVIES, FOURS, DIALS } from './content2.js?v=14';
 const crowdVote = async (ps, q, o, { pts = 500, frame } = {}) => {   // everyone picks a favourite that isn't theirs
   const fr = (n, c = '') => show(`${frame || `<h2 class="vs">${esc(q)}</h2>`}<div class="grid ${c} ${o.length > 8 ? 'many' : ''}" style="margin:auto 0">${o.map((x, j) => `<div class="a ${n ? (n[j] === Math.max(...n) ? 'yes' : 'no') : ''}" style="animation-delay:${j * .15}s">${esc(x.s)}${n ? `<span class="who">${tag(x.p)}</span><span class="note">${n[j]} vote${n[j] === 1 ? '' : 's'}, +${n[j] * pts}</span>` : ''}</div>`).join('')}</div>`); fr(); return { fr, run: async () => {
     const a = await ask(ps, p => ({ v: 'choice', prompt: 'Which one is best?', opts: o.map((x, j) => ({ id: j, label: x.s, off: x.p === p ? 'Yours' : '' })) }), 35, { check: (p, j) => !o[j] || o[j].p === p ? 'Pick another one.' : '', done: 'Voted', tune: 'tense', nag: false }); hush(); const n = o.map((_, j) => [...a.values()].filter(x => +x === j).length); o.forEach((x, j) => { x.p.pts += n[j] * pts; x.p.fav = (x.p.fav || 0) + n[j] }); sfx.drum(1.1); await sleep(1300); fr(n, 'still'); sfx.good(); return n } } };

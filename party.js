@@ -1,9 +1,9 @@
 // More party games. Each uses the phone in its own way.
-import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=13';
-import { baz, hush, freeze } from './baz.js?v=13';
-import { at, circ, el, rr, line, poly, present, face } from './art.js?v=13';
-import { label, pops, guy } from './games.js?v=13';
-import { outlast, lawn, count } from './games2.js?v=13';
+import { ask, sleep, say, bg, show, card, tell, tag, mug, esc, shuffle, standings, rank, loop, sfx, quip, opt, party, hit, view, setLikes, juice, mugs } from './tv.js?v=14';
+import { baz, hush, freeze } from './baz.js?v=14';
+import { at, circ, el, rr, line, poly, present, face } from './art.js?v=14';
+import { label, pops, guy } from './games.js?v=14';
+import { outlast, lawn, count } from './games2.js?v=14';
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const pad = (ps, btns, msg) => ps.forEach(p => { p.in = {}; view(p, { v: 'plat', btns, msg }) });
 
@@ -22,7 +22,7 @@ async function hidden(ps) {
         else { s.w -= dt; if (s.w <= 0) { s.w = .5 + Math.random() * 2.4; s.d = Math.random() < .3 ? null : D[Math.random() * 8 | 0]; if (s.d && Math.random() < .25) { const q = pick(TR), a = Math.round(Math.atan2(q.y - s.y, q.x - s.x) / .7854); s.d = D[(a + 8) % 8] } } }
         if (s.d) { s.x = clamp(s.x + s.d[0] * 118 * dt, 60, 1860); s.y = clamp(s.y + s.d[1] * 118 * dt, 210, 1020); if (s.d[0]) s.f = Math.sign(s.d[0]) }
         if (s.p) TR.forEach((q, i) => { if (!s.got.has(i) && Math.hypot(q.x - s.x, q.y + 20 - s.y) < 78) { s.got.add(i); s.p.pts += 40 * x2; s.p.bells++; q.lit = 1.2; sfx.get(); hit(s.p, '#8fe0c8', 60); if (s.got.size === 5 && !end) { win = s.p; why = 'touched all five trees'; end = t } } }) }
-      for (const q of TR) q.lit = Math.max(0, q.lit - dt); const A = live(); if (!end && ps.length > 1 && A.length < 2) { win = A[0] || null; why = 'is the last Santa standing'; end = t } if (end === t) { if (win) { win.pts += 500 * x2; sfx.win(); party(80) } juice.slow(.6) }
+      for (const q of TR) q.lit = Math.max(0, q.lit - dt); const A = live(); if (!end && ps.length > 1 && A.length < 2) { win = A[0] || null; why = 'is the last Santa standing'; end = t } if (end === t) { if (win) { win.pts += 500 * x2; sfx.win(); party(80) } juice.slow(.6); juice.replay() }
     }, c => {
       lawn(c, '#2c5a72', '#28536a'); for (const q of TR) at(c, q.x, q.y, 1.15, 0, k => { if (q.lit) { k.globalAlpha = q.lit / 1.2; circ(k, 0, -20, 100, '#ffcf3377'); k.globalAlpha = 1 } el(k, 0, 44, 50, 14, '#00000044'); rr(k, -9, 20, 18, 26, 3, '#5a3a22'); for (const [y, w] of [[22, 52], [-8, 42], [-36, 30]]) poly(k, [[-w, y], [w, y], [0, y - 48]], '#2f7d46'); circ(k, 0, -86, 9, '#ffcf33'); for (const [x, y, f] of [[-20, 8, '#e13f28'], [16, 0, '#ffcf33'], [-6, -26, '#fff'], [12, -46, '#e13f28']]) circ(k, x, y, 5, f) });
       const rev = end; for (const s of [...L].sort((a, b) => a.y - b.y)) { const P0 = { color: rev && s.p ? s.p.color : '#e13f28', ink: rev && s.p ? s.p.ink : '#fff', hat: 0 }; c.globalAlpha = rev && !s.p ? .25 : 1; if (s.out) at(c, s.x, s.y - 14, .62, (s.dir || 1) * 1.5, k => { k.translate(0, 70); guy(k, P0, 0, 0, 1, 1, 'hurt', 0) }); else guy(c, P0, s.x, s.y, .62, s.f, s.k ? 'kick' : s.d ? 'walk' : 'idle', s.d ? clk * .62 + s.st : s.st); c.globalAlpha = 1; if (rev && s.p) label(c, s.p.name, s.x, s.y + 34, 28) }
