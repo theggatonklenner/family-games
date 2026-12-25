@@ -1,10 +1,10 @@
 // The build-it-yourself games: you add the trouble, then everyone has to get through it.
-import { ask, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, esc } from './tv.js?v=32';
-import { at, circ, el, rr, line, poly, face } from './art.js?v=32';
-import { label, pops, guy } from './games.js?v=32';
-import { count } from './games2.js?v=32';
-import { body, puff, yard } from './big.js?v=32';
-import { under, over, playHole } from './more.js?v=32';
+import { ask, bg, show, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, esc } from './tv.js?v=33';
+import { at, circ, el, rr, line, poly, face } from './art.js?v=33';
+import { label, pops, guy } from './games.js?v=33';
+import { count } from './games2.js?v=33';
+import { body, puff, yard } from './big.js?v=33';
+import { under, over, playHole } from './more.js?v=33';
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), PLACE = [400, 280, 200, 140, 110, 90, 70, 60];
 
 /** Everyone picks one of three things on their phone, then steers it into place on the TV. D[k] = [name, description, turns?] */

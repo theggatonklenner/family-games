@@ -1,10 +1,10 @@
 // Word games, brain games, luck and board games.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, mug, mugs, setLikes } from './tv.js?v=32';
-import { hush, speak } from './baz.js?v=32';
-import { at, circ, el, rr, line, poly, face, INK, ICON, present, croc } from './art.js?v=32';
-import { LET, deal, near, text, label, pops } from './games.js?v=32';
-import { WORDS } from './content.js?v=32';
-import { hud } from './yard.js?v=32';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, mug, mugs, setLikes } from './tv.js?v=33';
+import { hush, speak } from './baz.js?v=33';
+import { at, circ, el, rr, line, poly, face, INK, ICON, present, croc } from './art.js?v=33';
+import { LET, deal, near, text, label, pops } from './games.js?v=33';
+import { WORDS } from './content.js?v=33';
+import { hud } from './yard.js?v=33';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = n => Math.random() * n | 0, zero = (ps, ...k) => ps.forEach(p => { for (const x of k) p[x] = 0 }), best = (ps, k, f) => { const b = rank(ps, p => p[k] || 0)[0]; return b.n ? [[b.p, f(b.n)]] : [] }, LONG = n => opt.short ? Math.round(n * .8) : n, S7 = (a, b = 3) => opt.short ? Math.max(b, a - 3) : a;
 let DICT = null; const dict = async () => DICT ||= new Set((await (await fetch(new URL('words.txt', import.meta.url))).text()).toUpperCase().split(/\s+/));
 const who = m => [...m].map(([p, s]) => `<div class="gs ok">${mug(p)}<span>${esc(s)}</span></div>`).join(''), big = (h, sub = '', foot = '') => show(`<div class="mid"><p class="fz">${sub}</p><h1>${h}</h1><div class="gsr">${foot}</div></div>`);

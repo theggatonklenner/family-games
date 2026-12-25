@@ -1,8 +1,8 @@
-import { hostNet, LOCAL, VER, LITE, CRASHED, CRASHES, LOG, because } from './net.js?v=32';
-import { ICON, HATS, FACES, face } from './art.js?v=32';
-import { scene, lights } from './scene.js?v=32';
-import { sfx, music, setlist, skipSong, speak, hush, quip, opt, saveOpt } from './baz.js?v=32';
-import { GAMES, KINDS } from './list.js?v=32';
+import { hostNet, LOCAL, VER, LITE, CRASHED, CRASHES, LOG, because } from './net.js?v=33';
+import { ICON, HATS, FACES, face } from './art.js?v=33';
+import { scene, lights } from './scene.js?v=33';
+import { sfx, music, setlist, skipSong, speak, hush, quip, chatting, opt, saveOpt } from './baz.js?v=33';
+import { GAMES, KINDS } from './list.js?v=33';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -201,13 +201,16 @@ export const tell = (ps, title, msg = '') => ps.forEach(p => view(p, { v: 'wait'
 export async function card(big, small = '', line) { sfx.whoosh(); const w = $('#wipe'); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); await sleep(280); show(`<div class="mid slam"><h1>${big}</h1>${small ? `<p>${small}</p>` : ''}</div>`); sfx.slam(); if (line && game?.rep && !game.told) { game.told = 1; bg(line.split(/(?<=[.?!]) /)[0]); await sleep(1500) } else if (line) await say(line); else await sleep(1300) }
 export function rank(ps, val) { const s = [...ps].sort((a, b) => val(b) - val(a)); return s.map(p => ({ p, n: val(p), place: 1 + s.findIndex(x => val(x) === val(p)) })) }
 /** Scoreboard: starts in the old order, counts up, then everyone slides to their new spot */
+let led = null;
 export async function standings(ps, line) {
-  { const r = rank(ps, p => p.pts); line ||= ps.length < 3 || r[0].n === r.at(-1).n ? quip('scores') : Math.random() < .5 ? quip('first', r[0].p.name) : quip('last', r.at(-1).p.name) }
+  { const r = rank(ps, p => p.pts); const top = r[0], two = r[1], solo = two && top.n > two.n, was = led; if (solo) led = top.p; line ||= !two || top.n === r.at(-1).n ? quip('scores') : solo && was && was !== top.p && ps.includes(was) ? quip('lead', top.p.name) : top.n > 400 && solo && top.n > two.n * 1.8 ? quip('runaway', top.p.name) : top.n > 400 && two.n > top.n * .93 ? quip('tight') : Math.random() < .3 ? quip('scores') : Math.random() < .5 ? quip('first', top.p.name) : quip('last', r.at(-1).p.name) }
   const old = rank(ps, p => p.was || 0), now = rank(ps, p => p.pts), H = ps.length > 8 ? 3.1 : ps.length > 6 ? 4 : 4.9;
   show(`<div class="race" style="height:${H * ps.length}rem;--h:${H - .5}rem">${old.map((r, i) => `<div data-p="${esc(r.p.pid)}" style="--c:${r.p.color};--k:${r.p.ink};transform:translateY(${i * H}rem)">${mug(r.p)}<span>${esc(r.p.name)}</span><b>${r.n}</b></div>`).join('')}</div>`);
+  // Phones show where you are, not the controller. Anything a game had up comes back afterwards.
+  const ORD = n => ['', '1st', '2nd', '3rd'][n] || n + 'th', back = new Map(ps.map(p => [p, p.view])); tell(ps, p => { const r = now.find(x => x.p === p); return `${now.filter(x => x.place === r.place).length > 1 ? 'Equal ' : ''}${ORD(r.place)}` }, p => { const r = now.find(x => x.p === p), up = now.filter(x => x.n > r.n).at(-1), dn = now.find(x => x.n < r.n), g = p.pts - (p.was || 0); return `${r.n} points${g > 0 ? `, +${g} this round` : ''}. ${up ? `${up.n - r.n} behind ${up.p.name}.` : dn && r.place === 1 ? `${r.n - dn.n} ahead of ${dn.p.name}.` : ''}` }); const mine = new Map(ps.map(p => [p, p.view]));
   bg(line, true); await sleep(900); const el = p => [...stage.querySelectorAll('.race>div')].find(d => d.dataset.p === p.pid);
   for (let i = 1; i <= 20; i++) { for (const p of ps) el(p).lastChild.textContent = Math.round((p.was || 0) + (p.pts - (p.was || 0)) * i / 20); if (i % 3 === 0) sfx.tick(); await sleep(45) }
-  now.forEach((r, i) => el(r.p).style.transform = `translateY(${i * H}rem)`); sfx.whoosh(); ps.forEach(p => p.was = p.pts); await sleep(2200); hush();
+  now.forEach((r, i) => el(r.p).style.transform = `translateY(${i * H}rem)`); sfx.whoosh(); ps.forEach(p => p.was = p.pts); await sleep(2200); hush(); for (const p of ps) { const v = back.get(p); if (p.view === mine.get(p) && v && v.v !== 'wait' && v.q === undefined) view(p, v) }
 }
 let conf = []; const cc = $('#conf').getContext('2d');
 export const party = (n = 160) => { if (LITE) n = Math.min(40, n * .3 | 0); const l = $('#lights'); l.classList.remove('chase'); void l.offsetWidth; l.classList.add('chase'); for (let i = 0; i < n; i++) conf.push({ x: Math.random() * 960, y: -20 - Math.random() * 300, v: 90 + Math.random() * 160, w: Math.random() * 6, c: COL[i % 8][0], s: 6 + Math.random() * 8 }); if (conf.length === n) requestAnimationFrame(fall) };
@@ -219,13 +222,13 @@ function emote(p, i) { const e = $('#line').children[[...P.keys()].indexOf(p.pid
 setInterval(() => { if (!game) return; const a = [...P.values()].filter(p => p.pts !== undefined); for (const p of a) { const pl = 1 + a.filter(q => q.pts > p.pts).length, k = p.pts + '/' + pl; if (p.pk !== k) { p.pk = k; net.send(p.pid, { t: 'pts', n: p.pts, pl: a.some(q => q.pts) ? pl : 0 }) } } }, 700);
 async function play(id) {
   const G = GAMES.find(x => x.id === id), ps = [...P.values()].filter(p => p.on || Date.now() - p.seen < 240000); if (game || !G || online().length < G.min) return;
-  const g = game = { dead: false, rep: heard.has(id) }; paused = false; again = null; P.forEach(p => { p.pts = undefined; p.vote = null }); played.add(id); cur = id; try { localStorage.setItem('bx-cur', id); localStorage.setItem('bx-played', JSON.stringify([...played])) } catch {} ps.forEach(p => { p.pts = p.was = p.laughs = 0; p.in = {}; p.pk = null }); setSky(G.sky); setlist(G.songs || 'calm');
+  led = null; const g = game = { dead: false, rep: heard.has(id) }; paused = false; again = null; P.forEach(p => { p.pts = undefined; p.vote = null }); played.add(id); cur = id; try { localStorage.setItem('bx-cur', id); localStorage.setItem('bx-played', JSON.stringify([...played])) } catch {} ps.forEach(p => { p.pts = p.was = p.laughs = 0; p.in = {}; p.pk = null }); setSky(G.sky); setlist(G.songs || 'calm');
   $('#bskip').hidden = $('#bquit').hidden = $('#bpause').hidden = false; $('#tm').hidden = true; remotes(); hush();
   likes = null;
   for (const p of P.values()) if (!ps.includes(p)) view(p, { v: 'wait', title: 'Game on', msg: "You're in the next one." });
   try {
     show(`<div class="mid slam title"><canvas id="art" width="440" height="340"></canvas><h1>${G.name}</h1><p>${G.how}</p></div>`); { const c = $('#art').getContext('2d'); c.translate(220, 176); c.scale(2.2, 2.2); ICON[G.id](c) }
-    sfx.slam(); if (!heard.has(id)) { heard.add(id); bg(`${G.name}. ${G.tag}.`) } else bg(`${G.name}. You know how this works.`);
+    sfx.slam(); if (!heard.has(id)) { heard.add(id); bg(`${G.name}. ${G.tag}.`) } else bg(`${G.name}. ${quip('start')}`);
     await ask(ps, () => ({ v: 'ready', title: G.name, how: G.how, id: G.id, c: G.c }), 40, { done: 'Ready', msg: 'Waiting for everyone.', tune: 'lobby', nag: false }); hush();
     const awards = await G.run(ps) || []; const lol = rank(ps, p => p.laughs)[0]; if (lol?.n > 1) awards.push([lol.p, 'Biggest laughs']);
     await finale(ps, awards);
@@ -257,7 +260,7 @@ async function crown(ps) {
 }
 async function finale(ps, awards) {
   const r = rank(ps, p => p.pts), low = !(r[0].n > 0); music(null);
-  await card('Final scores'); const pod = r.slice(0, 3), order = pod.length > 2 ? [1, 0, 2] : pod.length > 1 ? [1, 0] : [0];
+  tell(ps, 'Final scores', 'Look at the TV.');  await card('Final scores'); const pod = r.slice(0, 3), order = pod.length > 2 ? [1, 0, 2] : pod.length > 1 ? [1, 0] : [0];
   const draw = n => show(`<div class="podium">${order.map(i => { const x = pod[i], on = pod.length - i <= n; return `<div class="${on ? 'on' : ''}" style="--c:${x.p.color};--k:${x.p.ink};--ht:${[21, 15, 10.5][x.place - 1] || 10.5}rem">${mug(x.p, 'big')}<b>${esc(x.p.name)}</b><i><span class="d">${x.place}</span>${x.n}</i></div>` }).join('')}</div>`);
   for (let n = 1; n <= pod.length; n++) { sfx.drum(n === pod.length ? 1.7 : .7); await sleep(n === pod.length ? 1900 : 900); draw(n); sfx.slam() }
   r.forEach(x => { x.cup = low || x.n <= 0 ? 0 : ([0, 5, 3, 2][x.place] || 1) * (night && night.i === night.n ? 2 : 1); x.p.cup += x.cup; you(x.p); net.send(x.p.pid, { t: 'stat', g: GAMES.find(g => g.id === cur)?.name, win: !low && x.place === 1 ? 1 : 0 }) }); save(); line();
@@ -311,7 +314,7 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(pool(Math.max(4, online().length)).find(g => g !== feat)) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=32';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=33';
 /** Every game at once, with the number in the middle. Shown on opening, and again whenever the room has been idle for a bit. */
 let wallAt = Date.now(); function wall(ms = 6500) {
   if (game || stage.dataset.s !== 'lobby' || $('.wall')) return; wallAt = Date.now(); const W = document.createElement('div'), n = GAMES.length, cols = 14, rows = Math.ceil(n / cols); W.className = 'wall'; const L = shuffle(GAMES); W.innerHTML = `<canvas width="${LITE ? 960 : 1920}" height="${LITE ? 540 : 1080}"></canvas><div class="wn"><b>0</b><span>games</span></div>`; stage.append(W);
@@ -344,6 +347,8 @@ $('#bset').onclick = () => $('#nav').classList.toggle('open'); addEventListener(
 $('#bskip').onclick = skip; $('#bquit').onclick = quit; $('#bpause').onclick = pause; $('#bfull').onclick = full; $('#bvoice').onclick = () => command('voice'); $('#bmusic').onclick = () => command('music'); $('#bnext').onclick = skipSong; $('#lights').innerHTML = lights(26, 4); setSky('dusk');
 document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => b.blur()));
 addEventListener('keydown', e => { if (e.repeat) return; if (e.code === 'Space' && game) { e.preventDefault(); skip() } if (e.key === 'f') full(); if (!game && feat && /^Arrow|Enter/.test(e.key)) { const i = ORDER.indexOf(feat), s = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (s) feature(ORDER[(i + s + ORDER.length) % ORDER.length], true); else if (e.key === 'Enter') play(feat.id); else { const Z = KS(), k = Z.findIndex(x => x[0] === kof(feat)) + (e.key === 'ArrowDown' ? 1 : -1); feature(ORDER.find(x => kof(x) === Z[(k + Z.length) % Z.length][0]), true) } } if (e.key === 'p') pause() });
+// If everyone just sits on the wall chatting, Baz fills the silence. Not too often.
+let quiet = 0; setInterval(() => { if (game || !online().length || document.hidden || chatting()) { quiet = 0; return } if (++quiet > gapN) { quiet = 0; gapN = 5 + Math.random() * 5 | 0; speak(quip('idle')); setTimeout(() => { if (!game) hush() }, 6500) } }, 10000); let gapN = 4;
 let hi = false; addEventListener('pointerdown', () => { if (!hi && !game) { hi = true; setTimeout(() => speak(quip('hello')), 300) } });
 let moved = 0; addEventListener('pointermove', () => { moved = Date.now(); $('#nav').classList.remove('hide') });
 setInterval(() => $('#nav').classList.toggle('hide', !!game && Date.now() - moved > 3000), 500);

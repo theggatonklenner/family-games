@@ -1,10 +1,10 @@
 // Five quizzes that are not just four buttons: a map, a trapdoor, slow clues, a pile of prawns, and putting things in order.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, mug, music } from './tv.js?v=32';
-import { hush } from './baz.js?v=32';
-import { at, circ, el, rr, line, poly, face } from './art.js?v=32';
-import { LET, deal, near, text, label, pops, guy } from './games.js?v=32';
-import { outlast } from './games2.js?v=32';
-import { TRIVIA } from './content.js?v=32';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice, mug, music } from './tv.js?v=33';
+import { hush } from './baz.js?v=33';
+import { at, circ, el, rr, line, poly, face } from './art.js?v=33';
+import { LET, deal, near, text, label, pops, guy } from './games.js?v=33';
+import { outlast } from './games2.js?v=33';
+import { TRIVIA } from './content.js?v=33';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), secs = n => opt.short ? Math.round(n * .8) : n;
 
 // ==================== WHERE IN AUSTRALIA ====================
