@@ -101,7 +101,7 @@ export class World {
   drives(f) {
     const i = f.p.in, { hips: a, chest: b, head: c } = f; for (const k of ['pun', 'pcd', 'kick', 'kcd', 'air', 'safe', 'stun', 'hcd', 'thr', 'skt', 'rest', 'limp']) if (f[k] > 0) f[k] = Math.max(0, f[k] - H); if (f.last) f.last.t -= H; f.wob += H;
     if (f.ko > 0) { f.ko -= H; if (f.ko <= 0) { f.ko = 0; f.st = 55; f.safe = Math.max(f.safe, .6); if (f.by) f.by.grip = Math.min(f.by.grip, .8); this.ev.wake?.(f) } } else if (!f.rest) f.st = Math.min(100, f.st + 9 * H);
-    for (const q of f.all) q.vy -= G * H; f.gnd = null; const go = this.go && f.p.on !== false; let sx = go ? i.sx || 0 : 0, sz = go ? i.sy || 0 : 0; const sl = hyp(sx, sz); if (sl > 1) { sx /= sl; sz /= sl }
+    for (const q of f.all) q.vy -= G * H; if (this.wind && !f.hang) for (const q of f.all) { q.vx += this.wind[0] * H; q.vz += this.wind[1] * H } f.gnd = null; const go = this.go && f.p.on !== false; let sx = go ? i.sx || 0 : 0, sz = go ? i.sy || 0 : 0; const sl = hyp(sx, sz); if (sl > 1) { sx /= sl; sz /= sl }
     // What is under us
     let g = null; for (const s of this.S) { const u = s.under(a.x, a.y + .1, a.z); if (u && (!g || u.y > g.y)) g = u } f.shadow = g ? g.y : null; f.shn = g?.n;
     if (f.by) { this.carried(f); return } if (f.loose) { for (const h of f.hand) { h.vx *= .998; h.vz *= .998 } return }
@@ -109,7 +109,7 @@ export class World {
     if (f.hang) { this.hanging(f, sx, sz, F); return }
     const L = .78, d = g ? a.y - g.y : 9, m = g ? g.s.drift(g.l) : [0, 0, 0], gx = m[0] / H, gy = m[1] / H, gz = m[2] / H, on = g && !f.air && d < L + .16 && g.n[1] > .5 && !(g.s.bounce); if (on) { f.gnd = g; g.vy = gy; f.low = g.y }
     const sp = 4 * f.k.sp * (f.hold ? f.hold.k ? .52 : .85 : 1), slip = on && g.n[1] < .985 ? (1 - g.n[1]) * 5.5 : 0;
-    { const wx = sx * sp + (on ? gx : 0) + (slip ? g.n[0] * slip * 9 : 0), wz = sz * sp + (on ? gz : 0) + (slip ? g.n[2] * slip * 9 : 0), max = (f.stun ? 7 : on ? 44 : 13) * H, vx = (a.vx + b.vx) / 2, vz = (a.vz + b.vz) / 2, k = on ? .09 : .03; let ex = (wx - vx) * k, ez = (wz - vz) * k; if (!on && sl < .2) ex = ez = 0; const e = hyp(ex, ez); if (e > max) { ex *= max / e; ez *= max / e } for (const q of f.all) { q.vx += ex; q.vz += ez } }
+    { const wx = sx * sp + (on ? gx : 0) + (slip ? g.n[0] * slip * 9 : 0), wz = sz * sp + (on ? gz : 0) + (slip ? g.n[2] * slip * 9 : 0), ice = on && g.s.ice, max = (ice ? 8 : f.stun ? 7 : on ? 44 : 13) * H, vx = (a.vx + b.vx) / 2, vz = (a.vz + b.vz) / 2, k = ice ? .02 : on ? .09 : .03; let ex = (wx - vx) * k, ez = (wz - vz) * k; if (!on && sl < .2) ex = ez = 0; const e = hyp(ex, ez); if (e > max) { ex *= max / e; ez *= max / e } for (const q of f.all) { q.vx += ex; q.vz += ez } }
     if (on) { for (const q of [a, b, c]) q.vy += G * H; a.vy += (300 * (L - d) - 26 * (a.vy - gy)) * H }
     // Hold ourselves up, badly
     const hv = hyp(a.vx - gx, a.vz - gz), w = .035 + Math.min(.06, hv * .012) + (100 - f.st) * .0011, lx = Math.sin(f.wob * 3.1) * w + F[0] * Math.min(.13, hv * .03), lz = Math.cos(f.wob * 2.3) * w + F[1] * Math.min(.13, hv * .03), kk = f.stun ? .25 : on ? 1 : .55;

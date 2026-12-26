@@ -1,9 +1,9 @@
 // Lolly Maze, Garage Sale, Stack 'Em and Nan's Torch.
-import { sleep, say, bg, show, card, tell, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=38';
-import { at, circ, el, rr, line, poly, face, INK } from './art.js?v=38';
-import { label, pops, deal, guy } from './games.js?v=38';
-import { outlast, count } from './games2.js?v=38';
-import { puff } from './big.js?v=38';
+import { sleep, say, bg, show, card, tell, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=39';
+import { at, circ, el, rr, line, poly, face, INK } from './art.js?v=39';
+import { label, pops, deal, guy } from './games.js?v=39';
+import { outlast, count } from './games2.js?v=39';
+import { puff } from './big.js?v=39';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = n => Math.random() * n | 0;
 
 // ==================== CRACKER MAZE ====================

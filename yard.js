@@ -1,9 +1,9 @@
 // Fifteen running-around games on one engine: everybody has a stick and a button, and each game changes the rules.
-import { bg, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=38';
-import { at, circ, el, rr, line, poly, face, INK, mango, present, gull, pav, croc } from './art.js?v=38';
-import { label, pops } from './games.js?v=38';
-import { outlast, count, lawn } from './games2.js?v=38';
-import { puff } from './big.js?v=38';
+import { bg, card, tell, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=39';
+import { at, circ, el, rr, line, poly, face, INK, mango, present, gull, pav, croc } from './art.js?v=39';
+import { label, pops } from './games.js?v=39';
+import { outlast, count, lawn } from './games2.js?v=39';
+import { puff } from './big.js?v=39';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = n => Math.random() * n | 0, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), turn = (a, w, m) => a + clamp(Math.atan2(Math.sin(w - a), Math.cos(w - a)), -m, m);
 export function hud(c, ps, val = p => p.pts) { const w = Math.min(300, 1620 / ps.length); ps.forEach((p, i) => { const x = 30 + i * w; rr(c, x, 14, w - 12, 62, 18, '#121614'); at(c, x + 36, 50, .4, 0, k => face(k, p)); c.textAlign = 'left'; c.font = '700 25px Overpass'; c.fillStyle = '#fff'; c.fillText(p.name, x + 66, 54, w - 168); c.textAlign = 'right'; c.font = '700 30px Overpass'; c.fillStyle = '#ffcf33'; c.fillText(val(p), x + w - 30, 55) }) }
 const B0 = { x0: 60, y0: 175, x1: 1860, y1: 1020 };

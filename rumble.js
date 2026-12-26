@@ -1,14 +1,18 @@
 // Floppy Fighters: pick a fighter, vote for a map, throw your family off it. Last one standing wins the round.
-import * as T from './vendor/three.js?v=38';
-import { ask, sleep, say, bg, show, card, mug, mugs, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=38';
-import { beep, hush } from './baz.js?v=38';
-import { LITE } from './net.js?v=38';
-import { label, pops } from './games.js?v=38';
-import { rr, circ, poly } from './art.js?v=38';
-import { World, Fighter, think, part } from './ragdoll.js?v=38';
-import { STAGES, forget, spawnProp, mesh, mat } from './stages.js?v=38';
-import { Body, wipe } from './bodies.js?v=38';
-import { CAST } from './fighters.js?v=38';
+import * as T from './vendor/three.js?v=39';
+import { ask, sleep, say, bg, show, card, mug, mugs, esc, shuffle, standings, rank, loop, sfx, opt, party, hit, view, juice } from './tv.js?v=39';
+import { beep, hush } from './baz.js?v=39';
+import { LITE } from './net.js?v=39';
+import { label, pops } from './games.js?v=39';
+import { rr, circ, poly } from './art.js?v=39';
+import { World, Fighter, think, part } from './ragdoll.js?v=39';
+import { STAGES as OLD, forget, spawnProp, mesh, mat } from './stages.js?v=39';
+import { MORE } from './stages2.js?v=39';
+import { Body, wipe } from './bodies.js?v=39';
+import { CAST } from './fighters.js?v=39';
+const STAGES = [...MORE, ...OLD], seen = new Map();
+/** Eight maps to vote on, the ones shown least so far first */
+const offer = last => { const L = shuffle(STAGES.filter(s => s.id !== last)).sort((a, b) => (seen.get(a.id) || 0) - (seen.get(b.id) || 0)).slice(0, 8); L.forEach(s => seen.set(s.id, (seen.get(s.id) || 0) + 1)); return L };
 const pick = a => a[Math.random() * a.length | 0], clamp = (v, a, b) => Math.max(a, Math.min(b, v)), $ = s => document.querySelector(s);
 const boing = (v = 1) => { beep(180, .14, 'sine', .22 * v, 0, 90); beep(520, .05, 'triangle', .08 * v, 0, 200) }, plop = () => beep(420, .16, 'sine', .12, 0, 760);
 let R = null, scale = LITE ? .7 : 1, slow = 0;
@@ -20,7 +24,7 @@ const junk = sc => sc.traverse(o => { if (!o.geometry) return; o.geometry.dispos
 function setUp(stage, ev) { const A = { scene: new T.Scene(), W: new World(ev) }; Object.assign(A, stage.make(A)); A.scene.background = A.sky; A.scene.fog = new T.Fog(A.fog, 26, 78); light(A.scene, A.sun); A.cam = new T.PerspectiveCamera(36, 16 / 9, .1, 160); return A }
 const follow = A => { for (const s of A.W.S) if (s.mesh && s.dirty !== false) { s.mesh.position.set(s.x, s.y, s.z); s.mesh.rotation.set(0, s.yaw, s.roll, 'YXZ') } for (const b of A.W.props) { b.mesh.position.set(b.x, b.y, b.z); b.mesh.rotation.x = b.roll || 0 } };
 /** One small picture of each map, taken once */
-const shots = {}; async function pictures() { size(480, 270); for (const s of STAGES) { if (shots[s.id]) continue; const A = setUp(s, {}); for (let i = 0; i < 30; i++) A.W.move = null; A.step(4, 1 / 60, 0); follow(A); A.draw(4, 0); const k = s.id === 'lift' ? 15 : 17; A.cam.position.set(0, k * (s.id === 'lift' ? .28 : .56), k * .86); A.cam.lookAt(0, .4, 0); R.render(A.scene, A.cam); shots[s.id] = R.domElement.toDataURL('image/jpeg', .8); junk(A.scene); forget(); await sleep(0) } }
+const shots = {}; async function pictures(L) { size(480, 270); for (const s of L) { if (shots[s.id]) continue; const A = setUp(s, {}); for (let i = 0; i < 30; i++) A.W.move = null; A.step(4, 1 / 60, 0); follow(A); A.draw(4, 0); const k = s.id === 'lift' ? 15 : 17; A.cam.position.set(0, k * (s.id === 'lift' ? .28 : .56), k * .86); A.cam.lookAt(0, .4, 0); R.render(A.scene, A.cam); shots[s.id] = R.domElement.toDataURL('image/jpeg', .8); junk(A.scene); forget(); await sleep(0) } }
 
 /** Everyone picks on their phone and sees it on the TV straight away */
 async function choose(ps) {
@@ -31,10 +35,10 @@ async function choose(ps) {
   bg('Pick your fighter.'); const ok = a => a && Number.isInteger(a.c) && CAST[a.c] && Number.isInteger(a.s) && a.s >= 0 && a.s < 4, set = (p, a) => { if (!ok(a)) return; const ch = p.floppy.c !== a.c || p.floppy.s !== a.s; p.floppy = { c: a.c, s: a.s }; if (ch) make(p, ps.indexOf(p)) };
   try { await ask(ps, p => ({ v: 'roster', me: p.floppy }), 45, { done: 'Good choice', msg: 'Look at the TV.', draft: set, check: (p, a) => { set(p, a); $(`[data-w="${ps.indexOf(p)}"]`)?.classList.add('in'); const k = at.get(p); if (k) k.F.p.in.j = 1 } }); await sleep(1100) } finally { live = false; R.domElement.remove(); R.domElement.style.cssText = ''; junk(sc); wipe(); forget() } hush();
 }
-async function vote(ps, last) {
-  const L = STAGES.filter(s => s.id !== last), got = new Map(), paint = () => { L.forEach(s => { const e = $(`[data-m="${s.id}"] i`); if (e) e.innerHTML = ps.filter(p => got.get(p) === s.id).map(p => mug(p)).join('') }); mugs() };
+async function vote(ps, L) {
+  await pictures(L); const got = new Map(), paint = () => { L.forEach(s => { const e = $(`[data-m="${s.id}"] i`); if (e) e.innerHTML = ps.filter(p => got.get(p) === s.id).map(p => mug(p)).join('') }); mugs() };
   show(`<div class="full flop"><h1>Where are we fighting?</h1><div class="maps" style="--n:${L.length > 6 ? 4 : 3}">${L.map(s => `<div data-m="${s.id}"><img src="${shots[s.id]}" alt=""><b>${s.name}</b><i></i></div>`).join('')}</div></div>`);
-  await ask(ps, () => ({ v: 'cards', prompt: 'Where are we fighting?', opts: L.map(s => ({ id: s.id, t: s.name, d: s.d, c: '#2d3631' })) }), 20, { done: 'Voted', msg: 'Look at the TV.', check: (p, a) => { if (!L.some(s => s.id === a)) return 'Pick one'; got.set(p, a); paint() } });
+  await ask(ps, () => ({ v: 'cards', two: 1, prompt: 'Where are we fighting?', opts: L.map(s => ({ id: s.id, t: s.name, d: s.d, c: '#2d3631' })) }), 20, { done: 'Voted', msg: 'Look at the TV.', check: (p, a) => { if (!L.some(s => s.id === a)) return 'Pick one'; got.set(p, a); paint() } });
   const pool = [...got.values()], id0 = pool.length ? pick(pool) : pick(L).id, win = L.find(s => s.id === id0); sfx.drum(.7); const seq = [...new Set(pool.length ? pool : L.map(s => s.id))]; for (let i = 0; i < (seq.length > 1 ? 9 : 1); i++) { const id = i === 8 ? win.id : seq[i % seq.length]; document.querySelectorAll('.maps>div').forEach(e => e.classList.toggle('on', e.dataset.m === id)); sfx.tick(); await sleep(70 + i * 22) } document.querySelectorAll('.maps>div').forEach(e => e.classList.toggle('on', e.dataset.m === win.id)); sfx.power(); await sleep(900); return win;
 }
 const PAD = { v: 'plat', btns: [['Punch', '#f6b72c', { a: 1 }], ['Kick', '#e13f28', { k: 1 }], ['Grab', '#8fe0c8', { g: 1 }, { g: 0 }], ['Jump', '#f5f6f3', { j: 1 }]], msg: 'Hold Grab to lift people or hang off an edge. Let go to throw.' };
@@ -56,7 +60,7 @@ async function brawl(ps, all, stage, x2, last) {
   };
   Object.assign(A, setUp(stage, ev)); const W = A.W, CPU = ps.length === 1 ? 2 : 0, crew = [...ps, ...Array.from({ length: CPU }, (_, i) => ({ name: ['Bruce', 'Shazza'][i], cpu: 1, in: {}, on: true, color: ['#59626e', '#6b3fa0'][i], ink: '#fff', floppy: { c: (ps[0].floppy.c + 3 + i * 4) % CAST.length, s: 1 }, pts: 0 }))], alive = () => W.F.filter(f => !f.out || f.back > 0), up = () => W.F.filter(f => !f.out), LIVES = crew.length === 2 ? 3 : 2;
   A.step(0, 1 / 180, 0); for (const s of W.S) { s.sync(); s.keep() }
-  A.toot = () => sfx.honk(); A.thud = () => { sfx.slam(); juice.shake(9) };
+  A.toot = () => sfx.honk(); A.thud = () => { sfx.slam(); juice.shake(9) }; A.roll = () => beep(70, .9, 'sine', .2, 0, 105);
   shuffle(crew).forEach((p, i) => { const s = A.spawn(i, crew.length), f = new Fighter(p, CAST[p.floppy.c], s[0], s[1] + .4, s[2], Math.atan2(-s[0], -s[2] || .01)); f.lives = LIVES; p.in = {}; W.F.push(f); B.set(p, f); f.B = new Body(A.scene, p.floppy.c, p.floppy.s, p.color); if (!p.cpu) { if (p.on) view(p, PAD); else f.gone = 1 } });
   const bits = Array.from({ length: 26 }, () => { const m = mesh(new T.SphereGeometry(.09, 6, 5), new T.MeshBasicMaterial({ color: '#fff' })); m.visible = false; m.castShadow = false; A.scene.add(m); return { m, t: 0, v: [0, 0, 0] } }); let bi = 0; function burst(x, y, z, n) { for (let i = 0; i < n; i++) { const b = bits[bi++ % bits.length]; b.t = .35; b.m.visible = true; b.m.position.set(x, y, z); b.v = [(Math.random() - .5) * 8, Math.random() * 6, (Math.random() - .5) * 8]; b.m.material.color.set(i % 2 ? '#ffcf33' : '#ffffff') } }
   W.go = false; W.move = (t, h) => A.step(t, h, late); const look = { x: 0, y: .6, z: 0, d: 24 }, SEC = opt.short ? 70 : 100, CALM = opt.short ? 28 : 40; let was = performance.now();
@@ -85,8 +89,8 @@ export default async function run(ps) {
   try { R ||= start() } catch (e) { console.warn(e); stop(); await say('This TV cannot do 3D, sorry. Try this one on the laptop.'); return [] }
   try {
     if (window.__mapid) { ps.forEach((p, i) => { p.floppy = { c: (i * 5 + 2) % 12, s: 0 } }); return await brawl(ps, ps, STAGES.find(s => s.id === window.__mapid), 1, false), [] }
-    await pictures(); await choose(ps); const N = opt.short ? 3 : 5; let last = null;
-    for (let r = 0; r < N; r++) { const s = await vote(ps, last); last = s.id; if (r === N - 1) await card('Last round', 'Double points'); await brawl(ps, ps, s, r === N - 1 ? 2 : 1, r === N - 1); if (r < N - 1) await standings(ps) }
+    let L = offer(); await pictures(L); await choose(ps); const N = opt.short ? 3 : 5; let last = null;
+    for (let r = 0; r < N; r++) { const s = await vote(ps, L || offer(last)); L = null; last = s.id; if (r === N - 1) await card('Last round', 'Double points'); await brawl(ps, ps, s, r === N - 1 ? 2 : 1, r === N - 1); if (r < N - 1) await standings(ps) }
   } finally { stop() }
   const b = rank(ps, p => p.belts)[0], o = rank(ps, p => p.offs)[0], k = rank(ps, p => p.kod)[0]; return [...(b.n ? [[b.p, `Won ${b.n} round${b.n > 1 ? 's' : ''}`]] : []), ...(o.n ? [[o.p, `Threw ${o.n} off`]] : []), ...(k.n ? [[k.p, `${k.n} knockout${k.n > 1 ? 's' : ''}`]] : [])];
 }

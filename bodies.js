@@ -1,7 +1,7 @@
 // What a floppy fighter looks like: a jelly bean with a big head, gloves and boots in the player's colour.
-import * as T from './vendor/three.js?v=38';
-import { CAST } from './fighters.js?v=38';
-import { mat, mesh } from './stages.js?v=38';
+import * as T from './vendor/three.js?v=39';
+import { CAST } from './fighters.js?v=39';
+import { mat, mesh } from './stages.js?v=39';
 const g = {}, geo = (k, f) => g[k] ||= f(); export const wipe = () => { for (const k in g) { g[k].dispose(); delete g[k] } };
 const S = (r, c, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) => { const m = mesh(geo('s', () => new T.SphereGeometry(1, 24, 18)), c, x, y, z); m.scale.set(r * sx, r * sy, r * sz); return m };
 const C = (r, h, c, x = 0, y = 0, z = 0, rx = 0, rz = 0, n = 12) => { const m = mesh(geo('c' + n, () => new T.ConeGeometry(1, 1, n)), c, x, y, z); m.scale.set(r, h, r); m.rotation.x = rx; m.rotation.z = rz; return m };

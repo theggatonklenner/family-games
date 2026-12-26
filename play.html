@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#121614"><link rel="manifest" href="play.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Backyard"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Backyard Games</title>
-<link rel="stylesheet" href="base.css?v=38">
+<link rel="stylesheet" href="base.css?v=39">
 <style>
 *{touch-action:pan-x pan-y}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -177,6 +177,7 @@ body[data-v=menu] main{gap:32px;padding-top:20px}#m section{gap:12px}#m section 
 .set button,.set{border-radius:12px}#sheet h2,#pf h2{font-size:24px}.lab{color:var(--dim)!important;font-weight:500}
 #bomb,#hold,.bts button,.btns button{border-radius:16px!important}#hold,.bts button{font-weight:800}.gd button{border-radius:8px;padding-top:4px}.kb button{border-radius:6px;padding-top:3px}
 .fgt:has(.four){grid-template-columns:1fr 1.15fr;gap:12px}.btns.four{grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:10px;align-self:end;align-content:stretch;height:min(100%,360px)}.btns.four button{font:800 24px Overpass;height:auto;min-height:0}@media(orientation:landscape){.btns.four{height:100%}#fd{display:none}.rost{grid-template-columns:repeat(6,1fr)!important}.rost~.outf button{height:32px}}.rost{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}.rost button{background:var(--raise);border-radius:12px;padding:4px;min-height:0;min-width:0;display:grid;place-items:center;overflow:hidden}.rost canvas{background:none;border-radius:0;width:100%;height:100%;object-fit:contain;min-height:0}.rost .on{background:#f6b72c}.outf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:none}.outf button{height:44px;border-radius:10px;border:3px solid transparent}.outf .on{border-color:#fff;box-shadow:inset 0 0 0 3px #121614}
+.pick.two{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;flex:1;min-height:0}.pick.two>*{margin:0;padding:8px;min-height:0;display:grid;place-content:center;text-align:center}.pick.two span{display:none}
 </style></head><body>
 <canvas id="scene"></canvas><div id="lights"></div>
 <header id="hd" hidden><button id="who"><canvas id="me" width="112" height="112"></canvas><span><b id="nm"></b><i>Change your look</i></span></button><span id="cup"></span><button id="rl" aria-label="Reload this screen"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.7 4.5M20 4v7h-7"/></svg></button><button id="rb" hidden>Settings</button></header>
@@ -185,10 +186,10 @@ body[data-v=menu] main{gap:32px;padding-top:20px}#m section{gap:12px}#m section 
 <nav id="tb"></nav><div id="sheet" hidden></div><div id="toast" hidden></div><div id="det" hidden></div><div id="flash"></div><div id="pf" hidden></div><div id="pz" hidden></div><div id="lost" hidden></div>
 <script src="vendor/peerjs.min.js"></script><script src="vendor/mqtt.min.js"></script>
 <script type="module">
-import {joinNet,DEV,LOG,because,LOCAL,VER} from './net.js?v=38';
-import {scene,lights} from './scene.js?v=38';
-import './icons.js?v=38';import './icons2.js?v=38';import{CAST,portrait}from'./fighters.js?v=38';
-import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=38';
+import {joinNet,DEV,LOG,because,LOCAL,VER} from './net.js?v=39';
+import {scene,lights} from './scene.js?v=39';
+import './icons.js?v=39';import './icons2.js?v=39';import{CAST,portrait}from'./fighters.js?v=39';
+import {face,paint,shirt,TEES,ICON,HATS,FACES} from './art.js?v=39';
 const $=s=>document.querySelector(s), m=$('#m');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const store=LOCAL||location.search.includes('test')?sessionStorage:localStorage;
@@ -401,7 +402,7 @@ const V={
     p.onpointerdown=e=>{p.setPointerCapture(e.pointerId);o=[e.clientX,e.clientY];mv(e)};p.onpointermove=e=>o&&mv(e);p.onpointerup=p.onpointercancel=()=>{o=null;s=[0,0];k.style.left=k.style.top='50%';push()};
     m.querySelectorAll('[data-b]').forEach(b=>{const c=v.btns[+b.dataset.b];b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on');navigator.vibrate?.(8);inp(c[2])};b.onpointerup=b.onpointercancel=()=>{if(!b.classList.contains('on'))return;b.classList.remove('on');if(c[3])inp(c[3])}});
     const t=setInterval(push,33);cleanup=()=>clearInterval(t)},
-  cards(v){m.innerHTML=`<h2>${esc(v.prompt)}</h2><div class="pick">${v.opts.map(o=>`<button data-i="${esc(o.id)}" style="--c:${esc(o.c||'#2d3631')};--k:${['#8fe0c8','#f58ab4','#ffcf33','#fff','#ffffff'].includes(o.c)?'#07323b':'#fff'}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span></button>`).join('')}</div>`;m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{m.querySelectorAll('[data-i]').forEach(x=>x.disabled=x!==b);navigator.vibrate?.(20);ans(b.dataset.i,v.q)})},
+  cards(v){m.innerHTML=`<h2>${esc(v.prompt)}</h2><div class="pick${v.two?' two':''}">${v.opts.map(o=>`<button data-i="${esc(o.id)}" style="--c:${esc(o.c||'#2d3631')};--k:${['#8fe0c8','#f58ab4','#ffcf33','#fff','#ffffff'].includes(o.c)?'#07323b':'#fff'}"><b>${esc(o.t)}</b><span>${esc(o.d)}</span></button>`).join('')}</div>`;m.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{m.querySelectorAll('[data-i]').forEach(x=>x.disabled=x!==b);navigator.vibrate?.(20);ans(b.dataset.i,v.q)})},
   roster(v){let me={...v.me};m.innerHTML=`<h2 id="fn"></h2><p id="fd" style="text-align:center"></p><div class="rost">${CAST.map((c,i)=>`<button data-c1="${i}" aria-label="${esc(c.n)}"><canvas width="176" height="196"></canvas></button>`).join('')}</div><div class="outf">${[0,1,2,3].map(i=>`<button data-s1="${i}" aria-label="Outfit ${i+1}"></button>`).join('')}</div><button class="go">Ready</button>`;
     const d=()=>{const h=CAST[me.c];$('#fn').textContent=h.n;$('#fd').textContent=h.d;m.querySelectorAll('[data-c1]').forEach((b,i)=>{b.classList.toggle('on',i===me.c);const x=b.firstChild.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,176,196);x.setTransform(1.5,0,0,1.5,88,110);portrait(x,i,i===me.c?me.s:0)});m.querySelectorAll('[data-s1]').forEach((b,i)=>{b.style.background=h.c[i];b.classList.toggle('on',i===me.s)})},ch=()=>{navigator.vibrate?.(12);d();net.send({t:'draft',a:me,q:v.q})};
     m.querySelectorAll('[data-c1]').forEach(b=>b.onclick=()=>{me={c:+b.dataset.c1,s:0};ch()});m.querySelectorAll('[data-s1]').forEach(b=>b.onclick=()=>{me={...me,s:+b.dataset.s1};ch()});$('.go').onclick=()=>ans(me,v.q);d()},

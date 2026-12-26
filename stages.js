@@ -1,6 +1,6 @@
 // The seven places you can get thrown off. Each one builds its solids and scenery, and moves them every step.
-import * as T from './vendor/three.js?v=38';
-import { part } from './ragdoll.js?v=38';
+import * as T from './vendor/three.js?v=39';
+import { part } from './ragdoll.js?v=39';
 const TAU = Math.PI * 2, cache = new Map();
 export const mat = (c, o) => { const k = c + JSON.stringify(o || 0); if (!cache.has(k)) cache.set(k, new T.MeshLambertMaterial({ color: c, ...o })); return cache.get(k) };
 export const forget = () => { cache.forEach(m => { m.map?.dispose(); m.dispose() }); cache.clear() };
@@ -66,6 +66,7 @@ function dojang(A) {
   const Y = 7.4, bags = [[-2.6, 0], [2.6, 2.4], [0, 1.2]].map(([x, ph], i) => { const g = new T.Group(), b = cyl(.52, .52, 2.3, '#23282b', 18), r = cyl(.53, .53, .22, '#f2b632', 18), c = cyl(.04, .04, 4.6, '#aab3ba', 6); c.position.y = 3.4; g.add(b, r, c); return Object.assign(block(A, x, 1.6, 0, .92, 2.3, .92, g, { dirty: true, yaw: Math.PI / 2 }), { bx: x, ph, n: i }) }); put(A, 'melon', -4, .6, 2); put(A, 'esky', 4, .6, -2);
   return { r: 5, spawn: (i, n) => near(0, i, n, 4, .62), warn: 'The mats are falling away!', step(t, h, late) { for (const s of bags) { const on = s.n < 2 || late, amp = late ? .82 : .62, a = Math.sin(t * 1.45 + s.ph) * amp * Math.min(1, Math.max(0, t - 2.5) / 4), R0 = 5.9; s.roll = a; s.x = s.bx + (late ? Math.sin(t * .6 + s.n) * 1.1 : 0); s.z = -Math.sin(a) * R0; s.y = (on ? Y : Y + Math.max(0, 5)) - Math.cos(a) * R0 + .05 } if (late) for (const s of mats) if (s.e > 0) { const k = late - 3 - s.d * 14; if (k > 0) { if (k < 1.5) s.y = -.2 + Math.sin(t * 50) * .03; else { s.y -= (k - 1.5) * 12 * h; s.roll += h; if (s.y < -9) { s.off = true; s.mesh.visible = false } } } } }, draw() { } };
 }
+export { tex, sky, block, cyl, ball, near, clouds, water, windows };
 export const STAGES = [
   { id: 'roof', name: 'The Rooftop', d: 'The clothesline spins. Swing on it, or wear it', c: '#e0703f', make: roof },
   { id: 'convoy', name: 'Road Trains', d: 'Two trucks on the highway. Watch for signs', c: '#c9743c', make: convoy },

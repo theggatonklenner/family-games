@@ -1,5 +1,5 @@
 // The cast of Floppy Fighters. Shared by the TV (3D) and the phones (little portraits).
-import { circ, el, rr, poly, line } from './art.js?v=38';
+import { circ, el, rr, poly, line } from './art.js?v=39';
 const K = '#161a17';
 // c: four outfits to pick from. a: second colour. sp speed, ju jump, pw punch, ki kick, gr grip, hp toughness
 export const CAST = [
