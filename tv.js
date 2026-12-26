@@ -1,8 +1,8 @@
-import { hostNet, LOCAL, VER, LITE, CRASHED, CRASHES, LOG, because } from './net.js?v=37';
-import { ICON, HATS, FACES, face } from './art.js?v=37';
-import { scene, lights } from './scene.js?v=37';
-import { sfx, music, setlist, skipSong, speak, hush, quip, chatting, opt, saveOpt } from './baz.js?v=37';
-import { GAMES, KINDS } from './list.js?v=37';
+import { hostNet, LOCAL, VER, LITE, CRASHED, CRASHES, LOG, because } from './net.js?v=38';
+import { ICON, HATS, FACES, face } from './art.js?v=38';
+import { scene, lights } from './scene.js?v=38';
+import { sfx, music, setlist, skipSong, speak, hush, quip, chatting, opt, saveOpt } from './baz.js?v=38';
+import { GAMES, KINDS } from './list.js?v=38';
 export { sfx, music, quip, opt };
 export const $ = s => document.querySelector(s);
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
@@ -324,7 +324,7 @@ function badge() {
 }
 const cards = badge;
 setInterval(() => { if (game || stage.dataset.s !== 'lobby' || Date.now() - held < 25000 || document.hidden) return; const v = Object.entries(votes()).sort((a, b) => b[1].length - a[1].length); if (v.length && Math.random() < .5) return feature(byId(v[0][0])); feature(pool(Math.max(4, online().length)).find(g => g !== feat)) }, 7000);
-const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=37';
+const url = new URL('play.html', location.href.split(/[?#]/)[0]); url.search = LOCAL ? 'local' : 'v=38';
 /** Every game at once, with the number in the middle. Shown on opening, and again whenever the room has been idle for a bit. */
 let wallAt = Date.now(); function wall(ms = 6500) {
   if (game || stage.dataset.s !== 'lobby' || $('.wall')) return; wallAt = Date.now(); const W = document.createElement('div'), n = GAMES.length, cols = 14, rows = Math.ceil(n / cols); W.className = 'wall'; const L = shuffle(GAMES); W.innerHTML = `<canvas width="${LITE ? 960 : 1920}" height="${LITE ? 540 : 1080}"></canvas><div class="wn"><b>0</b><span>games</span></div>`; stage.append(W);

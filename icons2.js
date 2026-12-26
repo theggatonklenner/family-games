@@ -1,5 +1,5 @@
 // Icons for the talking, quiz, one button and extra yard games.
-import { ICON, INK, at, circ, el, rr, line, poly, face, present, star, snag, esky, thong, prawn, FACES } from './art.js?v=37';
+import { ICON, INK, at, circ, el, rr, line, poly, face, present, star, snag, esky, thong, prawn, FACES } from './art.js?v=38';
 const F = (c, x, y, s, col, h = 1, fc = 0) => at(c, x, y, s, 0, k => face(k, { color: col, ink: col === '#ffcf33' ? INK : '#fff', hat: h, fc })), T = (c, s, x, y, z, col = '#fff') => { c.fillStyle = col; c.font = `800 ${z}px Overpass`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y) };
 const bub = (c, x, y, w, h, col = '#fff', d = -1) => { rr(c, x - w / 2, y - h / 2, w, h, 14, col); poly(c, [[x + d * 6, y + h / 2 - 3], [x + d * 24, y + h / 2 - 3], [x + d * 24, y + h / 2 + 15]], col) }, kick = (c, x, y, s, r) => at(c, x, y, s, r, k => { rr(k, -11, -36, 22, 54, 9, '#fff'); rr(k, -11, 10, 42, 20, 9, '#f3c7a5') });
 const RED = '#e13f28', YEL = '#ffcf33', MINT = '#8fe0c8', BLU = '#1f8fd6', GRN = '#3f9b46', TAN = '#e8c48f';
@@ -74,3 +74,7 @@ Object.assign(ICON, {
   lastsnag: c => { el(c, 0, 26, 78, 22, '#dfe9ea'); el(c, 0, 22, 60, 14, '#fff'); at(c, 0, 6, .9, .3, k => snag(k, 0)); T(c, '1', 62, -36, 40, YEL) },
   twenty1: c => { at(c, -28, 2, 1, -.14, k => { rr(k, -32, -46, 64, 92, 8, '#fff'); T(k, 'A', 0, 2, 50, INK) }); at(c, 32, 2, 1, .12, k => { rr(k, -32, -46, 64, 92, 8, '#fff'); T(k, 'K', 0, 2, 50, RED) }) }
 });
+
+import { ICON as _I } from './art.js?v=38';
+import { portrait as _P } from './fighters.js?v=38';
+_I.floppy = c => { rr(c, -70, 34, 104, 16, 4, '#c4b7a6'); at(c, -30, 2, .62, .1, k => { line(k, [[-30, 40], [-50, -34]], '#d8412c', 15); line(k, [[30, 40], [60, -20]], '#d8412c', 15); _P(k, 9) }); at(c, 42, -14, .66, 1.9, k => { line(k, [[-30, 30], [-58, 52]], '#ff7a4d', 13); line(k, [[30, 30], [58, 52]], '#ff7a4d', 13); _P(k, 0) }) };

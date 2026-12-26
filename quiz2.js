@@ -1,9 +1,9 @@
 // Quick quizzes and brain games. Everything here is tap, type or pick.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, sfx, opt, party, mug, mugs, hit } from './tv.js?v=37';
-import { hush } from './baz.js?v=37';
-import { circ, el, rr, poly, face, INK, ICON } from './art.js?v=37';
-import { LET, deal, near as near0, norm, text } from './games.js?v=37';
-import { best, zero } from './side.js?v=37';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, sfx, opt, party, mug, mugs, hit } from './tv.js?v=38';
+import { hush } from './baz.js?v=38';
+import { circ, el, rr, poly, face, INK, ICON } from './art.js?v=38';
+import { LET, deal, near as near0, norm, text } from './games.js?v=38';
+import { best, zero } from './side.js?v=38';
 const near = (a, b) => near0(norm(a), norm(b));
 const rnd = n => Math.random() * n | 0, S7 = (a, b) => opt.short ? b : a, PL = [300, 220, 170, 130, 100, 80, 70, 60], cap = s => s[0].toUpperCase() + s.slice(1);
 const who = L => L.map(([p, s]) => `<div class="gs ok">${mug(p)}<span>${esc(s)}</span></div>`).join(''), big = (h, sub = '', foot = '') => show(`<div class="mid"><p class="fz">${sub}</p><h1>${h}</h1><div class="gsr">${foot}</div></div>`);

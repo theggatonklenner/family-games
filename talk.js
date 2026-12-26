@@ -1,10 +1,10 @@
 // Party games where the fun comes from what people write, draw and say.
-import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, sfx, opt, party, mug, mugs } from './tv.js?v=37';
-import { hush, speak } from './baz.js?v=37';
-import { paint, okArt, ICON } from './art.js?v=37';
-import { LET, deal, near as near0, norm, text } from './games.js?v=37';
-import { best, zero } from './side.js?v=37';
-import { RATHER, WORDS } from './content.js?v=37';
+import { ask, sleep, say, bg, show, card, tell, tag, esc, shuffle, standings, rank, sfx, opt, party, mug, mugs } from './tv.js?v=38';
+import { hush, speak } from './baz.js?v=38';
+import { paint, okArt, ICON } from './art.js?v=38';
+import { LET, deal, near as near0, norm, text } from './games.js?v=38';
+import { best, zero } from './side.js?v=38';
+import { RATHER, WORDS } from './content.js?v=38';
 const near = (a, b) => near0(norm(a), norm(b));
 const rnd = n => Math.random() * n | 0, S7 = (a, b) => opt.short ? b : a, need = (_, s) => text(s, 90).trim() ? '' : 'Type something first.';
 const big = (h, sub = '', foot = '') => show(`<div class="mid"><p class="fz">${sub}</p><h1>${h}</h1><div class="gsr">${foot}</div></div>`), who = L => L.map(([p, s]) => `<div class="gs ok">${mug(p)}<span>${esc(s)}</span></div>`).join('');

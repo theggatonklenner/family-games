@@ -1,8 +1,8 @@
 // Twenty more running-around games on the same engine as yard.js.
-import { bg, tell, shuffle, loop, sfx, party, hit, view, juice, rank } from './tv.js?v=37';
-import { at, circ, el, rr, line, poly, face, INK, present, croc, gull, esky } from './art.js?v=37';
-import { label } from './games.js?v=37';
-import { field, homes, sea } from './yard.js?v=37';
+import { bg, tell, shuffle, loop, sfx, party, hit, view, juice, rank } from './tv.js?v=38';
+import { at, circ, el, rr, line, poly, face, INK, present, croc, gull, esky } from './art.js?v=38';
+import { label } from './games.js?v=38';
+import { field, homes, sea } from './yard.js?v=38';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rnd = n => Math.random() * n | 0, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), pick = a => a[rnd(a.length)];
 const home = (c, E, r = 95) => { for (const [p, s] of E.S) if (s.on) { circ(c, s.hx, s.hy, r + 8, '#07182b55'); circ(c, s.hx, s.hy, r, p.color); circ(c, s.hx, s.hy, r - 14, '#ffffff30') } };
 const sand = c => { c.fillStyle = '#e8c98f'; c.fillRect(0, 0, 1920, 1080); c.fillStyle = '#dfbd80'; for (let i = 0; i < 40; i++) { c.beginPath(); c.ellipse((i * 337) % 1920, (i * 211) % 1080, 46, 7, 0, 0, 7); c.fill() } };

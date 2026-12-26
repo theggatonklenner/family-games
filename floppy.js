@@ -1,0 +1,2 @@
+// Only the name badge lives here, so the 3D part is not downloaded until somebody picks this game.
+export const FLOPPY = [{ id: 'floppy', kind: 'main', name: 'Floppy Fighters', min: 1, c: '#2a6f86', k: '#fff', sky: 'blue', songs: 'party', run: async ps => (await import('./rumble.js?v=38')).default(ps), tag: 'Grab them. Throw them off', how: 'Pick a fighter and vote for a map. Punch and kick until they go floppy, then hold Grab, carry them to the edge and let go. Last one standing wins.', nu: 1 }];
